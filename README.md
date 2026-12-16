@@ -19,12 +19,21 @@ Code is organised by feature, with one assembly per layer:
 | `Assets/Plantita/Tests/EditMode` | `Plantita.Tests.EditMode` | Fast tests of the sim core, run without entering Play Mode. |
 | `Assets/Plantita/Tests/PlayMode` | `Plantita.Tests.PlayMode` | Smoke tests that need the player loop. |
 | `Assets/Plantita/Content` | | Data and art per feature, such as species definitions with their stage prefabs and materials. |
-| `Assets/Plantita/Scenes` | | Scenes. `Main` is the startup scene; `Sandbox/` holds test scenes for single systems. |
+| `Assets/Plantita/Scenes` | | Scenes. `Greenhouse` is the game scene (first in the build list); `Sandbox/` holds test scenes for single systems. |
+| `Assets/ThirdParty` | | Imported CC0 asset packs, with a README per pack giving source and licence. |
 | `Assets/Settings` | | URP pipeline and renderer assets. |
 
 Dependencies point one way: `Game` and `Editor` depend on `Sim`, never the reverse.
 
-## Trying the sim
+## Playing the greenhouse
+
+Open `Assets/Plantita/Scenes/Greenhouse.unity` and press Play. Pick a seed bottom left, then click or tap a bed: an empty bed is planted, a growing plant is watered, and a grown plant is harvested with a 1 to 3 star quality. Dry (light brown) soil means the plant is thirsty and growing slower. The front row is in full sun, the middle row is part shade and the back row is shaded. Species tuning lives in `Content/Plants/<Species>/<Species>.asset` and can be edited during Play.
+
+## Adding third-party models
+
+Models go under `Assets/ThirdParty/<Author>/`. Anything under `Assets/ThirdParty/Quaternius/` picks up the `Editor/Import/QuaterniusModelImport` preset on import (Preset Manager filter). Then run **Plantita > Import > Use Shared Palette Materials For Quaternius Models** so the model uses the shared colour materials in `Quaternius/Palette`. The EditMode content tests fail if either step was missed.
+
+## Trying the sim on its own
 
 Open `Assets/Plantita/Scenes/Sandbox/PlantGrowth.unity` and press Play. A basil plant grows from seed to mature in one minute of sim time. **Space** pauses, **1** is normal speed and **3** is triple speed. Edit `Content/Plants/Basil/Basil.asset` during Play and the plant picks up the new stage lengths on the next tick.
 

@@ -8,15 +8,6 @@ namespace Plantita.Tests.EditMode
 {
     public class PlantGrowthTests
     {
-        // Plain C# stand-in for the ScriptableObject, which is the point of the interface:
-        // the sim is testable without creating Unity assets.
-        private sealed class FakeSpecies : ISpeciesDefinition
-        {
-            public readonly double[] SecondsPerStage = { 10, 20, 30, 0 };
-            public string DisplayName => "Fake";
-            public double GetSecondsInStage(GrowthStage stage) => SecondsPerStage[(int)stage];
-        }
-
         private static Dictionary<GrowthStage, long> RecordTickOfEachStage(Simulation sim, Plant plant, int ticksToRun)
         {
             var reachedAt = new Dictionary<GrowthStage, long>();
