@@ -1,6 +1,8 @@
-# Unity Sim Prototype: Game Design Document (draft v0.2)
+# Plantita: Game Design Document (draft v0.2)
 
 > Draft for review. Items marked **(guess)** are assumptions to confirm or change.
+
+**Working title:** Plantita
 
 **Goal:** a small, polished Unity sim built solo in about 6 weeks **(guess: part-time, ~15 to 20 h/week)** that shows a studio clean, data-driven Unity architecture, not just a playable toy.
 **Engine target:** Unity 6.7 LTS, URP, C#, Rider. New Input System. 3D low-poly, angled top-down camera (confirmed).
@@ -19,7 +21,8 @@
 | Build servers, source control, stable builds | GitHub repo with LFS; GameCI runs tests and builds on every push (M0, M4) |
 | Data, telemetry and playtest feedback loops | Local telemetry log of session events (orders missed, money curve, time per day) plus an editor window that charts it for balancing (M4) |
 | Integrating third-party assets | CC0 asset packs brought into one consistent look; import settings preset (M2, M5) |
-| DLC and existing codebases | Species content packs loaded via Addressables as a mock "DLC" (stretch) |
+| DLC and port releases | Species content packs loaded via Addressables as a mock "DLC" (stretch); desktop-to-Android port with touch and scalable UI (M5) |
+| Feasibility input and briefing contractors | `docs/` holds short tech notes per system (trade-offs, what was cut and why) and an asset integration guide: import presets plus an editor validator that flags bad scale, materials or naming on external models (M4, M5) |
 
 ---
 
@@ -35,7 +38,7 @@
 
 ---
 
-## 2. Greenhouse Nursery: the game
+## 2. Plantita (Greenhouse Nursery concept): the game
 
 **Fantasy:** you run a small plant nursery. Each day, orders come in; you plant, water, light and harvest to fill them before they expire, then spend profit on new species, pots and upgrades.
 
