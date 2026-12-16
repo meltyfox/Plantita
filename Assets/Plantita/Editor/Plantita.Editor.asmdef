@@ -1,0 +1,19 @@
+{
+    "name": "Plantita.Editor",
+    "rootNamespace": "Plantita.Editor",
+    "references": [
+        "Plantita.Sim",
+        "Plantita.Game"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
