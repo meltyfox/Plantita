@@ -14,6 +14,8 @@ namespace Plantita.Sim.Greenhouse
         PlotEmpty,
         NotFullyGrown,
         NoSeedSelected,
+        NotEnoughMoney,
+        SpeciesLocked,
     }
 
     public static class PlotActionResults

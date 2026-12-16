@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace Plantita.Game.Timing
 {
-    /// <summary>Keyboard time controls: Space toggles pause, 1 and 3 set speed. Replaced by HUD buttons in M3.</summary>
+    /// <summary>Keyboard time controls: Space toggles pause, 1 and 3 set speed. Desktop shortcuts for the HUD's speed buttons.</summary>
     public sealed class TimeControlsInput : MonoBehaviour
     {
         [SerializeField] private SimRunner runner;

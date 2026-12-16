@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:hud="Plantita.Game.Hud" editor-extension-mode="False">
+    <ui:Button name="seed-button" focusable="false" class="seed-button">
+        <ui:VisualElement name="icon" class="species-icon seed-button__icon" picking-mode="Ignore">
+            <hud:GlyphIcon glyph="Lock" class="seed-button__lock" />
+        </ui:VisualElement>
+        <ui:Label name="name" class="seed-button__name" picking-mode="Ignore" />
+        <ui:VisualElement class="seed-button__cost" picking-mode="Ignore">
+            <hud:GlyphIcon glyph="Coin" class="glyph--coin seed-button__coin" />
+            <ui:Label name="cost" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:Button>
+</ui:UXML>

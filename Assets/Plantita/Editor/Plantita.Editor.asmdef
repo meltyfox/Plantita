@@ -3,7 +3,8 @@
     "rootNamespace": "Plantita.Editor",
     "references": [
         "Plantita.Sim",
-        "Plantita.Game"
+        "Plantita.Game",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

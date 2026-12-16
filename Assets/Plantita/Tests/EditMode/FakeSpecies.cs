@@ -16,10 +16,20 @@ namespace Plantita.Tests.EditMode
         public bool AlwaysHappyWithWater = true;
         public bool AlwaysHappyWithLight = true;
 
-        public string DisplayName => "Fake";
+        public string Name = "Fake";
+        public int Seed = 5;
+        public int Sell = 10;
+        public int Unlock = 50;
+        public bool StartsUnlocked = true;
+
+        public string DisplayName => Name;
         public double GetSecondsInStage(GrowthStage stage) => SecondsPerStage[(int)stage];
         public double WaterDrainPerSecond => DrainPerSecond;
         public double GetWaterSatisfaction(double waterLevel) => AlwaysHappyWithWater ? 1 : waterLevel;
         public double GetLightSatisfaction(double lightLevel) => AlwaysHappyWithLight ? 1 : lightLevel;
+        public int SeedCost => Seed;
+        public int SellPrice => Sell;
+        public int UnlockCost => Unlock;
+        public bool UnlockedAtStart => StartsUnlocked;
     }
 }

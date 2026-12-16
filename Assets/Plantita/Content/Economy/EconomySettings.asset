@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3cbf7f6a0ffe9d4c87ec9da6c229c14, type: 3}
+  m_Name: EconomySettings
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Economy.EconomySettings
+  startingMoney: 50
+  dayLengthSeconds: 240
+  qualityPriceMultipliers:
+  - 1
+  - 1.25
+  - 1.6
+  maxOpenOrders: 4
+  secondsBetweenNewOrders: 40
+  orderRewardMultiplier: 1.5
+  orderDeadlineGrowTimeMultiplier: 1.5
+  orderDeadlinePaddingSeconds: 60
+  baseMaxOrderQuantity: 2
+  reputationPerExtraOrderQuantity: 3
+  reputationGainPerFilledOrder: 1
+  reputationLossPerMissedOrder: 1

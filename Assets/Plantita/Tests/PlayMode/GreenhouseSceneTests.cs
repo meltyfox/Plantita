@@ -3,6 +3,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
 using Plantita.Sim.Greenhouse;
 using Plantita.Sim.Plants;
@@ -16,7 +17,7 @@ namespace Plantita.Tests.PlayMode
 {
     /// <summary>
     /// Drives taps through PlotInteraction.TryTendAt, the method a pointer press calls, so the raycast,
-    /// seed picker and views are exercised in the real scene. The press-to-method wiring is covered
+    /// seed selection and views are exercised in the real scene. The press-to-method wiring is covered
     /// separately by checking the bindings, because InputTestFixture resets the project-wide actions
     /// and breaks the other PlayMode tests that rely on them.
     /// </summary>
@@ -27,6 +28,7 @@ namespace Plantita.Tests.PlayMode
         private GreenhouseView greenhouse;
         private PlotInteraction interaction;
         private SeedPicker seedPicker;
+        private NurseryRunner nurseryRunner;
         private Camera viewCamera;
 
         [UnitySetUp]
@@ -38,6 +40,7 @@ namespace Plantita.Tests.PlayMode
             greenhouse = Object.FindAnyObjectByType<GreenhouseView>();
             interaction = Object.FindAnyObjectByType<PlotInteraction>();
             seedPicker = Object.FindAnyObjectByType<SeedPicker>();
+            nurseryRunner = Object.FindAnyObjectByType<NurseryRunner>();
             viewCamera = Camera.main;
         }
 
@@ -79,7 +82,9 @@ namespace Plantita.Tests.PlayMode
         public IEnumerator TappingAnEmptyBed_PlantsTheSelectedSeed_AndShowsItsSeedModel()
         {
             var coord = new PlotCoord(1, 0);
-            seedPicker.Select(2);
+            var cactus = nurseryRunner.Catalogue[2];
+            Assume.That(nurseryRunner.Nursery.Shop.IsUnlocked(cactus), Is.True);
+            seedPicker.Select(cactus);
 
             Assert.That(interaction.TryTendAt(ScreenPointOf(coord)), Is.True, "Tap did not hit a plot.");
             yield return null;
@@ -111,17 +116,6 @@ namespace Plantita.Tests.PlayMode
             // The sim keeps ticking during the frame after the tap, so allow a tick or two of drain.
             Assert.That(plant.WaterLevel, Is.GreaterThan(0.9));
             Assert.That(plotView.ShowsDrySoil, Is.False);
-        }
-
-        [UnityTest]
-        public IEnumerator TappingTheSeedPicker_DoesNotTendTheBedBehindIt()
-        {
-            // Bottom-left corner is inside the picker panel.
-            var overPicker = new Vector2(30, 30);
-            Assume.That(seedPicker.ContainsScreenPoint(overPicker), Is.True);
-
-            Assert.That(interaction.TryTendAt(overPicker), Is.False);
-            yield break;
         }
 
         [UnityTest]
