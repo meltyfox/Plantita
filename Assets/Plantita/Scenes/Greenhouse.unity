@@ -2310,10 +2310,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Greenhouse.SeedPicker
   seeds:
-  - {fileID: 11400000, guid: fe354ae27b69a944e870bf532917e561, type: 2}
-  - {fileID: 11400000, guid: 233111ffc5290254388350b22547e811, type: 2}
+  - {fileID: 11400000, guid: 4fb5f7fb08705274eb437a1c5e9adf65, type: 2}
+  - {fileID: 11400000, guid: c071686198e18294e9555d4c9f0b3e49, type: 2}
+  - {fileID: 11400000, guid: b928bcd02795e6543a81e055eaee89b8, type: 2}
   - {fileID: 11400000, guid: 9f7345322cf8bd446a5c3801bf5855e5, type: 2}
-  - {fileID: 11400000, guid: 8de7c96316dbeb947982d5d59962638b, type: 2}
+  - {fileID: 11400000, guid: c0bad6e36faaf2b4294c13690c3fb63c, type: 2}
   selectedIndex: 0
 --- !u!114 &1950913302
 MonoBehaviour:

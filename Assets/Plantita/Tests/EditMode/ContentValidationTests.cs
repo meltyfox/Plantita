@@ -37,12 +37,17 @@ namespace Plantita.Tests.EditMode
         public void EverySpecies_HasNeedsThatCanBeFullyMet()
         {
             // A species whose curves never reach 1 could never earn three stars, which is almost certainly a data mistake.
+            // Water is checked at full because watering always fills to 1. Light is checked across the range, because
+            // a shade lover like Mushroom peaks in the dark rather than in full sun.
             foreach (var definition in AllSpecies())
             {
                 Assert.That(definition.GetWaterSatisfaction(1), Is.EqualTo(1).Within(1e-3), $"{definition.name} water at full.");
-                Assert.That(definition.GetLightSatisfaction(1), Is.EqualTo(1).Within(1e-3), $"{definition.name} light at full sun.");
+                Assert.That(BestLightSatisfaction(definition), Is.EqualTo(1).Within(1e-3), $"{definition.name} light never fully satisfied.");
             }
         }
+
+        private static double BestLightSatisfaction(SpeciesDefinition definition) =>
+            Enumerable.Range(0, 21).Max(step => definition.GetLightSatisfaction(step / 20.0));
 
         [Test]
         public void ThirdPartyModels_UseTheImportPresetSettings()
