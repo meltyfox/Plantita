@@ -1,119 +1,262 @@
-# Plantita: Game Design Document (draft v0.2)
+# Plantita: Game Design Document (draft v0.3)
 
-> Draft for review. Items marked **(guess)** are assumptions to confirm or change.
+> Draft for review. Items marked **(guess)** are assumptions to confirm or change. All numbers are starting points for tuning, not final balance.
+>
+> **What changed from v0.2:** the game is now a commercial houseplant nursery. You grow five real houseplants from cuttings, plugs or seed to a sellable pot size over weeks and months, then sell them through three channels with different margins and speeds. Orders become supermarket contracts, days become ~5 real seconds, and seasons, energy bills and an upgrade tree drive the long game. Sections 2 to 7 are new; section 8 maps the M0 to M3 code onto the new design.
 
 **Working title:** Plantita
 
-**Goal:** a small, polished Unity sim built solo in about 6 weeks **(guess: part-time, ~15 to 20 h/week)** that shows a studio clean, data-driven Unity architecture, not just a playable toy.
-**Engine target:** Unity 6.7 LTS, URP, C#, Rider. New Input System. 3D low-poly, angled top-down camera (confirmed).
-**Art:** free CC0 asset packs (see section 6). No custom art; the goal is a clean, consistent look, not art skills.
+**Goal:** a small, polished Unity sim built solo that shows a studio clean, data-driven Unity architecture, not just a playable toy. M0 to M3 are done (~3.5 weeks); about 4 weeks remain **(guess: part-time, ~15 to 20 h/week)**.
+**Engine target:** Unity 6.7 LTS, URP, C#, Rider. New Input System. 3D low-poly, angled top-down camera.
+**Art:** free CC0 assets (see section 10). No custom art beyond simple kitbashing.
 
 ### Who this is for
-- **Primary:** [Mythwright, Senior Engineer](https://apply.workable.com/mythwright/j/6C24211C71/). Mythwright is a Steam-focused publisher/developer of simulation, management and strategy games, so a systemic sim is a direct match. The posting stresses scalable systemic architecture in Unity, rapid prototyping, optimisation, live iteration, tools that let designers and artists work without an engineer, build pipelines, and data/telemetry/playtest feedback loops. See the mapping table below.
-- **Secondary:** indie and mobile Unity roles. That adds touch input, UI that scales across screen sizes, and a performance budget that holds up on a mid-range phone.
+- **Primary:** [Mythwright, Senior Engineer](https://apply.workable.com/mythwright/j/6C24211C71/), a Steam publisher/developer of simulation, management and strategy games. A nursery business sim with interacting systems (seasons, energy, growth, cash flow) is a direct match.
+- **Secondary:** indie and mobile Unity roles: touch input, UI that scales across screens, a performance budget that holds on a mid-range phone.
 
 | Mythwright posting asks for | Where the prototype shows it |
 |---|---|
-| Scalable, systemic architecture in Unity | Pure C# sim core in its own assembly, event-driven views, everything tunable in ScriptableObjects (M1, M3) |
-| Rapid prototyping and live iteration | Balance values editable at runtime with instant effect; in-game debug panel for time scale, spawning plants and orders (M1, M4) |
-| Designers and artists iterating without an engineer | Species editor with validation and growth preview; new species added with no code (M4) |
-| Optimisation | 500+ plant stress scene profiled with before/after numbers (M5) |
-| Build servers, source control, stable builds | GitHub repo with LFS; GameCI runs tests and builds on every push (M0, M4) |
-| Data, telemetry and playtest feedback loops | Local telemetry log of session events (orders missed, money curve, time per day) plus an editor window that charts it for balancing (M4) |
-| Integrating third-party assets | CC0 asset packs brought into one consistent look; import settings preset (M2, M5) |
-| DLC and port releases | Species content packs loaded via Addressables as a mock "DLC" (stretch); desktop-to-Android port with touch and scalable UI (M5) |
-| Feasibility input and briefing contractors | `docs/` holds short tech notes per system (trade-offs, what was cut and why) and an asset integration guide: import presets plus an editor validator that flags bad scale, materials or naming on external models (M4, M5) |
+| Scalable, systemic architecture in Unity | Pure C# sim core in its own assembly; seasons, energy price, heating, light and water all feed one growth model through small interfaces; event-driven views (M1 to M5) |
+| Rapid prototyping and live iteration | All balance in ScriptableObjects read live during Play (done in M3); in-game debug panel for time scale, skipping to a season, spawning stock, energy price shocks (M6) |
+| Designers and artists iterating without an engineer | Species editor with validation, growth-time preview in game minutes and a unit-economics readout per channel; new species and upgrades added with no code (M6) |
+| Optimisation | 500+ plant stress scene profiled with before/after numbers; batched rendering of trays (M7) |
+| Build servers, source control, stable builds | GitHub repo with LFS, PR workflow; GameCI runs tests and builds on push (M0, M6) |
+| Data, telemetry and playtest feedback loops | Weekly profit and loss, cash curve, energy spend and sales per channel logged to local JSON; editor window charts runs for balancing (M6) |
+| Integrating third-party assets | CC0 houseplant set plus kitbashed species brought into one look with an import preset and validator (M4, M7) |
+| DLC and port releases | Variant lines (variegated cultivars) as an Addressables content pack, mock "DLC" (stretch); desktop-to-Android port (M7) |
+| Feasibility input and briefing contractors | `docs/` tech notes per system (trade-offs, what was cut and why) and an asset integration guide (M6, M7) |
 
 ---
 
-## 1. Concept options
+## 1. Concept
 
-| | Concept | Pitch | Strength for a portfolio | Risk |
-|---|---|---|---|---|
-| **A** | **Greenhouse Nursery** *(recommended)* | Grow plants, meet customer orders, expand the greenhouse. | Lots of small data-driven systems (species, growth, needs, orders) on one clear tick-based sim. Easy to test. Cozy, readable at a glance. | Genre is common; polish and tooling have to carry it. |
-| B | Corner Café Tycoon | Set menus, serve customer queues, hire staff. | Agent AI (NavMesh, state machines), queues, economy. | Customer/staff AI and animation eat time fast. |
-| C | Tiny Mill | Build production chains (wheat > flour > bread) on a grid. | Systemic depth, scales to Jobs/Burst for many entities. | Building/placement UX and balancing are large for a few weeks. |
+**Fantasy:** you run a small commercial glasshouse nursery. You don't grow plants to order like a barista makes coffee; you start batches from cuttings, plugs or seed, grow them on to a sellable size over weeks and months, and decide where to sell them. Cheap and fast to a supermarket, better money from independent garden shops, or the best price selling direct to customers, at the cost of time and bench space.
 
-**Why A:** the sim core is pure C# that can be unit tested without the scene, the content is naturally ScriptableObject-driven, and the scope can grow or shrink by adding species and upgrades rather than new systems. B and C carry more AI and UX work that doesn't show more Unity skill.
+**The tension:** every plant on a bench costs heat, water, space and your attention until it's sold. Fast cash vs. high margin, cheap propagation vs. quick plugs, manual effort vs. automation spend, and a winter energy bill that can sink a nursery that over-expanded in summer.
+
+**Why it's a better fit than v0.2:** it's a grounded, distinctive business sim rather than a generic order-filling loop, which suits a sim/management publisher. Growth times measured in weeks give the long-term planning and compounding investment that management games are built on. Most M0 to M3 code carries over (section 8).
 
 ---
 
-## 2. Plantita (Greenhouse Nursery concept): the game
+## 2. The five species
 
-**Fantasy:** you run a small plant nursery. Each day, orders come in; you plant, water, light and harvest to fill them before they expire, then spend profit on new species, pots and upgrades.
+Values from Adam's reference table are used as flavour and as the basis for tuning. "Game days" use the midpoint of each real range.
 
-**Core loop (one in-game day ≈ 3 to 5 min, guess):**
-1. Read the order board (species, quantity, quality, deadline, reward).
-2. Buy seeds and plant them in pots/beds.
-3. Tend: water, move to light/shade, fertilize. Plants grow on a sim tick based on how well their needs are met.
-4. Harvest and fill orders. Quality affects payout.
-5. Spend money on upgrades (sprinklers, grow lamps, more beds, new species). Day ends, auto-save.
+| Species | Real time to sellable | Game days (guess) | Minutes at 1x / 3x | Light | Water | Heat | Supermarket net margin | Propagation | Role in the game |
+|---|---|---|---|---|---|---|---|---|---|
+| **Golden Pothos** (*Epipremnum aureum*) | 8 to 14 weeks | 70 | 5.8 / 1.9 | Low to bright indirect | Moderate, every ~5 days | 18 to 26 °C; chills < 12 °C | 14 to 22% | Stem cuttings from mother stock; plugs | Bread and butter. Fast, forgiving, first cash. |
+| **Peace Lily** (*Spathiphyllum*) | 16 to 24 weeks | 140 | 11.7 / 3.9 | Bright shade | **High**, every ~2 days | 18 to 25 °C; min night 13 °C | 10 to 16% | Plugs; division of mother stock | Thirsty. The plant that makes you want irrigation. |
+| **Swiss Cheese Plant** (*Monstera deliciosa*) | 20 to 36 weeks | 196 | 16.3 / 5.4 | Bright indirect | Moderate, every ~5 days | 18 to 27 °C; likes humidity | 12 to 20% | Cuttings; plugs | Bulky. Takes a big pot and lots of bench; sells well direct. |
+| **Snake Plant** (*Sansevieria trifasciata*) | 24 to 40 weeks | 224 | 18.7 / 6.2 | Low to bright indirect | **Very low**, every ~14 days; overwatering rots | 16 to 24 °C; min night 13 °C | 14 to 22% | Division; leaf cuttings | Low-maintenance and cheap to heat, but slow. Punishes careless watering. |
+| **Moth Orchid** (*Phalaenopsis*) | 12 to 18 months | 450 | 37.5 / 12.5 | Bright filtered | Low to moderate, weekly | High + humidity; **needs ~3 weeks of cool nights (< 18 °C) to spike** | 6 to 14% | Plugs only (flasking is a lab job) | The long bet. Low supermarket margin, big direct-sale price if it's in flower. |
 
-**Win/lose:** no hard fail. Soft goal: reach a reputation tier within N days **(guess)**. Missed orders cost reputation.
+**Tuning knob:** a global `GrowthTimeScale` (default 1.0) on the economy settings scales all grow times if playtests show the slow species drag **(guess: likely to land around 0.6 to 0.8)**.
+
+**Batches, not single plants:** each bench slot holds a **tray of one species** (e.g. 6 liners or 4 finished pots). A commercial nursery grows in batches, it keeps tap counts sane, and the sim treats a tray as one growing unit with a count. 500+ plants in the stress test means ~100 trays.
 
 ---
 
-## 3. Systems
+## 3. Time scale
 
-| System | Description | Key Unity tech |
+**Decision: 1 game day ≈ 5 real seconds at 1x** (20 sim ticks of the existing 4 Hz clock). Speeds: pause, 1x, 3x, plus a debug-only 20x.
+
+| Unit | Real time at 1x | At 3x |
 |---|---|---|
-| **Sim core** | Fixed-rate tick (e.g. 4 Hz) separate from frame rate; time scale (pause, 1x, 3x). Plain C# classes, no MonoBehaviour dependency. | Assembly definitions, plain C# + thin MonoBehaviour adapters |
-| **Plant species** | Growth stages, needs (water, light, temperature), grow time, value, visuals per stage. | `ScriptableObject` definitions, prefab/mesh refs per stage |
-| **Needs & growth** | Each plant scores how well needs are met each tick; score drives growth rate and final quality. | Data-driven curves (`AnimationCurve`) on the SO |
-| **Greenhouse grid** | Beds/pots on a grid; zones have light/temperature; sprinklers and lamps affect neighbours. | Grid data model, raycast selection, new Input System with mouse and touch action maps |
-| **Orders & economy** | Order generator weighted by unlocked species and reputation; money, reputation, shop. | SO-driven tables, events (C# events or SO event channels) |
-| **Upgrades** | Unlockable equipment and species with costs and effects. | SO definitions with effect modifiers |
-| **UI** | HUD (money, day, time controls), order board, shop, plant inspector. Layout scales from 16:9 desktop to phone portrait/landscape with safe areas. | **UI Toolkit** (UXML/USS) with data binding, responsive layout |
-| **Save/load** | Serialize sim state (plants, grid, money, orders, time) to JSON; versioned format. | `JsonUtility` or Newtonsoft JSON, `Application.persistentDataPath`, save versioning |
-| **Tooling** | Custom species editor (preview growth curve, validate data), sim debug window (live plant stats, fast-forward). | `EditorWindow`, custom inspectors (UI Toolkit), `[CreateAssetMenu]`, validation |
-| **Tests** | Deterministic sim tests (growth, orders, economy, save round-trip) plus a couple of PlayMode smoke tests. | Unity Test Framework (EditMode + PlayMode), seeded RNG |
-| **Performance** | Budget: 60 fps with 500+ plants on desktop and on a mid-range Android phone **(guess at target)**. Profile and fix hot spots. | Profiler, Frame Debugger, GPU instancing / SRP Batcher, object pooling, avoiding GC allocs in the tick |
-| **Telemetry** | Logs gameplay events (order filled/missed, money, day length) to a local JSON file; editor window charts runs for balancing. Backend could be swapped for Unity Analytics later. | Interface-based service, editor charts (UI Toolkit) |
-| **Live tuning & debug** | Runtime debug panel: time scale, spawn plants/orders, give money; edits to ScriptableObjects apply while playing. | Runtime UI Toolkit panel, `OnValidate`, conditional compilation for dev builds |
-| **Build & CI** | Automated test run and Windows build on push; Android build on demand. | GameCI GitHub Actions **(guess: needs a Unity licence secret in repo settings)** |
+| Day | 5 s | 1.7 s |
+| Week | 35 s | 12 s |
+| Season (13 weeks) | 7.6 min | 2.5 min |
+| Year | 30 min | 10 min |
 
-**Architecture notes**
-- Separate assemblies: `Sim.Core` (pure logic, no `UnityEngine` where practical), `Sim.Unity` (views, adapters), `Sim.Editor`, `Sim.Tests`.
-- View layer listens to sim events; sim never references views. This is what makes the tests and the debug tooling cheap.
-- All tunable numbers live in ScriptableObjects, not code.
-- Content can also be exported/imported as JSON, which shows a path to modding support (common in Steam sim/management games).
+**Why this speed:**
+- Something meaningful happens every week (~35 s): a delivery slot, a batch ready, a price change. That's the beat of the game, not the day.
+- A first Pothos batch pays out in ~6 minutes, so a new player sees the full loop early. A first orchid lands in the second year, around 35 to 40 minutes in, as a reward for planning.
+- One in-game year at 3x is ~10 minutes, so a reviewer can watch all four seasons in one sitting.
+- Faster (e.g. 2 s/day) makes the 2 to 14 day watering cycles a blur; slower (10 s/day) makes the 70-day Pothos take 12 minutes, which is too long for a first payout.
+
+**Pacing tools so it doesn't feel like waiting:**
+- **Weekly summary** at each Monday dawn: income by channel, costs (energy, wages, supplies), profit, cash, what's ready next week, energy price forecast. Shown as a non-blocking card at 1x/3x; pauses only if the player turns that on.
+- **Auto-pause events** (each toggleable): contract offer, batch ready to sell, a tray thirsty or chilled, energy price spike, frost warning, mother stock ready for cuttings.
+- **Calendar HUD:** "Week 12 · Tue · Spring, Year 1", outside temperature and today's energy price.
 
 ---
 
-## 4. Scope and milestones
+## 4. Core loop
+
+**Moment to moment (seconds):** tap trays to water, pot on, take cuttings or move them; check thirsty/chilled icons; drag a finished tray to a sales channel.
+
+**Week to week (~35 s):**
+1. Read the weekly summary and the contract board.
+2. Start new batches: buy plugs (arrive in 3 days), sow seed, or take cuttings from mother stock.
+3. Pot on trays that reached liner size (needs pots and compost, frees nothing, takes more space).
+4. Allocate finished stock: supermarket contract, independent buyer, or the direct-sale display.
+5. Adjust heating targets per zone as the season turns; respond to price spikes.
+6. Spend profit on upgrades.
+
+**Season to season (minutes):**
+- Spring: cheap energy, good light, fastest growth. Expand.
+- Summer: no heating, but faster drying and overheating risk; shading and ventilation matter.
+- Autumn: cool nights trigger orchid spikes; stock up before winter.
+- Winter: low light slows growth, heating is the biggest cost, energy prices peak. Decide what's worth keeping warm.
+
+**Goal and fail state:** sandbox with a soft goal: reach a nursery tier (e.g. "Regional Supplier") by the end of year 2 **(guess)**. Cash can go negative into an overdraft with weekly interest; going past the overdraft limit for 4 weeks ends the run **(guess)**.
+
+### What the player does across weeks (the answer to "what are they doing?")
+| Activity | How often | Removed or eased by |
+|---|---|---|
+| Watering trays | Every 2 to 14 days per species | Drip irrigation, capillary benches, staff |
+| Potting on liners to finished pots | Once per batch | Potting machine, staff |
+| Taking cuttings / dividing mother stock | Every few weeks per mother plant | Propagation room (faster rooting) |
+| Moving trays between zones (warm, cool, shaded, bright) | Seasonally, and for orchid cool spells | Zone controls, cool room |
+| Choosing where to sell each batch | Each ready batch | Standing supermarket contract (auto-allocate) |
+| Managing heat and energy | Each season, plus price spikes | Insulation, boiler, thermal screen |
+| Spending on upgrades | Most weeks | Never; this is the point |
+
+---
+
+## 5. Sales channels
+
+| Channel | Price vs. base | Speed | How it works | Unlock |
+|---|---|---|---|---|
+| **Supermarket contract** | ×1.0 (margins from the table: 6 to 22%) | Fastest: paid on delivery | Contract board: "40 Pothos, 2★+, every 2 weeks for 8 weeks". Short-delivery penalty and reputation hit. Built on the existing `Order`/`OrderBoard`. | Start |
+| **Independent shop buyers** | ×1.6 **(guess)** | 1 to 2 weeks | A buyer visits weekly with a wish list; you sell from stock on the "dispatch bench". Pays at the visit. Needs a van to reach more than one buyer. | Start (one local buyer) |
+| **Direct to customer** | ×2.5 **(guess)**, more for orchids in flower and 3★ | Slowest: a few plants a day | Plants sit on a display bench and sell gradually by daily demand (higher at weekends, in spring and at Christmas). Unsold stock keeps costing heat and water and slowly loses quality. | Market stall upgrade; web shop later |
+
+**Stock ageing:** a finished tray stays "prime" for a few weeks, then becomes overgrown and loses one star per few weeks unless potted on to a larger, more valuable size. This stops hoarding for the direct channel from being free.
+
+**Reputation:** one score per channel **(guess)**. Supermarket reputation unlocks bigger contracts; independent reputation brings more buyers; direct reputation raises daily demand.
+
+---
+
+## 6. Costs, seasons and energy
+
+**Running costs (charged weekly):**
+- **Heating:** `max(0, zoneTarget − outsideTemp) × heatedArea × heatLoss × energyPrice`. Outside temperature follows a seasonal curve plus daily noise.
+- **Energy price:** a seeded random walk around a seasonal baseline (winter peak), with rare shocks ("supplier price rise, +40% for 6 weeks"). A fixed-price tariff upgrade trades a premium for certainty.
+- **Water:** small per watering; larger with misting.
+- **Supplies:** pots, compost and labels per potting on; plugs per batch.
+- **Wages:** per staff member per week.
+- **Overheads:** flat weekly rent **(guess)** so standing still costs money.
+
+**Supply choices:**
+| Source | Cost | Speed | Notes |
+|---|---|---|---|
+| Seed | Cheapest | Slowest (+ a germination stage) | Variable germination; not for orchids |
+| Plug (bought young plant) | Highest | Skips propagation; arrives in 3 days | The only route for orchids |
+| Cutting/division from **mother stock** | Free after buying the mother | Medium | Mother plants take bench space and give N cuttings every few weeks. The cash-saving route Adam described. |
+
+**Seasonal effects on growth:** light level falls in winter (growth slows unless grow lights), drying rate rises in summer, and temperature becomes a third need alongside water and light. Humidity is a bonus multiplier for Monstera and Orchid, not a full need **(cut-able)**.
+
+**Example unit economics, Pothos to supermarket (guess):** sells at £3.00 per 12 cm pot. From a cutting: pot and compost £0.55, water £0.05, heat share £0.20 in summer to £1.20 in winter, overhead and labour share £1.65. Net ≈ 18% in summer (£0.55), a loss in a cold winter. Bought as a plug (+£0.90) it only pays at independent or direct prices. That gap is what makes insulation and timing matter.
+
+---
+
+## 7. Upgrades (what to spend money on)
+
+All upgrades are ScriptableObject definitions with costs and effect modifiers, so new ones need no code. Prices are **(guess)**.
+
+| Category | Upgrade | Cost | Effect |
+|---|---|---|---|
+| **Automation** | Drip irrigation (per bench) | £400 | Waters trays on that bench on schedule; no more taps |
+| | Capillary matting benches | £900 | Plants self-water evenly; +quality for thirsty species |
+| | Misting system | £1,500 | Humidity bonus for Monstera and Orchid; costs water |
+| | Potting machine | £2,500 | Potting on is instant and cheaper per pot |
+| **Climate** | Bubble-wrap insulation | £300 | −15% heat loss; slight light loss |
+| | Thermal screen | £1,200 | −30% heat loss at night |
+| | Efficient boiler | £3,000 | −25% energy per degree |
+| | Heat mats (per bench) | £250 | Heat just that bench; cheap warm zone for propagation |
+| | Grow lights (per bench) | £600 | Raises winter light; costs energy |
+| | Shading and vents | £500 | Prevents summer overheating and drying |
+| | Fixed-price energy tariff | Weekly premium | Locks the price for a season |
+| **Capacity** | Extra bench | £350 | +slots |
+| | Second glasshouse | £6,000 | A second zone with its own climate (e.g. a cool orchid house) |
+| **Supply** | Propagation room | £1,800 | Cuttings root faster and fail less |
+| | Mother stock plants | per species | Free cuttings every few weeks |
+| **Sales** | Van | £2,000 | Reach more independent buyers |
+| | Market stall | £800 | Unlocks direct sales (weekends) |
+| | Web shop | £2,500 | Direct sales every day; packaging cost per plant |
+| | Supermarket account tier | reputation | Bigger, longer contracts |
+| **Staff** | Nursery hand | £/week | Waters and pots on one zone automatically |
+| | Sales assistant | £/week | Auto-sells to the best channel by your rules |
+
+**Stretch: variants.** Each cutting has a small chance of sporting a variegated variant (Pothos 'Marble Queen', Monstera 'Thai Constellation'). Grow it into mother stock to propagate the line; variants sell for ×4 direct but grow slower. Good fit for the Addressables "content pack" item.
+
+**Stretch: pests.** Fungus gnats on overwatered trays, mealybug on orchids; a weekly inspection action and a biocontrol upgrade.
+
+---
+
+## 8. What happens to the M0 to M3 code
+
+| Existing code | Keep / change | Change |
+|---|---|---|
+| `SimClock`, `SimSpeed`, `SimRunner`, time controls | Keep | Add a debug 20x speed |
+| `DayCycle` | Keep | Day length 240 → 5 sim seconds via `EconomySettings` |
+| (new) `Calendar` | New | Built on `DayEnded`: weekday, week, season, year, outside temperature; raises `WeekEnded` for the summary and billing |
+| `Plant` | Change | Becomes a tray: species + count. Temperature joins water and light in the weakest-need score. Stage meanings become Propagating → Liner → Finished → Overgrown. Ageing after Finished. |
+| `GrowthStage` enum | Change | Rename stages as above; potting on gates Liner → Finished |
+| `HarvestQuality` (1 to 3 stars) | Keep | Thresholds move to a balance SO (already planned) |
+| `ISpeciesDefinition` / `SpeciesDefinition` SO | Change | Grow times authored in days; water interval in days; temperature range and chill limit; propagation sources; plug, seed and mother prices; humidity flag; orchid cool-spell rule |
+| `GreenhouseGrid`, `Plot`, `PlotCoord` | Change | Plots become bench slots grouped into **zones** with their own heat target, light and upgrades |
+| `GreenhouseGrid.Tend` and context tap | Keep | New verbs: pot on, take cuttings, move, sell |
+| `Order`, `OrderBoard`, `OrderGenerator` | Change | Become supermarket **contracts** with repeat deliveries and penalties; most logic and tests carry over |
+| (new) `SalesChannel` | New | Independent buyer visits and direct-sale demand, with sell-through over time |
+| `SeedShop` | Change | Becomes `Supplier`: plugs (with delivery delay), seed, pots, mother stock |
+| `Wallet` | Keep | Add overdraft and a weekly ledger for the summary and telemetry |
+| `Reputation` | Change | One per channel |
+| (new) `Climate` / `EnergyMarket` | New | Outside temperature curve, energy price walk, heating cost per zone |
+| (new) `Upgrades` | New | Upgrade SOs with modifiers applied through small interfaces (heat loss, auto-water, etc.) |
+| `Pricing`, `EconomySettings` | Change | Channel multipliers, overheads, `GrowthTimeScale` |
+| UI Toolkit HUD, responsive layout, shop view | Keep | Add calendar, weekly summary card, contract board (from order cards), channel panel, upgrades shop |
+| Editor: icon renderer, shared palette import | Keep | Re-run on the new models |
+| Tests (~130) | Mostly keep | Clock, needs and economy tests stand; species content tests and order tests update with the rename |
+
+---
+
+## 9. Milestones
 
 | # | Milestone | Est. | Deliverable | Unity skills it shows |
 |---|---|---|---|---|
-| M0 | Project setup | 0.5 wk | Unity 6.7 LTS + URP project, folders, asmdefs, test assemblies, `.gitignore`/LFS, README, GameCI workflow running tests on push | Project structure, assembly definitions, Test Framework, build pipeline |
-| M1 | Sim core + one plant | 1 wk | Tick system, time controls, one species growing through stages in a test scene; first EditMode tests | Plain C# sim decoupled from MonoBehaviour, ScriptableObjects, EditMode tests |
-| M2 | Greenhouse interaction | 1 wk | Grid, plant/water/harvest via mouse and touch, 3 to 4 species using CC0 models, needs and quality | New Input System (mouse + touch), raycasting, prefab variants, data-driven content |
-| M3 | Orders, economy, UI | 1 wk | Order board, money, shop, HUD and inspector in UI Toolkit, scaling to phone screens | UI Toolkit (UXML/USS, binding, responsive layout), event-driven architecture |
-| M4 | Save/load, tooling, telemetry | 1.25 wk | Day-end autosave, load menu, versioned saves; species editor and sim debug window; runtime debug panel; telemetry log + balancing chart window; CI builds | Serialization, save migration, `EditorWindow`, custom inspectors, telemetry, CI builds |
-| M5 | Performance + polish | 1 wk | Stress scene (500+ plants) profiled on desktop and Android; upgrades; juice (tweens, particles, audio); Windows build and an Android APK; gameplay video; README with architecture diagram and profiler before/after | Profiling and optimisation, mobile build settings, URP polish, presentation |
-| Stretch | Extras | as time allows | Cross-breeding traits; 5,000+ plants with Jobs/Burst; Addressables for species content; JSON content mods loaded at runtime; Steamworks achievements | Jobs/Burst, Addressables / DLC packaging, modding, Steam integration |
+| M0 to M3 | Done | ~3.5 wk | Project, CI, sim clock, needs and quality, grid, wallet, orders, UI Toolkit HUD | (see v0.2) |
+| **M4** | Nursery core rework | 1.25 wk | Calendar and seasons, 5-second days, trays, temperature need, five species retuned with new models, propagation sources (plug, cutting, seed), potting on, supermarket contracts, one independent buyer | Refactoring a live codebase under tests, data-driven content migration, asset integration |
+| **M5** | Costs and spending | 1 wk | Energy market and heating bill, weekly summary, overheads, direct sales (market stall), stock ageing, first ~10 upgrades (irrigation, insulation, benches, heat mats, grow lights, van, stall, hand) | Systemic interaction between modules, SO-driven modifiers, UI Toolkit panels |
+| **M6** | Save, tooling, telemetry | 1 wk | Versioned JSON save/load with autosave each week; species editor with grow-time and unit-economics preview; runtime debug panel; telemetry (weekly P&L) and chart window; CI builds | Serialization and migration, `EditorWindow`, custom inspectors, telemetry, build pipeline |
+| **M7** | Performance and polish | 1 wk | 500+ plant (~100 tray) stress scene profiled on desktop and Android; juice (tweens, particles, audio); Windows build and APK; gameplay video; README with architecture diagram | Profiling, GPU instancing, mobile builds, presentation |
+| Stretch | Extras | as time allows | Variants as an Addressables pack, pests, second glasshouse, staff sales assistant, web shop, Steamworks achievements | Addressables, content packs, Steam integration |
 
-**Total:** ~5.75 weeks core **(guess)**. If time is short, cut M5 juice before cutting tests or tooling; those are the parts reviewers look at.
+**Remaining:** ~4.25 weeks **(guess)**. **Cut order if short:** stretch items, then staff, then humidity, then the web shop, then the third sales channel's extras. Keep save, tooling, telemetry and tests; those are what reviewers look at.
 
-**Out of scope:** multiplayer, procedural greenhouse layout, character controller, monetization, iOS build, store releases.
-
----
-
-## 5. Answered questions
-1. **2D or 3D:** 3D low-poly.
-2. **Target roles:** Mythwright Senior Engineer first (mapping table in the intro; telemetry, live tuning and CI added to core), kept relevant for indie and mobile Unity roles (touch input, scalable UI, Android build, performance budget).
-3. **Art:** free asset packs, chosen for a consistent look.
+**Out of scope:** multiplayer, procedural layout, character controller, monetization, iOS, store releases.
 
 ---
 
-## 6. Art: free asset packs
+## 10. Art plan
 
-Pick one main style and stick to it; mixing packs is what makes a prototype look janky.
+The Quaternius crop models don't fit houseplants. Research found one strong CC0 source that covers three of the five species with built-in size stages, and no CC0 low-poly match yet for the orchid or peace lily.
 
-| Pack | Licence | Use | Link |
+| Source | Licence | Covers | Use |
 |---|---|---|---|
-| Quaternius **Stylized Nature MegaKit** (free tier) | CC0 | Plants, flowers, bushes, rocks for growth stages | [quaternius.com](https://quaternius.com/packs/stylizednaturemegakit.html) |
-| Kenney **Nature Kit** (330 assets) | CC0 | Extra foliage, pots, ground tiles; fallback if the Quaternius free tier is too small | [kenney.nl](https://kenney.nl/assets/nature-kit) |
-| Kenney **Food Kit** | CC0 | Harvested produce (fruit, vegetables) for orders and UI icons | [kenney.nl](https://kenney.nl/assets/food-kit) |
-| Kenney **Furniture Kit** | CC0 **(guess: licence not re-checked)** | Greenhouse props: tables, shelves, crates | [opengameart.org](https://opengameart.org/content/furniture-kit) |
+| **[House Plants set](https://poly.pizza/bundle/House-Plants-set-Kpj32c7VmF)** by Isa Lousberg on Poly Pizza (113 models) | CC0 | **Pothos** (small/medium/large + vines), **Monstera** (small/large), **Sansevieria / snake plant** (small/plant), plus ZZ plant, Yucca, cacti, succulents, **pots S/M/L in four styles, saucers, stacked pots, watering can, hand shovel** | Main style. Small/medium/large map straight onto Liner/Finished/Overgrown. Pots double as the pot-on visual. |
+| [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0 | Tables, shelves, crates | Benches and dispatch area (already planned) |
+| Primitives in Unity | — | Glasshouse shell, heat mats, drip lines, misting pipes | Upgrade visuals |
 
-**Look:** one shared colour-palette material (or a small set) across all models, soft URP lighting with baked ambient, a simple glass-greenhouse shell built from primitives. Render plant icons for the UI from the 3D models with an editor tool, which also shows off tooling.
+**Gap: Moth Orchid and Peace Lily.** Searches turned up only paid models (CGTrader, Blender Market) or individual Sketchfab uploads with mixed licences and styles. Options:
+1. **Kitbash in Blender** from the House Plants set (recommended): peace lily = re-shaped broad leaves from the ZZ/Monstera set plus a white spathe; orchid = 2 to 3 broad leaves, a stake and a spike of simple flower meshes, in the same flat-colour style. About half a day each **(guess)**, and it fits the "integrating and adapting third-party assets" point.
+2. **Swap species** for ones the set already has, e.g. ZZ plant (slow, drought-tolerant) and Yucca, and keep orchid and peace lily as later content.
+3. **Sketchfab CC-BY** models with attribution, if one matches the style (needs checking one by one).
+
+Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack) (Unity package, 9 species with 3 growth levels, hand-painted textures; licence and price not shown on the page, no orchid or peace lily) and [POLYGROVE free sample](https://forums.unrealengine.com/t/polygrove-low-poly-potted-plants-free-sample-5-plants/2744494) (aloe, cactus, bamboo, ficus, spider plant; Fab licence). Neither is a better fit.
+
+**Look:** remap the set to the shared palette materials (the existing import preset and `SharedPaletteMaterials` tool), soft URP lighting, a glasshouse shell from primitives, plant icons rendered by the existing `SpeciesIconRenderer`. Seasonal mood from light colour and a frost overlay on the glass in winter. **(guess: the set's style matches Quaternius/Kenney closely enough; verify in-engine during M4.)**
+
+---
+
+## 11. Answered questions
+1. **2D or 3D:** 3D low-poly.
+2. **Target roles:** Mythwright Senior Engineer first; kept relevant for indie and mobile Unity roles.
+3. **Art:** free asset packs, chosen for a consistent look.
+4. **Theme (v0.3):** commercial houseplant nursery with five species, three sales channels, energy costs, plugs vs. mother stock; variants as a stretch goal.
+
+## 12. Open questions
+1. **Orchid and peace lily art:** kitbash them (recommended), or swap to ZZ plant and Yucca?
+2. **Time scale:** happy with 5 seconds per day at 1x?
+3. **Trays:** OK to grow in batches per bench slot rather than single plants?
+4. **Fail state:** overdraft with a 4-week limit, or pure sandbox?
