@@ -18,10 +18,15 @@ Code is organised by feature, with one assembly per layer:
 | `Assets/Plantita/Editor` | `Plantita.Editor` | Editor windows, inspectors and validation tools. Editor-only. |
 | `Assets/Plantita/Tests/EditMode` | `Plantita.Tests.EditMode` | Fast tests of the sim core, run without entering Play Mode. |
 | `Assets/Plantita/Tests/PlayMode` | `Plantita.Tests.PlayMode` | Smoke tests that need the player loop. |
-| `Assets/Plantita/Scenes` | | Scenes. `Main` is the startup scene. |
+| `Assets/Plantita/Content` | | Data and art per feature, such as species definitions with their stage prefabs and materials. |
+| `Assets/Plantita/Scenes` | | Scenes. `Main` is the startup scene; `Sandbox/` holds test scenes for single systems. |
 | `Assets/Settings` | | URP pipeline and renderer assets. |
 
 Dependencies point one way: `Game` and `Editor` depend on `Sim`, never the reverse.
+
+## Trying the sim
+
+Open `Assets/Plantita/Scenes/Sandbox/PlantGrowth.unity` and press Play. A basil plant grows from seed to mature in one minute of sim time. **Space** pauses, **1** is normal speed and **3** is triple speed. Edit `Content/Plants/Basil/Basil.asset` during Play and the plant picks up the new stage lengths on the next tick.
 
 ## Running the tests
 
