@@ -3,6 +3,8 @@
     "rootNamespace": "Plantita.Tests.EditMode",
     "references": [
         "Plantita.Sim",
+        "Plantita.Game",
+        "Plantita.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

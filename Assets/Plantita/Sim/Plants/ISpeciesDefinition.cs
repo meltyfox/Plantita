@@ -9,7 +9,16 @@ namespace Plantita.Sim.Plants
     {
         string DisplayName { get; }
 
-        /// <summary>Sim seconds a plant spends in this stage before advancing. Ignored for the final stage.</summary>
+        /// <summary>Sim seconds a plant spends in this stage before advancing, when all needs are met. Ignored for the final stage.</summary>
         double GetSecondsInStage(GrowthStage stage);
+
+        /// <summary>Fraction of a full water reservoir (0 to 1) used per sim second.</summary>
+        double WaterDrainPerSecond { get; }
+
+        /// <summary>How happy the plant is (0 to 1) at a water level from 0 (dry) to 1 (just watered).</summary>
+        double GetWaterSatisfaction(double waterLevel);
+
+        /// <summary>How happy the plant is (0 to 1) at a light level from 0 (dark) to 1 (full sun).</summary>
+        double GetLightSatisfaction(double lightLevel);
     }
 }
