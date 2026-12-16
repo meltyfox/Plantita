@@ -89,3 +89,9 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  seedCost: 5
+  sellPrice: 11
+  unlockCost: 0
+  unlockedAtStart: 1
+  icon: {fileID: 2800000, guid: 26070881688211743894cdcf66c5ccaa, type: 3}
+  iconModel: {fileID: 0}

@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:hud="Plantita.Game.Hud" editor-extension-mode="False">
+    <ui:VisualElement name="shop-item" class="shop-item">
+        <ui:VisualElement name="icon" class="species-icon species-icon--large" />
+        <ui:VisualElement class="shop-item__text">
+            <ui:Label name="name" class="shop-item__name" />
+            <ui:Label name="detail" class="shop-item__detail" />
+        </ui:VisualElement>
+        <ui:Label text="Owned" class="shop-item__owned" />
+        <ui:Button name="unlock" focusable="false" class="unlock-button">
+            <hud:GlyphIcon glyph="Coin" class="glyph--coin" />
+            <ui:Label name="price" picking-mode="Ignore" />
+        </ui:Button>
+    </ui:VisualElement>
+</ui:UXML>

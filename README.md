@@ -27,7 +27,11 @@ Dependencies point one way: `Game` and `Editor` depend on `Sim`, never the rever
 
 ## Playing the greenhouse
 
-Open `Assets/Plantita/Scenes/Greenhouse.unity` and press Play. Pick a seed bottom left, then click or tap a bed: an empty bed is planted, a growing plant is watered, and a grown plant is harvested with a 1 to 3 star quality. Dry (light brown) soil means the plant is thirsty and growing slower. The front row is in full sun, the middle row is part shade and the back row is shaded. Species tuning lives in `Content/Plants/<Species>/<Species>.asset` and can be edited during Play.
+Open `Assets/Plantita/Scenes/Greenhouse.unity` and press Play. Pick a seed in the tray at the bottom, then click or tap a bed: an empty bed is planted (and the seed paid for), a growing plant is watered, and a grown plant is harvested with a 1 to 3 star quality. Dry (light brown) soil means the plant is thirsty and growing slower. The front row is in full sun, the middle row is part shade and the back row is shaded.
+
+Customers post orders on the board: a species, a quantity, a minimum star rating and a deadline. A harvest goes to the best-paying order it qualifies for automatically; anything no order wants sells at the species' price. Filled orders raise reputation, missed ones lower it, and higher reputation brings bigger orders. Bamboo and Tomato are bought in the **Shop**. The top bar shows money, reputation and the day, with pause, normal and fast buttons (**Space**, **1** and **3** on a keyboard). The HUD switches to a single-column layout on a portrait phone.
+
+Tuning lives in ScriptableObjects and can be edited during Play: species in `Content/Plants/<Species>/<Species>.asset` (growth, needs, seed cost, sell price, unlock cost) and money, orders and day length in `Content/Economy/EconomySettings.asset`. Species icons are rendered from the 3D models with **Plantita > Content > Render Species Icons**.
 
 ## Adding third-party models
 

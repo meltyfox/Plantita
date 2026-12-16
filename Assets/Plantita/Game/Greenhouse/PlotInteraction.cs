@@ -1,7 +1,9 @@
 using System;
+using Plantita.Game.Hud;
 using Plantita.Sim.Greenhouse;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 namespace Plantita.Game.Greenhouse
 {
@@ -17,6 +19,9 @@ namespace Plantita.Game.Greenhouse
         [SerializeField] private GreenhouseView greenhouse;
         [SerializeField] private SeedPicker seedPicker;
         [SerializeField] private Camera viewCamera;
+
+        [Tooltip("UI on these documents swallows taps, so pressing a button doesn't also tend the bed behind it.")]
+        [SerializeField] private UIDocument[] blockingUi;
 
         [Tooltip("Only colliders on these layers count as plots.")]
         [SerializeField] private LayerMask plotLayers = ~0;
@@ -54,7 +59,7 @@ namespace Plantita.Game.Greenhouse
         /// <summary>Tends the plot at a screen position. Public so tests and later UI can drive the same path as a tap.</summary>
         public bool TryTendAt(Vector2 screenPosition)
         {
-            if (seedPicker != null && seedPicker.ContainsScreenPoint(screenPosition))
+            if (IsOverBlockingUi(screenPosition))
                 return false;
 
             var plotView = FindPlotAt(screenPosition);
@@ -77,6 +82,18 @@ namespace Plantita.Game.Greenhouse
                 : pointAction.action.ReadValue<Vector2>();
 
             TryTendAt(position);
+        }
+
+        public bool IsOverBlockingUi(Vector2 screenPosition)
+        {
+            if (blockingUi == null)
+                return false;
+
+            foreach (var document in blockingUi)
+                if (UiHitTest.IsOverUi(document, screenPosition))
+                    return true;
+
+            return false;
         }
 
         private PlotView FindPlotAt(Vector2 screenPosition)

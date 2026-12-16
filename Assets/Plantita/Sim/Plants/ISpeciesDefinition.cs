@@ -20,5 +20,16 @@ namespace Plantita.Sim.Plants
 
         /// <summary>How happy the plant is (0 to 1) at a light level from 0 (dark) to 1 (full sun).</summary>
         double GetLightSatisfaction(double lightLevel);
+
+        /// <summary>Money paid each time one is planted.</summary>
+        int SeedCost { get; }
+
+        /// <summary>What a one-star harvest sells for when no order wants it. Order rewards are built from this too.</summary>
+        int SellPrice { get; }
+
+        /// <summary>One-off shop price to start growing this species. Ignored when UnlockedAtStart.</summary>
+        int UnlockCost { get; }
+
+        bool UnlockedAtStart { get; }
     }
 }

@@ -39,7 +39,39 @@ namespace Plantita.Game.Plants
         [SerializeField] private AnimationCurve lightSatisfaction = new AnimationCurve(
             new Keyframe(0, 0), new Keyframe(0.6f, 1), new Keyframe(1, 1));
 
+        [Header("Economy")]
+        [Tooltip("Money paid each time one is planted.")]
+        [Min(0)] [SerializeField] private int seedCost = 5;
+
+        [Tooltip("What a one-star harvest sells for when no order wants it. Order rewards scale from this too.")]
+        [Min(0)] [SerializeField] private int sellPrice = 10;
+
+        [Tooltip("One-off shop price to start growing this species. Ignored when Unlocked At Start is on.")]
+        [Min(0)] [SerializeField] private int unlockCost = 50;
+
+        [SerializeField] private bool unlockedAtStart = true;
+
+        [Header("UI")]
+        [Tooltip("Shown on seed buttons, orders and the inspector. Made by Plantita > Content > Render Species Icons.")]
+        [SerializeField] private Texture2D icon;
+
+        [Tooltip("What the icon renderer photographs. Leave empty to use the Mature stage; set it when a harvested model reads better small.")]
+        [SerializeField] private GameObject iconModel;
+
         public string DisplayName => displayName;
+
+        public Texture2D Icon
+        {
+            get => icon;
+            set => icon = value;
+        }
+
+        public GameObject IconModel => iconModel;
+
+        public int SeedCost => seedCost;
+        public int SellPrice => sellPrice;
+        public int UnlockCost => unlockCost;
+        public bool UnlockedAtStart => unlockedAtStart;
 
         public double GetSecondsInStage(GrowthStage stage) => stages[(int)stage].seconds;
 

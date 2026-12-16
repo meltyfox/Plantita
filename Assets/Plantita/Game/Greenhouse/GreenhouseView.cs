@@ -9,6 +9,8 @@ namespace Plantita.Game.Greenhouse
     /// Builds the sim's greenhouse grid and lays out one plot prefab per cell. Rows run front to back,
     /// and each row's prefab decides that row's light, so the layout is edited by swapping prefabs, not code.
     /// </summary>
+    // After SimRunner (-100), which owns the Simulation the grid is built on, and before NurseryRunner (-80), which wraps the grid.
+    [DefaultExecutionOrder(-90)]
     public sealed class GreenhouseView : MonoBehaviour
     {
         [SerializeField] private SimRunner runner;
@@ -32,7 +34,6 @@ namespace Plantita.Game.Greenhouse
 
         private void Awake()
         {
-            // SimRunner runs first (execution order -100), so the Simulation exists here.
             Grid = new GreenhouseGrid(runner.Simulation, width, rowPrefabs.Length);
             SpawnPlotViews();
 

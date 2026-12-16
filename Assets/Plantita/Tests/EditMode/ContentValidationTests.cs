@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Plantita.Editor.Import;
+using Plantita.Game.Economy;
 using Plantita.Game.Plants;
+using Plantita.Sim.Economy;
 using Plantita.Sim.Plants;
 using UnityEditor;
 using UnityEngine;
@@ -44,6 +46,40 @@ namespace Plantita.Tests.EditMode
                 Assert.That(definition.GetWaterSatisfaction(1), Is.EqualTo(1).Within(1e-3), $"{definition.name} water at full.");
                 Assert.That(BestLightSatisfaction(definition), Is.EqualTo(1).Within(1e-3), $"{definition.name} light never fully satisfied.");
             }
+        }
+
+        [Test]
+        public void EverySpecies_HasAnIcon()
+        {
+            foreach (var definition in AllSpecies())
+                Assert.That(definition.Icon, Is.Not.Null, $"{definition.name} has no icon. Run Plantita > Content > Render Species Icons.");
+        }
+
+        [Test]
+        public void EverySpecies_EvenAtOneStar_SellsForMoreThanItsSeedCost()
+        {
+            // Otherwise a careless harvest loses money with no order to rescue it, which reads as a bug to players.
+            var settings = LoadEconomySettings();
+            foreach (var definition in AllSpecies())
+                Assert.That(Pricing.SellPrice(definition, 1, settings), Is.GreaterThan(definition.SeedCost), definition.name);
+        }
+
+        [Test]
+        public void StartingMoney_BuysEveryStartingSeed_AndSomeSpeciesStartUnlocked()
+        {
+            var settings = LoadEconomySettings();
+            var starters = AllSpecies().Where(s => s.UnlockedAtStart).ToList();
+
+            Assert.That(starters, Is.Not.Empty);
+            foreach (var definition in starters)
+                Assert.That(definition.SeedCost, Is.LessThanOrEqualTo(settings.StartingMoney), definition.name);
+        }
+
+        private static EconomySettings LoadEconomySettings()
+        {
+            var guids = AssetDatabase.FindAssets("t:EconomySettings", new[] { "Assets/Plantita/Content" });
+            Assert.That(guids, Has.Length.EqualTo(1), "Expected exactly one EconomySettings asset.");
+            return AssetDatabase.LoadAssetAtPath<EconomySettings>(AssetDatabase.GUIDToAssetPath(guids[0]));
         }
 
         private static double BestLightSatisfaction(SpeciesDefinition definition) =>

@@ -33,6 +33,9 @@ namespace Plantita.Sim.Greenhouse
         public int Depth { get; }
         public IReadOnlyList<Plot> Plots => plots;
 
+        /// <summary>Pays for seeds when planting. Null plants for free.</summary>
+        public ISeedSupplier SeedSupplier { get; set; }
+
         /// <summary>Raised after a plot gains or loses its plant.</summary>
         public event Action<Plot> PlotContentsChanged;
 
@@ -55,6 +58,13 @@ namespace Plantita.Sim.Greenhouse
                 return PlotActionResult.NoSeedSelected;
             if (!plot.IsEmpty)
                 return PlotActionResult.PlotOccupied;
+
+            // Paid only once the plot is known to be free, so a tap on an occupied bed never costs money.
+            var purchase = SeedSupplier?.TryBuySeed(species) ?? SeedPurchase.Bought;
+            if (purchase == SeedPurchase.NotEnoughMoney)
+                return PlotActionResult.NotEnoughMoney;
+            if (purchase == SeedPurchase.SpeciesLocked)
+                return PlotActionResult.SpeciesLocked;
 
             var plant = simulation.SpawnPlant(species);
             plant.LightLevel = plot.LightLevel;
