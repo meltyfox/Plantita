@@ -52,7 +52,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 **Tuning knob:** a global `GrowthTimeScale` (default 1.0) on the economy settings scales all grow times if playtests show the slow species drag **(guess: likely to land around 0.6 to 0.8)**.
 
-**Batches, not single plants:** each bench slot holds a **tray of one species** (e.g. 6 liners or 4 finished pots). A commercial nursery grows in batches, it keeps tap counts sane, and the sim treats a tray as one growing unit with a count. 500+ plants in the stress test means ~100 trays.
+**Batches, not single plants:** each bench slot holds a **tray of one species**, and how many fit depends on the species and pot size: e.g. 12 Pothos or Snake Plant liners, 8 Peace Lilies or Orchids, 4 finished Monsteras (**guess**, tuned per species). Potting on to a bigger pot can drop a slot's count, so the overflow needs a free slot. A commercial nursery grows in batches, it keeps tap counts sane, and the sim treats a tray as one growing unit with a count. 500+ plants in the stress test means ~100 trays.
 
 ---
 
@@ -195,7 +195,7 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 | `Plant` | Change | Becomes a tray: species + count. Temperature joins water and light in the weakest-need score. Stage meanings become Propagating → Liner → Finished → Overgrown. Ageing after Finished. |
 | `GrowthStage` enum | Change | Rename stages as above; potting on gates Liner → Finished |
 | `HarvestQuality` (1 to 3 stars) | Keep | Thresholds move to a balance SO (already planned) |
-| `ISpeciesDefinition` / `SpeciesDefinition` SO | Change | Grow times authored in days; water interval in days; temperature range and chill limit; propagation sources; plug, seed and mother prices; humidity flag; orchid cool-spell rule |
+| `ISpeciesDefinition` / `SpeciesDefinition` SO | Change | Grow times authored in days; plants per bench slot at each size; water interval in days; temperature range and chill limit; propagation sources; plug, seed and mother prices; humidity flag; orchid cool-spell rule |
 | `GreenhouseGrid`, `Plot`, `PlotCoord` | Change | Plots become bench slots grouped into **zones** with their own heat target, light and upgrades |
 | `GreenhouseGrid.Tend` and context tap | Keep | New verbs: pot on, take cuttings, move, sell |
 | `Order`, `OrderBoard`, `OrderGenerator` | Change | Become supermarket **contracts** with repeat deliveries and penalties; most logic and tests carry over |
@@ -257,7 +257,7 @@ Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack
 4. **Theme (v0.3):** commercial houseplant nursery with five species, three sales channels, energy costs, plugs vs. mother stock; variants as a stretch goal.
 5. **Orchid and peace lily art:** kitbash them in Blender from the CC0 House Plants set.
 6. **Time scale:** 3 seconds per game day at 1x (orchid ~27 min for 18 months).
+7. **Trays:** batches per bench slot; each species fills a slot with a different number of plants.
 
 ## 12. Open questions
-1. **Trays:** OK to grow in batches per bench slot rather than single plants?
-2. **Fail state:** overdraft with a 4-week limit, or pure sandbox?
+1. **Fail state:** overdraft with a 4-week limit, or pure sandbox?
