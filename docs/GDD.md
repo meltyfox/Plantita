@@ -2,7 +2,7 @@
 
 > Draft for review. Items marked **(guess)** are assumptions to confirm or change. All numbers are starting points for tuning, not final balance.
 >
-> **What changed from v0.2:** the game is now a commercial houseplant nursery. You grow five real houseplants from cuttings, plugs or seed to a sellable pot size over weeks and months, then sell them through three channels with different margins and speeds. Orders become supermarket contracts, days become ~3 real seconds, and seasons, energy bills and an upgrade tree drive the long game. Sections 2 to 7 are new; section 8 maps the M0 to M3 code onto the new design.
+> **What changed from v0.2:** the game is now a commercial houseplant nursery. You grow nine real houseplants from cuttings, plugs or seed to a sellable pot size over weeks and months, then sell them through three channels with different margins and speeds. Orders become supermarket contracts, days become ~3 real seconds, and seasons, energy bills and an upgrade tree drive the long game. Sections 2 to 7 are new; section 8 maps the M0 to M3 code onto the new design.
 
 **Working title:** Plantita
 
@@ -38,9 +38,9 @@
 
 ---
 
-## 2. The five species
+## 2. The nine species
 
-Values from Adam's reference table are used as flavour and as the basis for tuning. "Game days" use the midpoint of each real range, except the orchid, which uses the full 18 months so it lands around 30 minutes.
+Values from Adam's reference table are used as flavour and as the basis for tuning. "Game days" use the midpoint of each real range, except the orchid, which uses the full 18 months so it lands around 30 minutes. The last four rows (ZZ Plant, Yucca, Succulent pot, Cactus) were added because the CC0 art set includes them; their values are researched estimates **(guess)**, not from the reference table.
 
 | Species | Real time to sellable | Game days (guess) | Minutes at 1x / 3x | Light | Water | Heat | Supermarket net margin | Propagation | Role in the game |
 |---|---|---|---|---|---|---|---|---|---|
@@ -49,10 +49,16 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 | **Swiss Cheese Plant** (*Monstera deliciosa*) | 20 to 36 weeks | 196 | 9.8 / 3.3 | Bright indirect | Moderate, every ~5 days | 18 to 27 °C; likes humidity | 12 to 20% | Cuttings; plugs | Bulky. Takes a big pot and lots of bench; sells well direct. |
 | **Snake Plant** (*Sansevieria trifasciata*) | 24 to 40 weeks | 224 | 11.2 / 3.7 | Low to bright indirect | **Very low**, every ~14 days; overwatering rots | 16 to 24 °C; min night 13 °C | 14 to 22% | Division; leaf cuttings | Low-maintenance and cheap to heat, but slow. Punishes careless watering. |
 | **Moth Orchid** (*Phalaenopsis*) | 12 to 18 months | 540 | 27 / 9 | Bright filtered | Low to moderate, weekly | High + humidity; **needs ~3 weeks of cool nights (< 18 °C) to spike** | 6 to 14% | Plugs only (flasking is a lab job) | The long bet. Low supermarket margin, big direct-sale price if it's in flower. |
+| **ZZ Plant** (*Zamioculcas zamiifolia*) | 30 to 40 weeks | 245 | 12.3 / 4.1 | Low to bright indirect | **Very low**, every ~14 to 21 days; rots if overwatered | 18 to 26 °C; min 15 °C | 15 to 22% | Division; leaf cuttings (slow to root) | Premium "unkillable" plant. Slow and warmth-loving, but almost no watering, so ideal for an unautomated bench. Sells well direct. |
+| **Yucca** (*Yucca elephantipes*) | 12 to 20 weeks | 112 | 5.6 / 1.9 | Bright, direct OK | Low, every ~7 days | 10 to 27 °C; tolerates down to 7 °C | 12 to 18% | Rooted cane plugs (imported canes) | Cold-tolerant and quick, so it's the winter crop for an unheated zone. Tall, so only 4 per slot. |
+| **Succulent pot** (mixed *Echeveria*, *Crassula*) | 10 to 16 weeks | 91 | 4.6 / 1.5 | Full sun | **Very low**, every ~10 days | 10 to 27 °C; min 5 °C | 18 to 25% | Leaf cuttings from mother stock (cheap, reliable) | Tiny, cheap and fast: 24 per slot. Impulse buy that shines in the plant shop. Needs the brightest bench, so it suffers in winter without grow lights. |
+| **Cactus** (*Mammillaria*, *Opuntia*) | 20 to 30 weeks | 175 | 8.8 / 2.9 | Full sun | **Minimal**, every ~14 days; almost none in winter | 10 to 30 °C; min 5 °C; likes a cool, dry winter | 15 to 25% | Offsets from mother stock; seed | Slow but costs almost nothing to keep: cheap to heat, rarely watered, 24 per slot. A low-risk filler that rewards patience. |
 
 **Tuning knob:** a global `GrowthTimeScale` (default 1.0) on the economy settings scales all grow times if playtests show the slow species drag **(guess: likely to land around 0.6 to 0.8)**.
 
-**Batches, not single plants:** each bench slot holds a **tray of one species**, and how many fit depends on the species and pot size: e.g. 12 Pothos or Snake Plant liners, 8 Peace Lilies or Orchids, 4 finished Monsteras (**guess**, tuned per species). Potting on to a bigger pot can drop a slot's count, so the overflow needs a free slot. A commercial nursery grows in batches, it keeps tap counts sane, and the sim treats a tray as one growing unit with a count. 500+ plants in the stress test means ~100 trays.
+**Unlocking species (guess):** a new game starts with Pothos and Succulents (fast, cheap, forgiving). The others unlock in the supplier shop as one-off purchases gated by nursery tier, so nine species arrive gradually: Snake Plant, Yucca and Cactus early; Peace Lily, ZZ Plant and Monstera mid-game; Moth Orchid last.
+
+**Batches, not single plants:** each bench slot holds a **tray of one species**, and how many fit depends on the species and pot size: e.g. 24 Succulent or Cactus pots, 12 Pothos or Snake Plant liners, 8 Peace Lilies, Orchids or ZZ Plants, 4 finished Monsteras or Yuccas (**guess**, tuned per species). Potting on to a bigger pot can drop a slot's count, so the overflow needs a free slot. A commercial nursery grows in batches, it keeps tap counts sane, and the sim treats a tray as one growing unit with a count. 500+ plants in the stress test means ~100 trays.
 
 ---
 
@@ -305,13 +311,13 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 | # | Milestone | Est. | Deliverable | Unity skills it shows |
 |---|---|---|---|---|
 | M0 to M3 | Done | ~3.5 wk | Project, CI, sim clock, needs and quality, grid, wallet, orders, UI Toolkit HUD | (see v0.2) |
-| **M4** | Nursery core rework | 1.25 wk | Calendar and seasons, 3-second days, trays, temperature need, five species retuned with new models, propagation sources (plug, cutting, seed), potting on, supermarket contracts, one independent buyer | Refactoring a live codebase under tests, data-driven content migration, asset integration |
+| **M4** | Nursery core rework | 1.5 wk | Calendar and seasons, 3-second days, trays, temperature need, nine species retuned with new models, propagation sources (plug, cutting, seed), potting on, supermarket contracts, one independent buyer | Refactoring a live codebase under tests, data-driven content migration, asset integration |
 | **M5** | Costs and spending | 1.5 wk | Energy market and heating bill, weekly summary, overheads, weekly market, stock room, plant shop room with web advertising, events with the alert stack (~10 events), mother stock stress, stock ageing, first ~10 upgrades (irrigation, insulation, benches, heat mats, grow lights, van, stall, hand) | Systemic interaction between modules, SO-driven modifiers, UI Toolkit panels |
 | **M6** | Save, tooling, telemetry | 1 wk | Versioned JSON save/load with autosave each week; species editor with grow-time and unit-economics preview; runtime debug panel; telemetry (weekly P&L) and chart window; CI builds | Serialization and migration, `EditorWindow`, custom inspectors, telemetry, build pipeline |
 | **M7** | Performance and polish | 1 wk | 500+ plant (~100 tray) stress scene profiled on desktop and Android; juice (tweens, particles, audio); Windows build and APK; gameplay video; README with architecture diagram | Profiling, GPU instancing, mobile builds, presentation |
 | Stretch | Extras | as time allows | Variants as an Addressables pack, pests, second glasshouse, staff sales assistant, online orders with delivery, Steamworks achievements | Addressables, content packs, Steam integration |
 
-**Remaining:** ~4.75 weeks **(guess)**. **Cut order if short:** stretch items, events beyond the first 6, then staff, then humidity, then shop upgrades beyond opening it and advertising. Keep save, tooling, telemetry and tests; those are what reviewers look at.
+**Remaining:** ~5 weeks **(guess)**. **Cut order if short:** stretch items, events beyond the first 6, then staff, then humidity, then shop upgrades beyond opening it and advertising. Keep save, tooling, telemetry and tests; those are what reviewers look at.
 
 **Out of scope:** multiplayer, procedural layout, character controller, monetization, iOS, store releases.
 
@@ -319,11 +325,11 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 
 ## 10. Art plan
 
-The Quaternius crop models don't fit houseplants. Research found one strong CC0 source that covers three of the five species with built-in size stages, and no CC0 low-poly match yet for the orchid or peace lily.
+The Quaternius crop models don't fit houseplants. Research found one strong CC0 source that covers seven of the nine species, and no CC0 low-poly match yet for the orchid or peace lily (to be kitbashed).
 
 | Source | Licence | Covers | Use |
 |---|---|---|---|
-| **[House Plants set](https://poly.pizza/bundle/House-Plants-set-Kpj32c7VmF)** by Isa Lousberg on Poly Pizza (113 models) | CC0 | **Pothos** (small/medium/large + vines), **Monstera** (small/large), **Sansevieria / snake plant** (small/plant), plus ZZ plant, Yucca, cacti, succulents, **pots S/M/L in four styles, saucers, stacked pots, watering can, hand shovel** | Main style. Small/medium/large map straight onto Liner/Finished/Overgrown. Pots double as the pot-on visual. |
+| **[House Plants set](https://poly.pizza/bundle/House-Plants-set-Kpj32c7VmF)** by Isa Lousberg on Poly Pizza (113 models) | CC0 | **Pothos** (small/medium/large + vines), **Monstera** (small/large), **Sansevieria / snake plant** (small/plant), **ZZ Plant** (small/plant), **Yucca** (plant/large), **Succulents** (green, pink, succulent pot), **Cacti** (cactus, cactus A, cactus pot, small cacti pot), **pots S/M/L in four styles, saucers, stacked pots, watering can, hand shovel** | Main style. Small/medium/large map straight onto Liner/Finished/Overgrown. Species with only two sizes (ZZ, Yucca, Monstera) use a scaled-down small model for the liner stage; succulent and cactus variants add visual variety within a tray. Pots double as the pot-on visual. |
 | [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0 | Tables, shelves, crates | Benches, stock room racks and shop shelves |
 | Primitives in Unity | — | Glasshouse shell, heat mats, drip lines, misting pipes | Upgrade visuals |
 
@@ -342,7 +348,7 @@ Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack
 1. **2D or 3D:** 3D low-poly.
 2. **Target roles:** Mythwright Senior Engineer first; kept relevant for indie and mobile Unity roles.
 3. **Art:** free asset packs, chosen for a consistent look.
-4. **Theme (v0.3):** commercial houseplant nursery with five species, three sales channels, energy costs, plugs vs. mother stock; variants as a stretch goal.
+4. **Theme (v0.3):** commercial houseplant nursery with nine species (five from the reference table, plus ZZ Plant, Yucca, Succulent pot and Cactus from the art set), three sales channels, energy costs, plugs vs. mother stock; variants as a stretch goal.
 5. **Orchid and peace lily art:** kitbash them in Blender from the CC0 House Plants set.
 6. **Time scale:** 3 seconds per game day at 1x (orchid ~27 min for 18 months).
 7. **Trays:** batches per bench slot; each species fills a slot with a different number of plants.
