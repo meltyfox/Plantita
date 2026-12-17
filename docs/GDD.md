@@ -100,7 +100,13 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 - Autumn: cool nights trigger orchid spikes; stock up before winter.
 - Winter: low light slows growth, heating is the biggest cost, energy prices peak. Decide what's worth keeping warm.
 
-**Goal and fail state:** sandbox with a soft goal: reach a nursery tier (e.g. "Regional Supplier") by the end of year 2 **(guess)**. Cash can go negative into an overdraft with weekly interest; going past the overdraft limit for 4 weeks ends the run **(guess)**.
+**Goals: sandbox, no time limit.** Soft goals are nursery tiers (e.g. Hobby Grower → Market Grower → Garden Centre Supplier → Regional Supplier), each reached by lifetime sales and reputation and each unlocking new upgrades or contracts. There is no game over, which suits short mobile sessions.
+
+**Going broke and starting from zero (same save):**
+- Purchases can't take cash below £0. Weekly bills you can't cover go on a small **overdraft** that is repaid automatically from the next sales, with modest interest.
+- **Bust** = overdrawn *and* no trays growing or for sale *and* no mother stock. The game offers a **Fresh Start**, never a game over: the debt is written off, you get a starter kit (one Pothos mother plant and a tray of cuttings, the same as a new game), and you keep your glasshouse, upgrades, unlocked species and tier. Reputation takes a hit **(guess: −25%)**.
+- Before that point, the player can always raise cash by selling an upgrade back at 50% **(guess)**.
+- Fresh Starts are counted in telemetry and on the stats screen, so balance problems show up in playtests.
 
 ### What the player does across weeks (the answer to "what are they doing?")
 | Activity | How often | Removed or eased by |
@@ -213,7 +219,7 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 | `Order`, `OrderBoard`, `OrderGenerator` | Change | Become supermarket **contracts** with repeat deliveries and penalties; most logic and tests carry over |
 | (new) `SalesChannel` | New | Independent buyer visits and direct-sale demand, with sell-through over time |
 | `SeedShop` | Change | Becomes `Supplier`: plugs and seed bought straight into a chosen slot, pots, mother stock |
-| `Wallet` | Keep | Add overdraft and a weekly ledger for the summary and telemetry |
+| `Wallet` | Keep | Add overdraft (auto-repaid), Fresh Start and a weekly ledger for the summary and telemetry |
 | `Reputation` | Change | One per channel |
 | (new) `Climate` / `EnergyMarket` | New | Outside temperature curve, energy price walk, heating cost per zone |
 | (new) `Upgrades` | New | Upgrade SOs with modifiers applied through small interfaces (heat loss, auto-water, etc.) |
@@ -271,6 +277,7 @@ Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack
 6. **Time scale:** 3 seconds per game day at 1x (orchid ~27 min for 18 months).
 7. **Trays:** batches per bench slot; each species fills a slot with a different number of plants.
 8. **Inventory:** none. Plugs (instant), seed and cuttings go straight into an empty bench slot; mother stock holds ready cuttings for ~2 weeks.
+9. **Goals and failure:** sandbox with nursery tiers and no time limit; going bust offers a Fresh Start in the same save instead of a game over.
 
 ## 12. Open questions
-1. **Fail state:** overdraft with a 4-week limit, or pure sandbox?
+None right now.
