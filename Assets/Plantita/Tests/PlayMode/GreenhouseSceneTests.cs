@@ -16,7 +16,7 @@ using UnityEngine.TestTools;
 namespace Plantita.Tests.PlayMode
 {
     /// <summary>
-    /// Drives taps through SlotInteraction.TryTendAt, the method a pointer press calls, so the raycast,
+    /// Drives taps through SlotInteraction.TryTapAt, the method a pointer press calls, so the raycast,
     /// stock selection and views are exercised in the real scene. The press-to-method wiring is covered
     /// separately by checking the bindings, because InputTestFixture resets the project-wide actions
     /// and breaks the other PlayMode tests that rely on them.
@@ -102,7 +102,7 @@ namespace Plantita.Tests.PlayMode
             var species = nurseryRunner.Catalogue[2];
             stockPicker.Select(species, StockKind.Plug);
 
-            Assert.That(interaction.TryTendAt(ScreenPointOf(coord)), Is.True, "Tap did not hit a slot.");
+            Assert.That(interaction.TryTapAt(ScreenPointOf(coord)), Is.True, "Tap did not hit a slot.");
             yield return null;
 
             var slot = Glasshouse.GetSlot(coord);
@@ -128,7 +128,23 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator TappingADryTray_WatersIt_AndTheCompostTurnsWet()
+        public IEnumerator TappingATray_ReportsItAsTapped_WithoutTendingIt()
+        {
+            var coord = new SlotCoord(1, 0);
+            var tray = Glasshouse.GetSlot(coord).Tray;
+            tray.Needs.Dry(1000);
+            BenchSlotView tapped = null;
+            interaction.SlotTapped += view => tapped = view;
+
+            Assert.That(interaction.TryTapAt(ScreenPointOf(coord)), Is.True);
+            yield return null;
+
+            Assert.That(tapped, Is.SameAs(greenhouse.GetSlotView(coord)));
+            Assert.That(tray.Needs.IsDry, Is.True, "Watering is a drag from the plant status, not a tap.");
+        }
+
+        [UnityTest]
+        public IEnumerator WateringADryTray_TurnsTheCompostWet()
         {
             var coord = new SlotCoord(1, 0);
             var slotView = greenhouse.GetSlotView(coord);
@@ -138,11 +154,10 @@ namespace Plantita.Tests.PlayMode
             Assert.That(tray.Needs.WaterLevel, Is.EqualTo(0));
             Assert.That(slotView.ShowsDrySoil, Is.True);
 
-            interaction.TryTendAt(ScreenPointOf(coord));
+            Assert.That(Glasshouse.TryWater(coord), Is.EqualTo(SlotActionResult.Watered));
             yield return null;
 
-            Assert.That(interaction.LastResult, Is.EqualTo(SlotActionResult.Watered));
-            // The sim keeps ticking during the frame after the tap, so allow a tick or two of drying.
+            // The sim keeps ticking during the frame after watering, so allow a tick or two of drying.
             Assert.That(tray.Needs.WaterLevel, Is.GreaterThan(0.9));
             Assert.That(slotView.ShowsDrySoil, Is.False);
         }

@@ -10,23 +10,23 @@ namespace Plantita.Game.Hud
         public static string Stage(GrowthStage stage) => stage switch
         {
             GrowthStage.Propagating => "Rooting",
-            GrowthStage.Liner => "Liners",
-            GrowthStage.Finished => "Finished pots",
+            GrowthStage.Liner => "Young plants",
+            GrowthStage.Finished => "Growing to maturity",
             GrowthStage.Overgrown => "Overgrown",
             _ => stage.ToString(),
         };
 
         public static string TrayStatus(Tray tray) =>
             tray.IsReadyToSell ? "Ready to sell"
-            : tray.IsReadyToPotOn ? "Ready to pot on"
+            : tray.IsReadyToPotOn ? "Ready for potting"
             : Stage(tray.Stage);
 
         public static string StockKind(StockKind kind) => kind switch
         {
-            Sim.Greenhouse.StockKind.Plug => "plugs",
+            Sim.Greenhouse.StockKind.Plug => "young plants",
             Sim.Greenhouse.StockKind.Seed => "seed",
             Sim.Greenhouse.StockKind.Cutting => "cuttings",
-            _ => "a mother plant",
+            _ => "a mature plant",
         };
 
         public static string StarWord(int stars) => stars == 1 ? "1 star" : $"{stars} stars";
@@ -39,9 +39,11 @@ namespace Plantita.Game.Hud
             return abs >= 100_000 ? $"{sign}£{abs / 100:N0}" : $"{sign}£{abs / 100}.{abs % 100:00}";
         }
 
-        /// <summary>"Wk 12 · Tue · Spring, Yr 1"</summary>
-        public static string Calendar(Calendar calendar) =>
-            $"Wk {calendar.WeekOfYear} · {calendar.Weekday.ToString().Substring(0, 3)} · {calendar.Season}, Yr {calendar.Year}";
+        /// <summary>The amount in pounds without the £ sign, e.g. 12.50, or 1,250 once the pence stop mattering.</summary>
+        public static string MoneyAmount(int pence) => Money(pence).Replace("£", "");
+
+        /// <summary>"Wk 12 · Yr 1": the season has its own icon and the days are the week bar's segments.</summary>
+        public static string Week(Calendar calendar) => $"Wk {calendar.WeekOfYear} · Yr {calendar.Year}";
 
         public static string Days(int days) => days == 1 ? "1 day" : $"{days} days";
 

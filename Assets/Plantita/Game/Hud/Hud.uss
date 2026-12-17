@@ -106,42 +106,6 @@
 /* Every rule below starts with #hud-root so it outranks the default runtime theme's
    .unity-button / .unity-progress-bar rules on specificity, whatever their pseudo-states. */
 
-/* ProgressBar: hide the built-in title and restyle the track and fill. */
-#hud-root .bar {
-    flex-grow: 1;
-    margin: 0;
-    min-height: 0;
-}
-
-#hud-root .bar .unity-progress-bar__title-container {
-    display: none;
-}
-
-#hud-root .bar .unity-progress-bar__container {
-    min-height: 8px;
-    height: 8px;
-}
-
-#hud-root .bar .unity-progress-bar__background {
-    height: 8px;
-    min-height: 8px;
-    border-radius: 4px;
-    border-width: 0;
-    background-color: var(--track);
-}
-
-#hud-root .bar .unity-progress-bar__progress {
-    border-radius: 4px;
-    background-color: var(--leaf);
-    transition-property: width;
-    transition-duration: 0.2s;
-}
-
-#hud-root .bar--day .unity-progress-bar__progress { background-color: var(--sun); transition-duration: 0s; }
-#hud-root .bar--water .unity-progress-bar__progress { background-color: var(--water); }
-#hud-root .bar--light .unity-progress-bar__progress { background-color: var(--sun); }
-#hud-root .bar--happiness .unity-progress-bar__progress { background-color: var(--rose); }
-
 #hud-root .unity-button {
     margin: 0;
     padding: 0;
@@ -160,7 +124,7 @@
     scale: 0.94 0.94;
 }
 
-/* ---------- Top bar ---------- */
+/* ---------- Top bar: nursery status ---------- */
 
 #hud-root .top-bar {
     flex-direction: row;
@@ -172,23 +136,32 @@
     flex-grow: 1;
 }
 
-#hud-root .stat-group {
+#hud-root .nursery-status {
     flex-direction: row;
     align-items: center;
-    padding: 6px 14px;
+    padding: 5px 14px 5px 5px;
 }
 
 #hud-root .stat {
     flex-direction: row;
     align-items: center;
-    margin-right: 18px;
+    margin-left: 18px;
 }
 
 #hud-root .stat__icon {
     width: 22px;
     height: 22px;
-    margin-right: 6px;
+    margin-right: 4px;
 }
+
+/* The £ is the icon, so it is drawn as large as the figure beside it. */
+#hud-root .glyph--money {
+    width: 26px;
+    height: 26px;
+    --glyph-color: var(--palette-eucalyptus-green);
+}
+
+#hud-root .glyph--thermometer { --glyph-color: var(--palette-terracotta); }
 
 #hud-root .stat__value {
     font-size: 20px;
@@ -201,26 +174,9 @@
     font-size: 16px;
 }
 
-#hud-root .stat--day {
-    margin-right: 0;
-}
-
-#hud-root .day {
-    width: 190px;
-}
-
-#hud-root .day__label {
-    font-size: 15px;
-}
-
-#hud-root .bar--day {
-    margin-top: 3px;
-}
-
 #hud-root .controls {
     flex-direction: row;
     align-items: center;
-    padding: 5px;
 }
 
 #hud-root .speed-button {
@@ -237,38 +193,60 @@
 
 #hud-root .speed-button--selected,
 #hud-root .speed-button--selected:hover {
-    background-color: var(--leaf);
+    background-color: var(--palette-eucalyptus-green);
 }
 
 #hud-root .speed-button--selected .glyph {
     --glyph-color: rgb(255, 255, 255);
 }
 
-#hud-root .shop-button {
+#hud-root .calendar {
     flex-direction: row;
     align-items: center;
-    height: 40px;
-    margin-left: 8px;
-    padding: 0 14px 0 12px;
-    border-radius: 10px;
-    background-color: var(--terracotta);
-    color: rgb(255, 255, 255);
-    font-size: 16px;
-    -unity-font-style: bold;
+    margin-left: 10px;
 }
 
-#hud-root .shop-button:hover {
-    background-color: var(--terracotta-dark);
+#hud-root .calendar__season {
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
 }
 
-#hud-root .shop-button .glyph {
-    margin-right: 6px;
-    --glyph-color: rgb(255, 255, 255);
+#hud-root .season--spring { --glyph-color: rgb(232, 140, 170); }
+#hud-root .season--summer { --glyph-color: var(--sun); }
+#hud-root .season--autumn { --glyph-color: var(--palette-dried-olive-ochre); }
+#hud-root .season--winter { --glyph-color: var(--palette-soft-slate-blue); }
+
+#hud-root .calendar__week {
+    width: 120px;
 }
 
-#hud-root .shop-button Label {
-    margin: 0;
-    padding: 0;
+#hud-root .calendar__label {
+    font-size: 15px;
+}
+
+#hud-root .week-bar {
+    flex-direction: row;
+    height: 7px;
+    margin-top: 3px;
+}
+
+#hud-root .week-bar__segment {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 2px;
+    border-radius: 2px;
+    background-color: var(--track);
+    overflow: hidden;
+}
+
+#hud-root .week-bar__segment:last-child {
+    margin-right: 0;
+}
+
+#hud-root .week-bar__fill {
+    height: 100%;
+    background-color: var(--sun);
 }
 
 /* ---------- Order board ---------- */
@@ -414,18 +392,30 @@
     bottom: 0;
 }
 
-/* Positioned by its bottom tip: left/top come from the slot's screen point, translate centres it above. */
+/* Positioned by its tail's tip: left/top come from the slot's screen point, translate puts the bubble above it. */
 #hud-root .bubble {
     position: absolute;
-    width: 34px;
-    height: 34px;
+    align-items: center;
     translate: -50% -100%;
-    border-radius: 17px;
-    border-width: 2px;
-    border-color: var(--paper-edge);
+    transform-origin: 50% 100%;
+}
+
+#hud-root .bubble__circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    border-width: 3px;
+    border-color: var(--palette-terracotta);
     background-color: var(--paper-solid);
     align-items: center;
     justify-content: center;
+}
+
+#hud-root .bubble__tail {
+    width: 12px;
+    height: 8px;
+    margin-top: -1px;
+    border-color: var(--palette-terracotta);
 }
 
 #hud-root .bubble .glyph {
@@ -433,18 +423,16 @@
     height: 20px;
 }
 
+/* The ring says "needs you"; the icon keeps the colour of what it's about. */
 #hud-root .bubble--readytosell .glyph { --glyph-color: rgb(226, 169, 59); }
 #hud-root .bubble--readytopoton .glyph { --glyph-color: rgb(212, 124, 84); }
 #hud-root .bubble--cuttingsready .glyph { --glyph-color: rgb(94, 156, 90); }
-#hud-root .bubble--thirsty .glyph { --glyph-color: rgb(74, 155, 209); }
-#hud-root .bubble--dry { background-color: rgb(253, 238, 232); border-color: var(--rose); }
-#hud-root .bubble--dry .glyph { --glyph-color: rgb(217, 100, 91); }
-#hud-root .bubble--toocold { background-color: rgb(232, 242, 250); border-color: var(--water); }
-#hud-root .bubble--toocold .glyph { --glyph-color: rgb(74, 155, 209); }
-#hud-root .bubble--toohot { background-color: rgb(253, 238, 232); border-color: var(--terracotta); }
+#hud-root .bubble--thirsty .glyph { --glyph-color: var(--palette-soft-slate-blue); }
+#hud-root .bubble--dry .glyph { --glyph-color: var(--palette-soft-slate-blue); }
+#hud-root .bubble--toocold .glyph { --glyph-color: var(--palette-soft-slate-blue); }
 #hud-root .bubble--toohot .glyph { --glyph-color: rgb(212, 124, 84); }
 
-/* ---------- Bottom: inspector and seed tray ---------- */
+/* ---------- Bottom: stock tray ---------- */
 
 #hud-root .bottom {
     flex-direction: row;
@@ -454,107 +442,6 @@
 
 #hud-root .bottom__spacer {
     flex-grow: 1;
-}
-
-#hud-root .inspector {
-    width: 270px;
-    padding: 10px 12px;
-}
-
-#hud-root .inspector__header {
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: 6px;
-}
-
-#hud-root .inspector__header .species-icon {
-    margin-right: 10px;
-}
-
-#hud-root .inspector__titles {
-    flex-grow: 1;
-    flex-shrink: 1;
-}
-
-#hud-root .inspector__title {
-    font-size: 17px;
-    -unity-font-style: bold;
-    margin: 0;
-    padding: 0;
-}
-
-#hud-root .inspector__detail {
-    font-size: 13px;
-    color: var(--ink-soft);
-    margin: 0;
-    padding: 0;
-    white-space: normal;
-}
-
-#hud-root .inspector__stars {
-    align-self: flex-start;
-    margin-top: 2px;
-}
-
-#hud-root .inspector__bars {
-    flex-direction: column;
-}
-
-#hud-root .need {
-    flex-direction: row;
-    align-items: center;
-    height: 20px;
-}
-
-#hud-root .need__icon {
-    width: 16px;
-    height: 16px;
-    margin-right: 8px;
-}
-
-/* An empty bed only has light worth showing. */
-#hud-root .inspector--empty .need--growth,
-#hud-root .inspector--empty .need--water,
-#hud-root .inspector--empty .need--happiness,
-#hud-root .inspector--empty .inspector__stars {
-    display: none;
-}
-
-#hud-root .slot-actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin-top: 6px;
-}
-
-#hud-root .action-button {
-    flex-direction: row;
-    align-items: center;
-    height: 30px;
-    padding: 0 10px 0 7px;
-    margin: 0 5px 0 0;
-    border-radius: 8px;
-    background-color: var(--leaf-light);
-    font-size: 13px;
-    -unity-font-style: bold;
-}
-
-#hud-root .action-button:hover {
-    background-color: rgb(207, 228, 192);
-}
-
-#hud-root .action-button:disabled {
-    opacity: 0.45;
-}
-
-#hud-root .action-button .glyph {
-    width: 16px;
-    height: 16px;
-    margin-right: 5px;
-}
-
-#hud-root .action-button Label {
-    margin: 0;
-    padding: 0;
 }
 
 #hud-root .stock-panel {
@@ -684,161 +571,207 @@
     translate: 0 0;
 }
 
-/* ---------- Shop ---------- */
+/* ---------- Plant status popup ---------- */
 
-#hud-root .shop-overlay {
+#hud-root .plant-status {
     position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(30, 40, 32, 0.45);
-    align-items: center;
-    justify-content: center;
+    width: 230px;
+    padding: 10px 12px;
 }
 
-#hud-root .shop {
-    width: 460px;
-    max-width: 94%;
-    max-height: 86%;
-    padding: 14px 16px;
-    background-color: var(--paper-solid);
+#hud-root .plant-status--dragging {
+    visibility: hidden;
 }
 
-#hud-root .shop__header {
+#hud-root .plant-status__header {
     flex-direction: row;
-    align-items: center;
-    margin-bottom: 8px;
+    align-items: flex-start;
+    margin-bottom: 6px;
 }
 
-#hud-root .shop__icon {
-    width: 22px;
-    height: 22px;
-    margin-right: 8px;
-    --glyph-color: rgb(212, 124, 84);
-}
-
-#hud-root .shop__title {
-    flex-grow: 1;
-    font-size: 18px;
-    color: var(--ink);
-    letter-spacing: 0;
-    margin: 0;
-}
-
-#hud-root .close-button {
-    width: 36px;
-    height: 36px;
-    border-radius: 18px;
-    align-items: center;
-    justify-content: center;
-}
-
-#hud-root .close-button:hover {
-    background-color: var(--leaf-light);
-}
-
-#hud-root .close-button .glyph {
-    width: 16px;
-    height: 16px;
-    --glyph-color: rgb(104, 124, 108);
-}
-
-#hud-root .shop__scroll {
-    flex-shrink: 1;
-}
-
-#hud-root .shop-item {
-    flex-direction: row;
-    align-items: center;
-    padding: 8px 4px;
-    border-bottom-width: 1px;
-    border-color: var(--paper-edge);
-}
-
-#hud-root .shop-item .species-icon {
-    margin-right: 12px;
-}
-
-#hud-root .shop-item__text {
+#hud-root .plant-status__titles {
     flex-grow: 1;
     flex-shrink: 1;
 }
 
-#hud-root .shop-item__name {
+#hud-root .plant-status__title {
     font-size: 17px;
     -unity-font-style: bold;
     margin: 0;
     padding: 0;
 }
 
-#hud-root .shop-item__detail {
+#hud-root .plant-status__line {
     font-size: 13px;
     color: var(--ink-soft);
     margin: 0;
     padding: 0;
+    white-space: normal;
 }
 
-#hud-root .buy-button {
+#hud-root .plant-status__stars {
+    margin-top: 2px;
+}
+
+/* As tall as the two bars they stand in for, side by side: age on the left, water on the right. */
+#hud-root .plant-status__readings {
+    flex-direction: row;
+    justify-content: space-around;
+    height: 56px;
+    margin-bottom: 4px;
+}
+
+#hud-root .plant-status__reading {
+    width: 56px;
+    height: 56px;
+}
+
+#hud-root .plant-status__light {
+    flex-direction: row;
+    align-items: flex-end;
+    height: 28px;
+    margin-bottom: 4px;
+}
+
+#hud-root .plant-status__sun {
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+}
+
+#hud-root .plant-status__lozenges {
+    flex-grow: 1;
+    height: 28px;
+}
+
+#hud-root .plant-status__temperature {
+    height: 16px;
+    margin-bottom: 6px;
+}
+
+#hud-root .slot-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+#hud-root .action-icon {
+    width: 48px;
+    height: 48px;
+    margin-right: 8px;
+    border-radius: 12px;
+    background-color: var(--leaf-light);
+    align-items: center;
+    justify-content: center;
+}
+
+#hud-root .action-icon:hover {
+    background-color: rgb(207, 228, 192);
+}
+
+#hud-root .action-icon .glyph {
+    width: 30px;
+    height: 30px;
+}
+
+#hud-root .action-icon--disabled {
+    opacity: 0.4;
+}
+
+#hud-root .glyph--water { --glyph-color: var(--palette-soft-slate-blue); }
+
+#hud-root .action-button {
     flex-direction: row;
     align-items: center;
-    height: 38px;
-    padding: 0 14px;
-    border-radius: 10px;
-    background-color: var(--terracotta);
-    color: rgb(255, 255, 255);
+    height: 30px;
+    padding: 0 10px 0 7px;
+    margin: 6px 5px 0 0;
+    border-radius: 8px;
+    background-color: var(--leaf-light);
+    font-size: 13px;
     -unity-font-style: bold;
 }
 
-#hud-root .buy-button:hover {
-    background-color: var(--terracotta-dark);
+#hud-root .action-button:hover {
+    background-color: rgb(207, 228, 192);
 }
 
-#hud-root .buy-button:disabled {
-    background-color: rgba(47, 74, 58, 0.2);
-    opacity: 1;
+#hud-root .action-button:disabled {
+    opacity: 0.45;
 }
 
-#hud-root .buy-button Label {
-    margin: 0 0 0 5px;
+#hud-root .action-button .glyph {
+    width: 16px;
+    height: 16px;
+    margin-right: 5px;
+}
+
+#hud-root .action-button Label {
+    margin: 0;
     padding: 0;
+}
+
+/* ---------- Dragged action ---------- */
+
+#hud-root .drag-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Centred on the pointer, a little lifted so a finger doesn't hide it. */
+#hud-root .drag-ghost {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    translate: -50% -80%;
 }
 
 /* ---------- Portrait (phones held upright) ---------- */
 /* The panel scales by height, so portrait gives a narrow ~405 x 720 canvas: stack everything in one column. */
 
 #hud-root.portrait .top-bar {
-    flex-direction: column;
-    align-items: stretch;
     margin: 8px 8px 0 8px;
 }
 
-#hud-root.portrait .stat-group {
+#hud-root.portrait .top-bar__spacer {
+    display: none;
+}
+
+#hud-root.portrait .nursery-status {
+    flex-grow: 1;
+    flex-wrap: wrap;
     justify-content: space-between;
-    padding: 5px 10px;
+    padding: 4px 10px 4px 4px;
+}
+
+#hud-root.portrait .speed-button {
+    width: 34px;
+    height: 34px;
+}
+
+#hud-root.portrait .calendar {
+    margin-left: 4px;
+}
+
+#hud-root.portrait .calendar__season {
+    width: 22px;
+    height: 22px;
+    margin-right: 5px;
+}
+
+#hud-root.portrait .calendar__week {
+    width: 84px;
 }
 
 #hud-root.portrait .stat {
-    margin-right: 8px;
+    margin-left: 8px;
 }
 
 #hud-root.portrait .stat__value {
     font-size: 17px;
-}
-
-/* The day stat takes whatever the bar has left, so the money figure never gets pushed off the edge. */
-#hud-root.portrait .day {
-    width: auto;
-    flex-grow: 1;
-    flex-shrink: 1;
-    min-width: 0;
-    margin-right: 0;
-}
-
-#hud-root.portrait .day__label {
-    font-size: 11px;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 #hud-root.portrait .stat__value--small {
@@ -848,17 +781,16 @@
 #hud-root.portrait .stat__icon {
     width: 18px;
     height: 18px;
-    margin-right: 4px;
+    margin-right: 3px;
 }
 
-#hud-root.portrait .controls {
-    margin-top: 6px;
-    justify-content: space-between;
+#hud-root.portrait .calendar__label {
+    font-size: 11px;
 }
 
-#hud-root.portrait .shop-button {
-    flex-grow: 1;
-    justify-content: center;
+#hud-root.portrait .glyph--money {
+    width: 20px;
+    height: 20px;
 }
 
 #hud-root.portrait .middle {
@@ -920,22 +852,6 @@
     display: none;
 }
 
-#hud-root.portrait .inspector {
-    width: auto;
-    margin-bottom: 6px;
-    padding: 8px 10px;
-}
-
-#hud-root.portrait .inspector__bars {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-}
-
-#hud-root.portrait .need {
-    width: 48%;
-}
-
 #hud-root.portrait .stock-panel {
     padding: 4px;
 }
@@ -950,10 +866,9 @@
     margin: 0 1px;
 }
 
-#hud-root.portrait .action-button {
-    height: 28px;
-    padding: 0 8px 0 6px;
-    margin-right: 4px;
+#hud-root.portrait .plant-status {
+    width: 200px;
+    padding: 8px 10px;
 }
 
 #hud-root.portrait .stock-button__icon {
@@ -966,10 +881,16 @@
 }
 
 /* Portrait beds are small; full-size bubbles would hide the tray behind them. */
-#hud-root.portrait .bubble {
-    width: 22px;
-    height: 22px;
-    border-radius: 11px;
+#hud-root.portrait .bubble__circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    border-width: 2px;
+}
+
+#hud-root.portrait .bubble__tail {
+    width: 8px;
+    height: 6px;
 }
 
 #hud-root.portrait .bubble .glyph {
