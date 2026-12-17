@@ -254,7 +254,7 @@ namespace Plantita.Game.Hud
         private void OnOfferTapped(Contract offer)
         {
             if (nursery.Contracts.TryAccept(offer))
-                ShowToast($"Contract accepted: {offer.Species.DisplayName} ×{offer.PlantsPerDelivery} every {HudText.Days(offer.DeliveryIntervalDays)}");
+                ShowToast($"Contract accepted: {offer.Species.DisplayName} Ã—{offer.PlantsPerDelivery} every {HudText.Days(offer.DeliveryIntervalDays)}");
             else
                 ShowToast("Too many contracts running already");
         }
@@ -370,7 +370,7 @@ namespace Plantita.Game.Hud
                 shownContents = tray;
                 shownCount = tray.Count;
                 shownStatus = status;
-                model.InspectorTitle = $"{tray.Species.DisplayName} ×{tray.Count}";
+                model.InspectorTitle = $"{tray.Species.DisplayName} Ã—{tray.Count}";
                 model.InspectorDetail = status;
                 SetInspectorIcon(tray.Species as SpeciesDefinition);
             }

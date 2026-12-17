@@ -109,20 +109,20 @@ namespace Plantita.Tests.PlayMode
             yield return null;
 
             Assert.That(Q<Label>("money").text, Is.EqualTo(HudText.Money(nursery.Wallet.Money)), "After paying for plugs.");
-            Assert.That(Q<Label>("money").text, Does.StartWith("£"));
+            Assert.That(Q<Label>("money").text, Does.StartWith("Â£"));
         }
 
         [UnityTest]
         public IEnumerator DayLabel_ShowsTheCalendar()
         {
-            Assert.That(Q<Label>("day").text, Is.EqualTo("Wk 1 · Mon · Spring, Yr 1"));
+            Assert.That(Q<Label>("day").text, Is.EqualTo("Wk 1 Â· Mon Â· Spring, Yr 1"));
 
             RunDays(8);
             // One frame for the HUD to read the sim, one for data binding to update the label.
             yield return null;
             yield return null;
 
-            Assert.That(Q<Label>("day").text, Is.EqualTo("Wk 2 · Tue · Spring, Yr 1"));
+            Assert.That(Q<Label>("day").text, Is.EqualTo("Wk 2 Â· Tue Â· Spring, Yr 1"));
         }
 
         [UnityTest]

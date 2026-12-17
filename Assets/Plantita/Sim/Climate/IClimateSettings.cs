@@ -18,7 +18,7 @@ namespace Plantita.Sim.Climate
         /// <summary>Each day's temperature varies from the curve by up to this many °C either way.</summary>
         double DailyTemperatureVariation { get; }
 
-        /// <summary>�C the glass adds over the outside temperature at full daylight, before any heating.</summary>
+        /// <summary>°C the glass adds over the outside temperature at full daylight, before any heating.</summary>
         double SolarGainAtFullSun { get; }
     }
 }
