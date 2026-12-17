@@ -233,48 +233,6 @@ namespace Plantita.Tests.EditMode
         }
 
         [Test]
-        public void Tend_StartsTheChosenStock_OnAnEmptySlot()
-        {
-            Assert.That(glasshouse.Tend(Origin, new StockChoice(species, StockKind.Plug)), Is.EqualTo(SlotActionResult.TrayStarted));
-            Assert.That(glasshouse.Tend(new SlotCoord(1, 0), new StockChoice(species, StockKind.MotherPlant)),
-                Is.EqualTo(SlotActionResult.MotherPlaced));
-            Assert.That(glasshouse.Tend(new SlotCoord(2, 0), StockChoice.None), Is.EqualTo(SlotActionResult.NothingSelected));
-        }
-
-        [Test]
-        public void Tend_WithCuttingsChosen_TakesThemFromAMotherOfThatSpecies()
-        {
-            glasshouse.TryPlaceFreeMotherPlant(Origin, species);
-            var target = new SlotCoord(2, 1);
-            Assert.That(glasshouse.Tend(target, new StockChoice(species, StockKind.Cutting)), Is.EqualTo(SlotActionResult.NoCuttingsReady));
-
-            GrowDays(species.CuttingDays);
-
-            Assert.That(glasshouse.Tend(target, new StockChoice(species, StockKind.Cutting)), Is.EqualTo(SlotActionResult.CuttingsTaken));
-            Assert.That(glasshouse.GetSlot(target).Tray, Is.Not.Null);
-        }
-
-        [Test]
-        public void Tend_OnAMotherWithCuttingsReady_PutsThemInTheNearestFreeSlot()
-        {
-            glasshouse.TryPlaceFreeMotherPlant(Origin, species);
-            GrowDays(species.CuttingDays);
-
-            Assert.That(glasshouse.Tend(Origin, StockChoice.None), Is.EqualTo(SlotActionResult.CuttingsTaken));
-            Assert.That(glasshouse.GetSlot(new SlotCoord(1, 0)).Tray.Count, Is.EqualTo(24));
-        }
-
-        [Test]
-        public void Tend_PotsOnAReadyLinerTray_AndWatersAnythingElse()
-        {
-            ReadyLinerTray(Origin, 6);
-            glasshouse.TryPlaceFreeTray(new SlotCoord(1, 0), species, PropagationSource.Cutting, 6);
-
-            Assert.That(glasshouse.Tend(Origin, StockChoice.None), Is.EqualTo(SlotActionResult.PottedOn));
-            Assert.That(glasshouse.Tend(new SlotCoord(1, 0), StockChoice.None), Is.EqualTo(SlotActionResult.Watered));
-        }
-
-        [Test]
         public void SlotContentsChanged_FiresForPlacementAndCountChanges()
         {
             var changed = new List<SlotCoord>();

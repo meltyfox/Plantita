@@ -326,7 +326,7 @@ Tiers work like a real nursery growing up: buyers and suppliers trust you more, 
 | `HarvestQuality` (1 to 3 stars) | Keep | Thresholds move to a balance SO (already planned) |
 | `ISpeciesDefinition` / `SpeciesDefinition` SO | Change | Grow times authored in days; plants per bench slot at each size; water interval in days; temperature range and chill limit; propagation sources; plug, seed and mother prices; humidity flag; orchid cool-spell rule |
 | `GreenhouseGrid`, `Plot`, `PlotCoord` | Change | Plots become bench slots grouped into **zones** with their own heat target, light and upgrades |
-| `GreenhouseGrid.Tend` and context tap | Keep | New verbs: pot on, take cuttings, move, sell |
+| `GreenhouseGrid.Tend` and context tap | Change | Tapping a tray opens its plant status; watering, potting on, taking cuttings, buying and selling are drags onto a tray |
 | `Order`, `OrderBoard`, `OrderGenerator` | Change | Become supermarket **contracts** with repeat deliveries and penalties; most logic and tests carry over |
 | (new) `SalesChannel` | New | Independent buyer visits and direct-sale demand, with sell-through over time |
 | `SeedShop` | Change | Becomes `Supplier`: plugs and seed bought straight into a chosen slot, pots, mother stock |

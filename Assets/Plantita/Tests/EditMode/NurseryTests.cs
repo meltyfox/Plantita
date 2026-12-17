@@ -114,6 +114,8 @@ namespace Plantita.Tests.EditMode
 
             Assert.That(nursery.TrySellToContract(slot.Coord, offer), Is.EqualTo(SlotActionResult.Sold));
             Assert.That(sales[0].Contract, Is.SameAs(offer));
+            Assert.That(sales[0].Channel, Is.EqualTo(SalesChannel.Supermarket));
+            Assert.That(sales[0].MoneyEarned, Is.EqualTo(sales[0].Count * offer.PricePerPlant));
         }
 
         [Test]
@@ -165,22 +167,6 @@ namespace Plantita.Tests.EditMode
             nursery.TrySellToBuyer(slot.Coord);
 
             Assert.That(slot.IsEmpty, Is.True);
-        }
-
-        [Test]
-        public void Tend_OnAReadyTray_DeliversToAContractFirst()
-        {
-            var slot = FinishedTray(new SlotCoord(2, 0), 6);
-            var offer = nursery.Contracts.Offers[0];
-            nursery.Contracts.TryAccept(offer);
-            var sales = new List<TraySale>();
-            nursery.TraySold += sales.Add;
-
-            Assert.That(nursery.Tend(slot.Coord, StockChoice.None), Is.EqualTo(SlotActionResult.Sold));
-
-            Assert.That(sales[0].Channel, Is.EqualTo(SalesChannel.Supermarket));
-            Assert.That(sales[0].Contract, Is.SameAs(offer));
-            Assert.That(sales[0].MoneyEarned, Is.EqualTo(sales[0].Count * offer.PricePerPlant));
         }
 
         [Test]

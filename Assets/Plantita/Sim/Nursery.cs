@@ -99,27 +99,6 @@ namespace Plantita.Sim
         /// <summary>Raised when a short contract delivery is fined, with the pence actually taken.</summary>
         public event Action<DeliveryDue, int> ShortDeliveryFined;
 
-        /// <summary>
-        /// The one-tap action: a ready tray goes to a contract that wants it, else to the buyer; anything else is
-        /// the glasshouse's tap (start, water, pot on, take cuttings).
-        /// </summary>
-        public SlotActionResult Tend(SlotCoord coord, StockChoice choice)
-        {
-            var slot = Glasshouse.GetSlot(coord);
-            if (slot?.Tray != null && slot.Tray.IsReadyToSell)
-                return TrySellToContract(coord) == SlotActionResult.Sold ? SlotActionResult.Sold : TrySellToBuyer(coord);
-
-            return Glasshouse.Tend(coord, choice);
-        }
-
-        /// <summary>Delivers as much of a ready tray as the best matching contract still wants this period.</summary>
-        public SlotActionResult TrySellToContract(SlotCoord coord)
-        {
-            var tray = Glasshouse.GetSlot(coord)?.Tray;
-            var best = tray != null ? Contracts.FindBestContractFor(tray.Species, tray.QualityStars) : null;
-            return TrySellToContract(coord, best);
-        }
-
         /// <summary>Delivers as much of a ready tray as one particular contract still wants this period.</summary>
         public SlotActionResult TrySellToContract(SlotCoord coord, Contract contract)
         {
