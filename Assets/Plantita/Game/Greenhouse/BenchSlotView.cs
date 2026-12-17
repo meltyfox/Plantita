@@ -8,7 +8,7 @@ namespace Plantita.Game.Greenhouse
     /// <summary>
     /// One bench slot in the scene. Its prefab carries the slot's share of daylight, so a shaded slot is a prefab variant
     /// with a canopy and a lower value rather than a setting somewhere else. Shows the stage model of the tray or mother
-    /// plant in it, and dries the compost when it's thirsty.
+    /// plant in it with one plant model per plant in the tray, and dries the compost when it's thirsty.
     /// </summary>
     public sealed class BenchSlotView : MonoBehaviour
     {
@@ -41,13 +41,14 @@ namespace Plantita.Game.Greenhouse
         /// <summary>Called when the slot gains, loses or changes what it holds.</summary>
         public void ShowContents()
         {
-            if (boundTray != null)
-                boundTray.StageChanged -= OnStageChanged;
-
+            Unbind();
             boundTray = Slot.Tray;
             boundMother = Slot.Mother;
             if (boundTray != null)
+            {
                 boundTray.StageChanged += OnStageChanged;
+                boundTray.CountChanged += OnCountChanged;
+            }
 
             ShowVisualForCurrentStage();
             RefreshSoil();
@@ -71,13 +72,34 @@ namespace Plantita.Game.Greenhouse
             soilRenderer.sharedMaterial = wanted;
         }
 
-        private void OnDestroy()
+        /// <summary>
+        /// Shows the first count plants of a stage model and hides the rest. Stage models hold one child per plant at a
+        /// full tray, so seed that didn't come up or plants already sold leave visible gaps.
+        /// </summary>
+        public static void ShowPlantCount(Transform stageModel, int count)
         {
-            if (boundTray != null)
-                boundTray.StageChanged -= OnStageChanged;
+            for (var i = 0; i < stageModel.childCount; i++)
+                stageModel.GetChild(i).gameObject.SetActive(i < count);
+        }
+
+        private void OnDestroy() => Unbind();
+
+        private void Unbind()
+        {
+            if (boundTray == null)
+                return;
+
+            boundTray.StageChanged -= OnStageChanged;
+            boundTray.CountChanged -= OnCountChanged;
         }
 
         private void OnStageChanged(Tray tray) => ShowVisualForCurrentStage();
+
+        private void OnCountChanged(Tray tray)
+        {
+            if (CurrentVisual != null)
+                ShowPlantCount(CurrentVisual.transform, tray.Count);
+        }
 
         private void ShowVisualForCurrentStage()
         {
@@ -93,6 +115,8 @@ namespace Plantita.Game.Greenhouse
                 prefab = boundTray != null ? species.GetVisualPrefab(boundTray.Stage) : species.MotherPlantVisual;
             if (prefab != null)
                 CurrentVisual = Instantiate(prefab, plantAnchor, worldPositionStays: false);
+            if (CurrentVisual != null && boundTray != null)
+                ShowPlantCount(CurrentVisual.transform, boundTray.Count);
         }
     }
 }

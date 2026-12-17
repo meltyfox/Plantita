@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Plantita.Game.Economy;
+using Plantita.Game.Greenhouse;
 using Plantita.Game.Plants;
 using Plantita.Sim.Economy;
 using Plantita.Sim.Plants;
@@ -74,6 +75,53 @@ namespace Plantita.Tests.EditMode
                     Is.LessThanOrEqualTo(definition.GetPlantsPerSlot(GrowthStage.Propagating)), definition.name);
                 Assert.That(definition.GetPlantsPerSlot(GrowthStage.Finished),
                     Is.LessThanOrEqualTo(definition.GetPlantsPerSlot(GrowthStage.Liner)), definition.name);
+            }
+        }
+
+        [Test]
+        public void EverySpecies_YoungTraySize_IsAWholeMultipleOfTheFinishedSize()
+        {
+            // Potting on splits a young tray into finished trays; a remainder would leave a part-empty tray behind.
+            foreach (var definition in AllSpecies())
+            {
+                var young = definition.GetPlantsPerSlot(GrowthStage.Liner);
+                var finished = definition.GetPlantsPerSlot(GrowthStage.Finished);
+                Assert.That(young % finished, Is.Zero, $"{definition.name}: {young} young plants don't split into trays of {finished}.");
+            }
+        }
+
+        [Test]
+        public void EveryStageModel_HasOnePlantPerPlantInAFullTray()
+        {
+            // The slot hides plants a tray has lost, so each model needs exactly one child per plant in a full tray.
+            foreach (var definition in AllSpecies())
+            for (var stage = 0; stage < GrowthStages.Count; stage++)
+            {
+                var model = definition.GetVisualPrefab((GrowthStage)stage);
+                Assert.That(model.transform.childCount, Is.EqualTo(definition.GetPlantsPerSlot((GrowthStage)stage)),
+                    $"{model.name} shows {model.transform.childCount} plants but a {definition.name} tray holds {definition.GetPlantsPerSlot((GrowthStage)stage)}.");
+            }
+        }
+
+        [Test]
+        public void ShowPlantCount_HidesThePlantsATrayHasLost()
+        {
+            var model = new GameObject("Model");
+            try
+            {
+                for (var i = 0; i < 4; i++)
+                    new GameObject($"Plant{i}").transform.SetParent(model.transform);
+
+                BenchSlotView.ShowPlantCount(model.transform, 3);
+                Assert.That(Enumerable.Range(0, 4).Select(i => model.transform.GetChild(i).gameObject.activeSelf),
+                    Is.EqualTo(new[] { true, true, true, false }));
+
+                BenchSlotView.ShowPlantCount(model.transform, 4);
+                Assert.That(model.transform.GetChild(3).gameObject.activeSelf, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(model);
             }
         }
 

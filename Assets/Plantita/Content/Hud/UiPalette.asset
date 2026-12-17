@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e109eeb413ad96f4d8f31e9602ff28a0, type: 3}
+  m_Name: UiPalette
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Hud.UiPalette
+  mutedLavenderGrey: {r: 0.5529412, g: 0.6, b: 0.68235296, a: 1}
+  eucalyptusGreen: {r: 0.32156864, g: 0.7176471, b: 0.53333336, a: 1}
+  terracotta: {r: 0.8392157, g: 0.40784314, b: 0.3254902, a: 1}
+  tenderSpringShoot: {r: 0.7176471, g: 0.8392157, b: 0.5411765, a: 1}
+  driedOliveOchre: {r: 0.6509804, g: 0.5411765, b: 0.29803923, a: 1}
+  softSlateBlue: {r: 0.35686275, g: 0.56078434, b: 0.7254902, a: 1}
+  generatedStyleSheet: {fileID: 7433441132597879392, guid: 17b5013ce388c624580d7548bae53509, type: 3}

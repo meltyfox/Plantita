@@ -1,0 +1,9 @@
+/* Generated from UiPalette.asset: edit the colours there, not here. */
+:root {
+    --palette-muted-lavender-grey: #8D99AE;
+    --palette-eucalyptus-green: #52B788;
+    --palette-terracotta: #D66853;
+    --palette-tender-spring-shoot: #B7D68A;
+    --palette-dried-olive-ochre: #A68A4C;
+    --palette-soft-slate-blue: #5B8FB9;
+}

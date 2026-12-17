@@ -110,6 +110,21 @@ namespace Plantita.Tests.PlayMode
             Assert.That(slot.Tray.Species, Is.SameAs(species));
             Assert.That(slot.Tray.Stage, Is.EqualTo(GrowthStage.Liner));
             Assert.That(greenhouse.GetSlotView(coord).CurrentVisual, Is.Not.Null);
+            Assert.That(VisiblePlants(greenhouse.GetSlotView(coord)), Is.EqualTo(slot.Tray.Count));
+        }
+
+        [UnityTest]
+        public IEnumerator StarterCuttings_ShowOnePlantModelPerPlant()
+        {
+            var cuttings = greenhouse.GetSlotView(new SlotCoord(1, 0));
+            Assert.That(VisiblePlants(cuttings), Is.EqualTo(cuttings.Slot.Tray.Count));
+            yield break;
+        }
+
+        private static int VisiblePlants(BenchSlotView view)
+        {
+            var model = view.CurrentVisual.transform;
+            return Enumerable.Range(0, model.childCount).Count(i => model.GetChild(i).gameObject.activeSelf);
         }
 
         [UnityTest]

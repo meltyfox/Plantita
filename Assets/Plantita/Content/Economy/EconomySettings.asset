@@ -34,11 +34,11 @@ MonoBehaviour:
   contractDeliveryIntervalDays: 14
   minContractDeliveries: 2
   maxContractDeliveries: 4
-  baseContractPlantsPerDelivery: 24
+  baseContractPlantsPerDelivery: 16
   contractPlantsPerReputation: 1
   shortDeliveryFineFraction: 0.5
   reputationGainPerFullDelivery: 2
   reputationLossPerShortDelivery: 3
   buyerWishListLines: 2
-  buyerMaxPlantsPerLine: 12
+  buyerMaxPlantsPerLine: 8
   reputationGainPerWishListLineFilled: 1

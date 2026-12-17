@@ -16,17 +16,15 @@ MonoBehaviour:
   tier: 3
   stages:
   - days: 40
-    plantsPerSlot: 16
     visualPrefab: {fileID: 6946004483933230603, guid: 1abc211f742a06647b6f3e7a16d6e7ad, type: 3}
   - days: 45
-    plantsPerSlot: 8
     visualPrefab: {fileID: 1495606169150620465, guid: 9f629f209b85ad54aa18f05e15581420, type: 3}
   - days: 55
-    plantsPerSlot: 8
     visualPrefab: {fileID: 7030853613714286970, guid: 6d153f218dc31c846b3c436a6d7f5122, type: 3}
   - days: 0
-    plantsPerSlot: 8
     visualPrefab: {fileID: 3404113914415276868, guid: 01505f93a969bf04cb9f9471cf48f024, type: 3}
+  youngPlantsPerSlot: 12
+  finishedPlantsPerSlot: 6
   fromPlugs: 1
   fromSeed: 0
   fromCuttings: 1

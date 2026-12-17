@@ -17,9 +17,6 @@ namespace Plantita.Game.Plants
             [Tooltip("Game days a tray spends growing in this stage with every need met. Ignored for Overgrown.")]
             [Min(0)] public float days;
 
-            [Tooltip("Plants that fit in one bench slot at this stage.")]
-            [Min(1)] public int plantsPerSlot;
-
             [Tooltip("Shown while a tray is in this stage.")]
             public GameObject visualPrefab;
         }
@@ -32,6 +29,15 @@ namespace Plantita.Game.Plants
 
         [Tooltip("One entry per growth stage, in order: Propagating, Liner, Finished, Overgrown.")]
         [SerializeField] private StageSettings[] stages = new StageSettings[GrowthStages.Count];
+
+        // Two sizes rather than one per stage: a tray only changes its count when it's potted on, so rooting and
+        // young plants share a size, as do finished and overgrown pots.
+        [Header("Tray size")]
+        [Tooltip("Plants in one bench slot while rooting and as young plants. A whole multiple of the finished size, so potting on fills trays exactly.")]
+        [Min(1)] [SerializeField] private int youngPlantsPerSlot = 8;
+
+        [Tooltip("Plants in one bench slot once finished, and when overgrown.")]
+        [Min(1)] [SerializeField] private int finishedPlantsPerSlot = 4;
 
         [Header("Propagation")]
         [SerializeField] private bool fromPlugs = true;
@@ -118,7 +124,8 @@ namespace Plantita.Game.Plants
         public double GetDaysInStage(GrowthStage stage) => stages[(int)stage].days;
         public double GerminationDays => germinationDays;
         public double MinGerminationRate => minGerminationRate;
-        public int GetPlantsPerSlot(GrowthStage stage) => Mathf.Max(1, stages[(int)stage].plantsPerSlot);
+        public int GetPlantsPerSlot(GrowthStage stage) =>
+            Mathf.Max(1, stage is GrowthStage.Propagating or GrowthStage.Liner ? youngPlantsPerSlot : finishedPlantsPerSlot);
         public GameObject GetVisualPrefab(GrowthStage stage) => stages[(int)stage].visualPrefab;
         public GameObject MotherPlantVisual => motherPlantVisual;
 
