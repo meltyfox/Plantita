@@ -1,34 +1,62 @@
 using Plantita.Sim.Economy;
+using Plantita.Sim.Plants;
+using Plantita.Sim.Sales;
 
 namespace Plantita.Tests.EditMode
 {
     /// <summary>Round numbers so test expectations can be worked out by hand.</summary>
     internal sealed class FakeEconomySettings : IEconomySettings
     {
-        public int Money = 100;
-        public double DayLength = 100;
+        public int Money = 10_000;
+        public double DayLength = 1;
+        public ISpeciesDefinition Starter;
+        public double HeatTarget = 20;
         public readonly double[] QualityMultipliers = { 1, 1.5, 2 };
-        public int MaxOrders = 3;
-        public double OrderInterval = 10;
-        public double RewardMultiplier = 2;
-        public double DeadlineMultiplier = 1;
-        public double DeadlinePadding = 20;
-        public int BaseQuantity = 2;
-        public int ReputationPerQuantity = 5;
-        public int Gain = 1;
-        public int Loss = 1;
+        public readonly double[] ChannelMultipliers = { 1, 2, 3 };
+
+        public int MaxOffers = 2;
+        public int MaxActive = 2;
+        public int OfferInterval = 3;
+        public int OfferLifetime = 5;
+        public int DeliveryInterval = 7;
+        public int MinDeliveries = 2;
+        public int MaxDeliveries = 2;
+        public int BasePlants = 10;
+        public double PlantsPerReputation = 1;
+        public double FineFraction = 0.5;
+        public int DeliveryGain = 2;
+        public int DeliveryLoss = 3;
+        public int WishLines = 1;
+        public int MaxPerLine = 5;
+        public int LineGain = 1;
+
+        public double TimeScale = 1;
+        public double HoldDays = 10;
+        public double LeggyPerDay = 1;
 
         public int StartingMoney => Money;
         public double DayLengthSeconds => DayLength;
+        public ISpeciesDefinition StarterSpecies => Starter;
+        public double StartingHeatTarget => HeatTarget;
         public double GetQualityPriceMultiplier(int stars) => QualityMultipliers[stars - 1];
-        public int MaxOpenOrders => MaxOrders;
-        public double SecondsBetweenNewOrders => OrderInterval;
-        public double OrderRewardMultiplier => RewardMultiplier;
-        public double OrderDeadlineGrowTimeMultiplier => DeadlineMultiplier;
-        public double OrderDeadlinePaddingSeconds => DeadlinePadding;
-        public int BaseMaxOrderQuantity => BaseQuantity;
-        public int ReputationPerExtraOrderQuantity => ReputationPerQuantity;
-        public int ReputationGainPerFilledOrder => Gain;
-        public int ReputationLossPerMissedOrder => Loss;
+        public double GetChannelPriceMultiplier(SalesChannel channel) => ChannelMultipliers[(int)channel];
+        public int MaxContractOffers => MaxOffers;
+        public int MaxActiveContracts => MaxActive;
+        public int DaysBetweenContractOffers => OfferInterval;
+        public int ContractOfferLifetimeDays => OfferLifetime;
+        public int ContractDeliveryIntervalDays => DeliveryInterval;
+        public int MinContractDeliveries => MinDeliveries;
+        public int MaxContractDeliveries => MaxDeliveries;
+        public int BaseContractPlantsPerDelivery => BasePlants;
+        public double ContractPlantsPerReputation => PlantsPerReputation;
+        public double ShortDeliveryFineFraction => FineFraction;
+        public int ReputationGainPerFullDelivery => DeliveryGain;
+        public int ReputationLossPerShortDelivery => DeliveryLoss;
+        public int BuyerWishListLines => WishLines;
+        public int BuyerMaxPlantsPerLine => MaxPerLine;
+        public int ReputationGainPerWishListLineFilled => LineGain;
+        public double GrowthTimeScale => TimeScale;
+        public double CuttingHoldDays => HoldDays;
+        public double LeggyCuttingsLostPerDay => LeggyPerDay;
     }
 }

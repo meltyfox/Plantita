@@ -2,7 +2,7 @@ using System;
 
 namespace Plantita.Sim.Timing
 {
-    /// <summary>Counts nursery days on top of the sim clock. Day-end autosave (M4) hooks into DayEnded.</summary>
+    /// <summary>Counts nursery days on top of the sim clock. The Calendar builds weeks and seasons on DayEnded.</summary>
     public sealed class DayCycle
     {
         private readonly Func<double> getDayLengthSeconds;

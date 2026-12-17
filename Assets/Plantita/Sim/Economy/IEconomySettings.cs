@@ -1,40 +1,62 @@
+using Plantita.Sim.Plants;
+using Plantita.Sim.Sales;
+
 namespace Plantita.Sim.Economy
 {
     /// <summary>
-    /// Balance numbers for money, orders and days. Implemented by a ScriptableObject on the Unity side,
-    /// read live like ISpeciesDefinition, so prices can be tuned during Play.
+    /// Balance numbers for money, days, sales and growth. Implemented by a ScriptableObject on the Unity side and
+    /// read live like ISpeciesDefinition, so balance can be tuned during Play. Money is in pence; times in days.
     /// </summary>
-    public interface IEconomySettings
+    public interface IEconomySettings : IGrowthSettings
     {
         int StartingMoney { get; }
 
         /// <summary>Sim seconds in one nursery day.</summary>
         double DayLengthSeconds { get; }
 
-        /// <summary>Price multiplier for a harvest of 1, 2 or 3 stars, applied to sales and order rewards alike.</summary>
+        /// <summary>The species of the starter mother plant and tray of cuttings every new nursery gets.</summary>
+        ISpeciesDefinition StarterSpecies { get; }
+
+        /// <summary>°C the glasshouse heating starts set to.</summary>
+        double StartingHeatTarget { get; }
+
+        /// <summary>Price multiplier for a 1, 2 or 3 star plant, in every channel.</summary>
         double GetQualityPriceMultiplier(int stars);
 
-        int MaxOpenOrders { get; }
+        /// <summary>Price multiplier on the species' base (supermarket) price for each sales channel.</summary>
+        double GetChannelPriceMultiplier(SalesChannel channel);
 
-        /// <summary>Sim seconds between new orders while the board has room. The first order arrives straight away.</summary>
-        double SecondsBetweenNewOrders { get; }
+        int MaxContractOffers { get; }
+        int MaxActiveContracts { get; }
 
-        /// <summary>An order's reward over what selling the same plants loose would earn, so filling orders is always worth it.</summary>
-        double OrderRewardMultiplier { get; }
+        /// <summary>Days between new offers while the board has room. The first offer arrives on the first morning.</summary>
+        int DaysBetweenContractOffers { get; }
 
-        /// <summary>Deadline = the species' fastest grow time times this, plus OrderDeadlinePaddingSeconds.</summary>
-        double OrderDeadlineGrowTimeMultiplier { get; }
+        /// <summary>Days an offer waits to be accepted before it's withdrawn.</summary>
+        int ContractOfferLifetimeDays { get; }
 
-        double OrderDeadlinePaddingSeconds { get; }
+        int ContractDeliveryIntervalDays { get; }
+        int MinContractDeliveries { get; }
+        int MaxContractDeliveries { get; }
 
-        /// <summary>Most plants one order asks for at zero reputation.</summary>
-        int BaseMaxOrderQuantity { get; }
+        /// <summary>Most plants per delivery a contract asks for at zero reputation.</summary>
+        int BaseContractPlantsPerDelivery { get; }
 
-        /// <summary>Reputation needed for each extra plant an order may ask for. 0 turns reputation scaling off.</summary>
-        int ReputationPerExtraOrderQuantity { get; }
+        /// <summary>Extra plants per delivery a contract may ask for per point of reputation.</summary>
+        double ContractPlantsPerReputation { get; }
 
-        int ReputationGainPerFilledOrder { get; }
+        /// <summary>Fine for a short delivery, as a fraction of what the missing plants would have been paid.</summary>
+        double ShortDeliveryFineFraction { get; }
 
-        int ReputationLossPerMissedOrder { get; }
+        int ReputationGainPerFullDelivery { get; }
+        int ReputationLossPerShortDelivery { get; }
+
+        /// <summary>Species lines on the independent buyer's weekly wish list.</summary>
+        int BuyerWishListLines { get; }
+
+        /// <summary>Most plants the buyer wants on one line.</summary>
+        int BuyerMaxPlantsPerLine { get; }
+
+        int ReputationGainPerWishListLineFilled { get; }
     }
 }

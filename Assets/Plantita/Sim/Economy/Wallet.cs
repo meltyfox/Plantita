@@ -2,7 +2,7 @@ using System;
 
 namespace Plantita.Sim.Economy
 {
-    /// <summary>The player's money. Never negative: spending more than there is fails rather than going into debt.</summary>
+    /// <summary>The player's money in pence. Never negative: spending more than there is fails rather than going into debt.</summary>
     public sealed class Wallet
     {
         public Wallet(int startingMoney)

@@ -1,176 +1,196 @@
 using System.Collections.Generic;
-using System.Linq;
 using NUnit.Framework;
 using Plantita.Sim;
-using Plantita.Sim.Economy;
 using Plantita.Sim.Greenhouse;
 using Plantita.Sim.Plants;
+using Plantita.Sim.Sales;
+using Plantita.Sim.Timing;
 
 namespace Plantita.Tests.EditMode
 {
     public class NurseryTests
     {
         private Simulation sim;
-        private GreenhouseGrid grid;
         private FakeEconomySettings settings;
-        private FakeSpecies fern;
-        private FakeSpecies orchid;
+        private FakeClimateSettings climate;
+        private FakeSpecies pothos;
         private Nursery nursery;
 
         [SetUp]
         public void CreateNursery()
         {
             sim = new Simulation();
-            grid = new GreenhouseGrid(sim, 3, 2);
-            settings = new FakeEconomySettings { Money = 100 };
-            fern = new FakeSpecies { Name = "Fern", Seed = 5, Sell = 10 };
-            orchid = new FakeSpecies { Name = "Orchid", Seed = 8, Sell = 30, Unlock = 60, StartsUnlocked = false };
-            nursery = new Nursery(sim, grid, settings, new ISpeciesDefinition[] { fern, orchid }, orderSeed: 1);
+            pothos = new FakeSpecies { Name = "Pothos", Base = 100 };
+            settings = new FakeEconomySettings { Money = 1000, DayLength = 3, Starter = pothos };
+            climate = new FakeClimateSettings();
+            nursery = new Nursery(sim, 4, 2, settings, climate, new ISpeciesDefinition[] { pothos }, seed: 1);
         }
 
-        private void GrowEverythingToMature() => sim.Clock.RunTicks(60 * 4);
+        private void RunDays(double days) => sim.Clock.RunTicks((int)(days * settings.DayLength * SimClock.TicksPerSecond));
 
-        [Test]
-        public void NewNursery_StartsWithTheStartingMoney_AndZeroReputation_OnDayOne()
+        private BenchSlot FinishedTray(SlotCoord coord, int count)
         {
-            Assert.That(nursery.Wallet.Money, Is.EqualTo(100));
-            Assert.That(nursery.Reputation.Value, Is.EqualTo(0));
-            Assert.That(nursery.Day.Day, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void Planting_ChargesTheSeedCost()
-        {
-            Assert.That(grid.TryPlant(new PlotCoord(0, 0), fern), Is.EqualTo(PlotActionResult.Planted));
-
-            Assert.That(nursery.Wallet.Money, Is.EqualTo(95));
+            var slot = nursery.Glasshouse.GetSlot(coord);
+            if (!slot.IsEmpty)
+                Assert.Fail($"Slot {coord} is taken.");
+            nursery.Glasshouse.TryPlaceFreeTray(coord, pothos, PropagationSource.Plug, count);
+            RunDays(pothos.DaysPerStage[1] + 0.5);
+            Assert.That(nursery.Glasshouse.TryPotOn(coord), Is.EqualTo(SlotActionResult.PottedOn));
+            RunDays(pothos.DaysPerStage[2] + 0.5);
+            Assert.That(slot.Tray.IsReadyToSell, Is.True);
+            return slot;
         }
 
         [Test]
-        public void PlantingWithoutEnoughMoney_FailsAndLeavesThePlotEmpty()
+        public void NewNursery_StartsWithMoney_AStarterMotherAndATrayOfItsCuttings()
         {
-            settings.Money = 4;
-            CreateNurseryAgain();
+            Assert.That(nursery.Wallet.Money, Is.EqualTo(1000));
+            Assert.That(nursery.Calendar.Weekday, Is.EqualTo(Weekday.Monday));
 
-            Assert.That(grid.TryPlant(new PlotCoord(0, 0), fern), Is.EqualTo(PlotActionResult.NotEnoughMoney));
-            Assert.That(grid.GetPlot(new PlotCoord(0, 0)).IsEmpty, Is.True);
-            Assert.That(nursery.Wallet.Money, Is.EqualTo(4));
+            var mother = nursery.Glasshouse.GetSlot(new SlotCoord(0, 0)).Mother;
+            var cuttings = nursery.Glasshouse.GetSlot(new SlotCoord(1, 0)).Tray;
+            Assert.That(mother.Species, Is.SameAs(pothos));
+            Assert.That(cuttings.Species, Is.SameAs(pothos));
+            Assert.That(cuttings.Source, Is.EqualTo(PropagationSource.Cutting));
+            Assert.That(cuttings.Count, Is.EqualTo(24));
         }
 
         [Test]
-        public void TappingAnOccupiedPlot_DoesNotCharge()
+        public void ADay_IsTheSettingsDayLength_InSimSeconds()
         {
-            var coord = new PlotCoord(0, 0);
-            grid.TryPlant(coord, fern);
-
-            Assert.That(grid.TryPlant(coord, fern), Is.EqualTo(PlotActionResult.PlotOccupied));
-            Assert.That(nursery.Wallet.Money, Is.EqualTo(95));
-        }
-
-        [Test]
-        public void LockedSpecies_CannotBePlanted_UntilUnlockedInTheShop()
-        {
-            var coord = new PlotCoord(1, 0);
-            Assert.That(grid.TryPlant(coord, orchid), Is.EqualTo(PlotActionResult.SpeciesLocked));
-            Assert.That(nursery.Shop.GetUnlockedSpecies(), Is.EqualTo(new[] { fern }));
-
-            Assert.That(nursery.Shop.TryUnlock(orchid), Is.EqualTo(UnlockResult.Unlocked));
-
-            Assert.That(nursery.Wallet.Money, Is.EqualTo(40));
-            Assert.That(nursery.Shop.TryUnlock(orchid), Is.EqualTo(UnlockResult.AlreadyUnlocked));
-            Assert.That(grid.TryPlant(coord, orchid), Is.EqualTo(PlotActionResult.Planted));
-        }
-
-        [Test]
-        public void UnlockingWithoutEnoughMoney_Fails()
-        {
-            settings.Money = 59;
-            CreateNurseryAgain();
-
-            Assert.That(nursery.Shop.TryUnlock(orchid), Is.EqualTo(UnlockResult.NotEnoughMoney));
-            Assert.That(nursery.Shop.IsUnlocked(orchid), Is.False);
-            Assert.That(nursery.Wallet.Money, Is.EqualTo(59));
-        }
-
-        [Test]
-        public void OrdersOnlyAskForUnlockedSpecies_UntilMoreAreUnlocked()
-        {
-            settings.MaxOrders = 50;
-            settings.OrderInterval = 0.25;
-            sim.Clock.RunTicks(40);
-            Assert.That(nursery.Orders.OpenOrders.Select(o => o.Species), Has.All.SameAs(fern));
-
-            nursery.Shop.TryUnlock(orchid);
-            sim.Clock.RunTicks(200);
-
-            Assert.That(nursery.Orders.OpenOrders.Select(o => o.Species), Has.Some.SameAs(orchid));
-        }
-
-        [Test]
-        public void HarvestWithNoMatchingOrder_SellsLoose_AtTheQualityPrice()
-        {
-            settings.MaxOrders = 0;
-            var sales = new List<HarvestSale>();
-            nursery.HarvestSold += sales.Add;
-            var coord = new PlotCoord(0, 0);
-            grid.TryPlant(coord, fern);
-            GrowEverythingToMature();
-
-            grid.TryHarvest(coord, out _);
-
-            // Perfect care gives 3 stars: 10 x 2.
-            Assert.That(sales.Single().Order, Is.Null);
-            Assert.That(sales.Single().MoneyEarned, Is.EqualTo(20));
-            Assert.That(nursery.Wallet.Money, Is.EqualTo(100 - 5 + 20));
-        }
-
-        [Test]
-        public void HarvestThatCompletesAnOrder_PaysTheReward_AndRaisesReputation()
-        {
-            settings.MaxOrders = 1;
-            settings.BaseQuantity = 1;
-            settings.ReputationPerQuantity = 0;
-            sim.Clock.RunTicks(1);
-            var order = nursery.Orders.OpenOrders.Single();
-            var coord = new PlotCoord(0, 0);
-            grid.TryPlant(coord, fern);
-            GrowEverythingToMature();
-            var moneyBefore = nursery.Wallet.Money;
-
-            grid.TryHarvest(coord, out _);
-
-            Assert.That(nursery.Wallet.Money, Is.EqualTo(moneyBefore + order.Reward));
-            Assert.That(nursery.Reputation.Value, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void MissingAnOrder_CostsReputation()
-        {
-            settings.MaxOrders = 1;
-            settings.OrderInterval = 1000;
-            nursery.Reputation.Change(3);
-            sim.Clock.RunTicks(1);
-            var order = nursery.Orders.OpenOrders.Single();
-
-            sim.Clock.RunTicks((int)(order.DeadlineSeconds * 4) + 1);
-
-            Assert.That(nursery.Orders.OpenOrders, Is.Empty);
-            Assert.That(nursery.Reputation.Value, Is.EqualTo(2));
-        }
-
-        [Test]
-        public void SimTicks_AdvanceTheDay()
-        {
-            sim.Clock.RunTicks((int)(settings.DayLength * 4));
+            sim.Clock.RunTicks(3 * SimClock.TicksPerSecond);
 
             Assert.That(nursery.Day.Day, Is.EqualTo(2));
         }
 
-        private void CreateNurseryAgain()
+        [Test]
+        public void Trays_GrowInDays_AsTheClockTicks()
         {
-            sim = new Simulation();
-            grid = new GreenhouseGrid(sim, 3, 2);
-            nursery = new Nursery(sim, grid, settings, new ISpeciesDefinition[] { fern, orchid }, orderSeed: 1);
+            var cuttings = nursery.Glasshouse.GetSlot(new SlotCoord(1, 0)).Tray;
+
+            RunDays(pothos.DaysPerStage[0]);
+
+            Assert.That(cuttings.Stage, Is.EqualTo(GrowthStage.Liner));
+        }
+
+        [Test]
+        public void Winter_Cold_SlowsAnUnheatedTray_ButHeatingKeepsItGrowing()
+        {
+            climate.Temperature = _ => 5;
+            nursery.Glasshouse.Zones[0].HeatTarget = null;
+            var cuttings = nursery.Glasshouse.GetSlot(new SlotCoord(1, 0)).Tray;
+
+            RunDays(4);
+            Assert.That(cuttings.DaysInStage, Is.EqualTo(2).Within(0.01), "5 °C is halfway between chill (0) and comfort (10).");
+
+            nursery.Glasshouse.Zones[0].HeatTarget = 20;
+            RunDays(4);
+            Assert.That(cuttings.DaysInStage, Is.EqualTo(6).Within(0.01));
+        }
+
+        [Test]
+        public void BuyingPlugs_ChargesThePlugPricePerPlant()
+        {
+            Assert.That(nursery.Glasshouse.TryStartTray(new SlotCoord(2, 0), pothos, PropagationSource.Plug),
+                Is.EqualTo(SlotActionResult.TrayStarted));
+
+            Assert.That(nursery.Wallet.Money, Is.EqualTo(1000 - 12 * 20));
+        }
+
+        [Test]
+        public void PottingOn_ChargesPotsAndCompostPerPlant()
+        {
+            nursery.Glasshouse.TryPlaceFreeTray(new SlotCoord(2, 0), pothos, PropagationSource.Plug, 6);
+            RunDays(pothos.DaysPerStage[1] + 0.5);
+
+            nursery.Glasshouse.TryPotOn(new SlotCoord(2, 0));
+
+            Assert.That(nursery.Wallet.Money, Is.EqualTo(1000 - 6 * 10));
+        }
+
+        [Test]
+        public void SellingToTheBuyer_PaysTheIndependentPrice_ForWhatTheListWants()
+        {
+            var slot = FinishedTray(new SlotCoord(2, 0), 6);
+            var line = nursery.Buyer.WishList[0];
+            var wanted = System.Math.Min(6, line.StillWanted);
+            var before = nursery.Wallet.Money;
+            var sales = new List<TraySale>();
+            nursery.TraySold += sales.Add;
+
+            Assert.That(nursery.TrySellToBuyer(slot.Coord), Is.EqualTo(SlotActionResult.Sold));
+
+            Assert.That(sales[0].Count, Is.EqualTo(wanted));
+            Assert.That(sales[0].Channel, Is.EqualTo(SalesChannel.IndependentBuyer));
+            Assert.That(nursery.Wallet.Money - before, Is.EqualTo(wanted * 100 * 2 * 2), "Base 100, 3 stars x2, independent x2.");
+            Assert.That(slot.Tray?.Count ?? 0, Is.EqualTo(6 - wanted));
+        }
+
+        [Test]
+        public void SellingAWholeTray_ClearsTheSlot()
+        {
+            settings.MaxPerLine = 50;
+            nursery.Buyer.PostNewWishList(new ISpeciesDefinition[] { pothos });
+            var slot = FinishedTray(new SlotCoord(2, 0), 1);
+
+            nursery.TrySellToBuyer(slot.Coord);
+
+            Assert.That(slot.IsEmpty, Is.True);
+        }
+
+        [Test]
+        public void Tend_OnAReadyTray_DeliversToAContractFirst()
+        {
+            var slot = FinishedTray(new SlotCoord(2, 0), 6);
+            var offer = nursery.Contracts.Offers[0];
+            nursery.Contracts.TryAccept(offer);
+            var sales = new List<TraySale>();
+            nursery.TraySold += sales.Add;
+
+            Assert.That(nursery.Tend(slot.Coord, StockChoice.None), Is.EqualTo(SlotActionResult.Sold));
+
+            Assert.That(sales[0].Channel, Is.EqualTo(SalesChannel.Supermarket));
+            Assert.That(sales[0].Contract, Is.SameAs(offer));
+            Assert.That(sales[0].MoneyEarned, Is.EqualTo(sales[0].Count * offer.PricePerPlant));
+        }
+
+        [Test]
+        public void ShortDelivery_IsFined_AndCostsReputation()
+        {
+            nursery.Reputation.Change(10);
+            var contract = nursery.Contracts.Offers[0];
+            nursery.Contracts.TryAccept(contract);
+            var before = nursery.Wallet.Money;
+
+            RunDays(settings.DeliveryInterval);
+
+            var fine = (int)System.Math.Round(contract.PlantsPerDelivery * contract.PricePerPlant * 0.5, System.MidpointRounding.AwayFromZero);
+            Assert.That(nursery.Wallet.Money, Is.EqualTo(before - fine));
+            Assert.That(nursery.Reputation.Value, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void ShortDeliveryFine_IsCappedAtTheBalance()
+        {
+            nursery.Wallet.TrySpend(nursery.Wallet.Money - 5);
+            nursery.Contracts.TryAccept(nursery.Contracts.Offers[0]);
+
+            RunDays(settings.DeliveryInterval);
+
+            Assert.That(nursery.Wallet.Money, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Buyer_PostsANewWishListEachMonday()
+        {
+            var changes = 0;
+            nursery.Buyer.WishListChanged += () => changes++;
+
+            RunDays(6);
+            Assert.That(changes, Is.EqualTo(0));
+
+            RunDays(1);
+            Assert.That(changes, Is.EqualTo(1));
         }
     }
 }

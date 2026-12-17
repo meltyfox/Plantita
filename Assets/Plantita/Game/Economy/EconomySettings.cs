@@ -1,66 +1,115 @@
+using Plantita.Game.Plants;
 using Plantita.Sim.Economy;
 using Plantita.Sim.Plants;
+using Plantita.Sim.Sales;
 using UnityEngine;
 
 namespace Plantita.Game.Economy
 {
-    /// <summary>Balance numbers for money, orders and days, tunable in the Inspector during Play.</summary>
+    /// <summary>Balance numbers for money, days, sales and growth, tunable in the Inspector during Play. Money is pence.</summary>
     [CreateAssetMenu(fileName = "EconomySettings", menuName = "Plantita/Economy Settings")]
     public sealed class EconomySettings : ScriptableObject, IEconomySettings
     {
-        [SerializeField, Min(0)] private int startingMoney = 50;
+        [Tooltip("Pence.")]
+        [SerializeField, Min(0)] private int startingMoney = 50000;
 
-        [Tooltip("Sim seconds in one nursery day. At 1x speed one sim second is one real second.")]
-        [SerializeField, Min(1)] private float dayLengthSeconds = 240;
+        [Tooltip("Sim seconds in one game day. At 1x speed one sim second is one real second.")]
+        [SerializeField, Min(0.25f)] private float dayLengthSeconds = 3;
 
-        [Tooltip("Price multiplier for a 1, 2 and 3 star harvest. Applies to loose sales and order rewards.")]
+        [Tooltip("Every new nursery starts with a free mother plant of this species and a tray of its cuttings.")]
+        [SerializeField] private SpeciesDefinition starterSpecies;
+
+        [Tooltip("°C the glasshouse heating starts set to.")]
+        [SerializeField] private float startingHeatTarget = 16;
+
+        [Header("Growth")]
+        [Tooltip("Multiplies every species' grow times. Below 1 speeds the whole game up.")]
+        [SerializeField, Min(0.05f)] private float growthTimeScale = 1;
+
+        [Tooltip("Days a mother plant holds ready cuttings before they get leggy.")]
+        [SerializeField, Min(0)] private float cuttingHoldDays = 14;
+
+        [Tooltip("Cuttings lost per day once they're leggy.")]
+        [SerializeField, Min(0)] private float leggyCuttingsLostPerDay = 1;
+
+        [Header("Prices")]
+        [Tooltip("Price multiplier for a 1, 2 and 3 star plant, in every channel.")]
         [SerializeField] private float[] qualityPriceMultipliers = { 1f, 1.25f, 1.6f };
 
-        [Header("Orders")]
-        [SerializeField, Min(0)] private int maxOpenOrders = 4;
+        [Tooltip("Price multiplier on the base price for Supermarket, Independent buyer and Direct sales.")]
+        [SerializeField] private float[] channelPriceMultipliers = { 1f, 1.6f, 2.5f };
 
-        [Tooltip("Sim seconds between new orders while the board has room.")]
-        [SerializeField, Min(1)] private float secondsBetweenNewOrders = 40;
+        [Header("Supermarket contracts")]
+        [SerializeField, Min(0)] private int maxContractOffers = 2;
+        [SerializeField, Min(0)] private int maxActiveContracts = 2;
 
-        [Tooltip("Order reward over what the same plants would sell for loose.")]
-        [SerializeField, Min(1)] private float orderRewardMultiplier = 1.5f;
+        [Tooltip("Days between new offers while the board has room.")]
+        [SerializeField, Min(1)] private int daysBetweenContractOffers = 14;
 
-        [Tooltip("Deadline = the species' fastest grow time x this + padding.")]
-        [SerializeField, Min(1)] private float orderDeadlineGrowTimeMultiplier = 1.5f;
+        [Tooltip("Days an offer waits to be accepted.")]
+        [SerializeField, Min(1)] private int contractOfferLifetimeDays = 21;
 
-        [SerializeField, Min(0)] private float orderDeadlinePaddingSeconds = 60;
+        [SerializeField, Min(1)] private int contractDeliveryIntervalDays = 14;
+        [SerializeField, Min(1)] private int minContractDeliveries = 2;
+        [SerializeField, Min(1)] private int maxContractDeliveries = 4;
 
-        [Tooltip("Most plants one order asks for at zero reputation.")]
-        [SerializeField, Min(1)] private int baseMaxOrderQuantity = 2;
+        [Tooltip("Most plants per delivery at zero reputation.")]
+        [SerializeField, Min(1)] private int baseContractPlantsPerDelivery = 24;
 
-        [Tooltip("Reputation needed per extra plant an order may ask for. 0 turns scaling off.")]
-        [SerializeField, Min(0)] private int reputationPerExtraOrderQuantity = 3;
+        [Tooltip("Extra plants per delivery per point of reputation.")]
+        [SerializeField, Min(0)] private float contractPlantsPerReputation = 1;
 
-        [Header("Reputation")]
-        [SerializeField, Min(0)] private int reputationGainPerFilledOrder = 1;
-        [SerializeField, Min(0)] private int reputationLossPerMissedOrder = 1;
+        [Tooltip("Fine for a short delivery, as a fraction of what the missing plants would have paid.")]
+        [SerializeField, Range(0, 2)] private float shortDeliveryFineFraction = 0.5f;
+
+        [SerializeField, Min(0)] private int reputationGainPerFullDelivery = 2;
+        [SerializeField, Min(0)] private int reputationLossPerShortDelivery = 3;
+
+        [Header("Independent buyer")]
+        [SerializeField, Min(0)] private int buyerWishListLines = 2;
+        [SerializeField, Min(1)] private int buyerMaxPlantsPerLine = 12;
+        [SerializeField, Min(0)] private int reputationGainPerWishListLineFilled = 1;
 
         public int StartingMoney => startingMoney;
         public double DayLengthSeconds => dayLengthSeconds;
+        public ISpeciesDefinition StarterSpecies => starterSpecies;
+        public double StartingHeatTarget => startingHeatTarget;
+
+        public double GrowthTimeScale => growthTimeScale;
+        public double CuttingHoldDays => cuttingHoldDays;
+        public double LeggyCuttingsLostPerDay => leggyCuttingsLostPerDay;
 
         public double GetQualityPriceMultiplier(int stars) =>
             qualityPriceMultipliers[Mathf.Clamp(stars - 1, 0, qualityPriceMultipliers.Length - 1)];
 
-        public int MaxOpenOrders => maxOpenOrders;
-        public double SecondsBetweenNewOrders => secondsBetweenNewOrders;
-        public double OrderRewardMultiplier => orderRewardMultiplier;
-        public double OrderDeadlineGrowTimeMultiplier => orderDeadlineGrowTimeMultiplier;
-        public double OrderDeadlinePaddingSeconds => orderDeadlinePaddingSeconds;
-        public int BaseMaxOrderQuantity => baseMaxOrderQuantity;
-        public int ReputationPerExtraOrderQuantity => reputationPerExtraOrderQuantity;
-        public int ReputationGainPerFilledOrder => reputationGainPerFilledOrder;
-        public int ReputationLossPerMissedOrder => reputationLossPerMissedOrder;
+        public double GetChannelPriceMultiplier(SalesChannel channel) =>
+            channelPriceMultipliers[Mathf.Clamp((int)channel, 0, channelPriceMultipliers.Length - 1)];
 
-        // Indexed by stars, so keep exactly one entry per star level even if resized in the Inspector.
+        public int MaxContractOffers => maxContractOffers;
+        public int MaxActiveContracts => maxActiveContracts;
+        public int DaysBetweenContractOffers => daysBetweenContractOffers;
+        public int ContractOfferLifetimeDays => contractOfferLifetimeDays;
+        public int ContractDeliveryIntervalDays => contractDeliveryIntervalDays;
+        public int MinContractDeliveries => minContractDeliveries;
+        public int MaxContractDeliveries => Mathf.Max(minContractDeliveries, maxContractDeliveries);
+        public int BaseContractPlantsPerDelivery => baseContractPlantsPerDelivery;
+        public double ContractPlantsPerReputation => contractPlantsPerReputation;
+        public double ShortDeliveryFineFraction => shortDeliveryFineFraction;
+        public int ReputationGainPerFullDelivery => reputationGainPerFullDelivery;
+        public int ReputationLossPerShortDelivery => reputationLossPerShortDelivery;
+        public int BuyerWishListLines => buyerWishListLines;
+        public int BuyerMaxPlantsPerLine => buyerMaxPlantsPerLine;
+        public int ReputationGainPerWishListLineFilled => reputationGainPerWishListLineFilled;
+
+        // Both arrays are indexed by an enum or star count, so keep exactly one entry each even if resized in the Inspector.
         private void OnValidate()
         {
             if (qualityPriceMultipliers == null || qualityPriceMultipliers.Length != HarvestQuality.MaxStars)
                 System.Array.Resize(ref qualityPriceMultipliers, HarvestQuality.MaxStars);
+
+            var channelCount = System.Enum.GetValues(typeof(SalesChannel)).Length;
+            if (channelPriceMultipliers == null || channelPriceMultipliers.Length != channelCount)
+                System.Array.Resize(ref channelPriceMultipliers, channelCount);
         }
     }
 }

@@ -21,7 +21,7 @@ namespace Plantita.Game.Greenhouse
         [Tooltip("1 keeps the full framed width on narrow screens. Lower crops the grass at the sides so the beds are bigger.")]
         [SerializeField, Range(0.5f, 1f)] private float narrowScreenPullBack = 0.8f;
 
-        [Tooltip("Where the focus sits on a portrait phone, as a fraction of screen height from the bottom: the gap between the order board and the inspector.")]
+        [Tooltip("Where the focus sits on a portrait phone, as a fraction of screen height from the bottom: the gap between the contract board and the inspector.")]
         [SerializeField, Range(0.2f, 0.8f)] private float portraitFocusHeight = 0.44f;
 
         private Camera viewCamera;

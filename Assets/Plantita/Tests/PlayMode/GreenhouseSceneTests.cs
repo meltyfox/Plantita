@@ -16,8 +16,8 @@ using UnityEngine.TestTools;
 namespace Plantita.Tests.PlayMode
 {
     /// <summary>
-    /// Drives taps through PlotInteraction.TryTendAt, the method a pointer press calls, so the raycast,
-    /// seed selection and views are exercised in the real scene. The press-to-method wiring is covered
+    /// Drives taps through SlotInteraction.TryTendAt, the method a pointer press calls, so the raycast,
+    /// stock selection and views are exercised in the real scene. The press-to-method wiring is covered
     /// separately by checking the bindings, because InputTestFixture resets the project-wide actions
     /// and breaks the other PlayMode tests that rely on them.
     /// </summary>
@@ -26,8 +26,8 @@ namespace Plantita.Tests.PlayMode
         private const string ScenePath = "Assets/Plantita/Scenes/Greenhouse.unity";
 
         private GreenhouseView greenhouse;
-        private PlotInteraction interaction;
-        private SeedPicker seedPicker;
+        private SlotInteraction interaction;
+        private StockPicker stockPicker;
         private NurseryRunner nurseryRunner;
         private Camera viewCamera;
 
@@ -38,84 +38,98 @@ namespace Plantita.Tests.PlayMode
             yield return null;
 
             greenhouse = Object.FindAnyObjectByType<GreenhouseView>();
-            interaction = Object.FindAnyObjectByType<PlotInteraction>();
-            seedPicker = Object.FindAnyObjectByType<SeedPicker>();
+            interaction = Object.FindAnyObjectByType<SlotInteraction>();
+            stockPicker = Object.FindAnyObjectByType<StockPicker>();
             nurseryRunner = Object.FindAnyObjectByType<NurseryRunner>();
             viewCamera = Camera.main;
         }
 
-        private Vector2 ScreenPointOf(PlotCoord coord)
+        private Glasshouse Glasshouse => greenhouse.Glasshouse;
+
+        private Vector2 ScreenPointOf(SlotCoord coord)
         {
-            // Aim at the soil surface rather than the transform's base, which sits on the floor.
-            var plotView = greenhouse.GetPlotView(coord);
-            return viewCamera.WorldToScreenPoint(plotView.transform.position + Vector3.up * 0.3f);
+            // Aim at the compost surface rather than the transform's base, which sits on the floor.
+            var slotView = greenhouse.GetSlotView(coord);
+            return viewCamera.WorldToScreenPoint(slotView.transform.position + Vector3.up * 0.3f);
         }
 
+        private SlotCoord FirstEmptySlot() => Glasshouse.Slots.First(s => s.IsEmpty).Coord;
+
         [UnityTest]
-        public IEnumerator Scene_BuildsOnePlotPerCell_WithLightFromEachRowsPrefab()
+        public IEnumerator Scene_BuildsOneViewPerSlot_WithLightFromEachRowsPrefab()
         {
             Assert.That(greenhouse, Is.Not.Null, "Scene has no GreenhouseView.");
-            Assert.That(greenhouse.Grid.Plots.Count, Is.EqualTo(greenhouse.Grid.Width * greenhouse.Grid.Depth));
-            Assert.That(greenhouse.PlotViews.Count(), Is.EqualTo(greenhouse.Grid.Plots.Count));
+            Assert.That(Glasshouse.Slots.Count, Is.EqualTo(greenhouse.Width * greenhouse.Depth));
+            Assert.That(greenhouse.SlotViews.Count(), Is.EqualTo(Glasshouse.Slots.Count));
 
-            // Rows run front to back: full sun, then shadier.
-            var front = greenhouse.Grid.GetPlot(new PlotCoord(0, 0)).LightLevel;
-            var back = greenhouse.Grid.GetPlot(new PlotCoord(0, greenhouse.Grid.Depth - 1)).LightLevel;
+            // Rows run front to back: full daylight, then shadier.
+            var front = Glasshouse.GetSlot(new SlotCoord(0, 0)).LightFactor;
+            var back = Glasshouse.GetSlot(new SlotCoord(0, Glasshouse.Depth - 1)).LightFactor;
             Assert.That(front, Is.EqualTo(1).Within(1e-6));
             Assert.That(back, Is.LessThan(front));
             yield break;
         }
 
         [UnityTest]
-        public IEnumerator EveryPlot_CanBeHitFromTheCamera()
+        public IEnumerator NewGame_ShowsTheStarterMotherPlant_AndItsTrayOfCuttings()
         {
-            // Catches a plot hidden behind scenery or off screen, which would make it untappable.
-            foreach (var plot in greenhouse.Grid.Plots)
+            var mother = greenhouse.GetSlotView(new SlotCoord(0, 0));
+            var cuttings = greenhouse.GetSlotView(new SlotCoord(1, 0));
+
+            Assert.That(mother.Slot.Mother, Is.Not.Null);
+            Assert.That(cuttings.Slot.Tray, Is.Not.Null);
+            Assert.That(mother.CurrentVisual, Is.Not.Null);
+            Assert.That(cuttings.CurrentVisual, Is.Not.Null);
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator EverySlot_CanBeHitFromTheCamera()
+        {
+            // Catches a slot hidden behind scenery or off screen, which would make it untappable.
+            foreach (var slot in Glasshouse.Slots)
             {
-                var point = ScreenPointOf(plot.Coord);
-                Assert.That(new Rect(0, 0, Screen.width, Screen.height).Contains(point), Is.True, $"Plot {plot.Coord} is off screen.");
+                var point = ScreenPointOf(slot.Coord);
+                Assert.That(new Rect(0, 0, Screen.width, Screen.height).Contains(point), Is.True, $"Slot {slot.Coord} is off screen.");
             }
             yield break;
         }
 
         [UnityTest]
-        public IEnumerator TappingAnEmptyBed_PlantsTheSelectedSeed_AndShowsItsSeedModel()
+        public IEnumerator TappingAnEmptySlot_StartsATrayOfTheChosenPlugs_AndShowsItsLinerModel()
         {
-            var coord = new PlotCoord(1, 0);
-            var cactus = nurseryRunner.Catalogue[2];
-            Assume.That(nurseryRunner.Nursery.Shop.IsUnlocked(cactus), Is.True);
-            seedPicker.Select(cactus);
+            var coord = FirstEmptySlot();
+            var species = nurseryRunner.Catalogue[2];
+            stockPicker.Select(species, StockKind.Plug);
 
-            Assert.That(interaction.TryTendAt(ScreenPointOf(coord)), Is.True, "Tap did not hit a plot.");
+            Assert.That(interaction.TryTendAt(ScreenPointOf(coord)), Is.True, "Tap did not hit a slot.");
             yield return null;
 
-            var plot = greenhouse.Grid.GetPlot(coord);
-            Assert.That(plot.IsEmpty, Is.False, "Tap did not plant.");
-            Assert.That(plot.Plant.Species, Is.SameAs(seedPicker.Selected));
-            Assert.That(plot.Plant.Stage, Is.EqualTo(GrowthStage.Seed));
-            Assert.That(greenhouse.GetPlotView(coord).CurrentVisual, Is.Not.Null);
-            Assert.That(interaction.LastResult, Is.EqualTo(PlotActionResult.Planted));
+            var slot = Glasshouse.GetSlot(coord);
+            Assert.That(interaction.LastResult, Is.EqualTo(SlotActionResult.TrayStarted));
+            Assert.That(slot.Tray.Species, Is.SameAs(species));
+            Assert.That(slot.Tray.Stage, Is.EqualTo(GrowthStage.Liner));
+            Assert.That(greenhouse.GetSlotView(coord).CurrentVisual, Is.Not.Null);
         }
 
         [UnityTest]
-        public IEnumerator TappingADryPlant_WatersIt_AndTheSoilTurnsWet()
+        public IEnumerator TappingADryTray_WatersIt_AndTheCompostTurnsWet()
         {
-            var coord = new PlotCoord(2, 1);
-            var plotView = greenhouse.GetPlotView(coord);
-            greenhouse.Grid.TryPlant(coord, seedPicker.Selected);
-            var plant = greenhouse.Grid.GetPlot(coord).Plant;
-            plant.Grow(1000); // Long enough to dry out any species.
-            plotView.RefreshSoil();
-            Assert.That(plant.WaterLevel, Is.EqualTo(0));
-            Assert.That(plotView.ShowsDrySoil, Is.True);
+            var coord = new SlotCoord(1, 0);
+            var slotView = greenhouse.GetSlotView(coord);
+            var tray = Glasshouse.GetSlot(coord).Tray;
+            tray.Needs.Dry(1000); // Long enough to dry out any species.
+            slotView.RefreshSoil();
+            Assert.That(tray.Needs.WaterLevel, Is.EqualTo(0));
+            Assert.That(slotView.ShowsDrySoil, Is.True);
 
             interaction.TryTendAt(ScreenPointOf(coord));
             yield return null;
 
-            Assert.That(interaction.LastResult, Is.EqualTo(PlotActionResult.Watered));
-            // The sim keeps ticking during the frame after the tap, so allow a tick or two of drain.
-            Assert.That(plant.WaterLevel, Is.GreaterThan(0.9));
-            Assert.That(plotView.ShowsDrySoil, Is.False);
+            Assert.That(interaction.LastResult, Is.EqualTo(SlotActionResult.Watered));
+            // The sim keeps ticking during the frame after the tap, so allow a tick or two of drying.
+            Assert.That(tray.Needs.WaterLevel, Is.GreaterThan(0.9));
+            Assert.That(slotView.ShowsDrySoil, Is.False);
         }
 
         [UnityTest]

@@ -1536,9 +1536,9 @@ MonoBehaviour:
   runner: {fileID: 1950913298}
   nurseryRunner: {fileID: 1950913304}
   interaction: {fileID: 1950913300}
-  seedPicker: {fileID: 1950913301}
-  orderCardTemplate: {fileID: 9197481963319205126, guid: 612e7071dc5a6b64695eb1b26370bdcc, type: 3}
-  seedButtonTemplate: {fileID: 9197481963319205126, guid: 8d564842cdbb9b14aac9a2859bcddf27, type: 3}
+  stockPicker: {fileID: 1950913301}
+  contractCardTemplate: {fileID: 9197481963319205126, guid: 612e7071dc5a6b64695eb1b26370bdcc, type: 3}
+  stockButtonTemplate: {fileID: 9197481963319205126, guid: 8d564842cdbb9b14aac9a2859bcddf27, type: 3}
   shopItemTemplate: {fileID: 9197481963319205126, guid: 097fa0615c7705b4f94f6499a0e775fd, type: 3}
   toastSeconds: 2.5
 --- !u!114 &960060723
@@ -2138,7 +2138,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45308fb42bdaa604291d9e0674c858c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Greenhouse.GreenhouseView
-  runner: {fileID: 1950913298}
   width: 4
   rowPrefabs:
   - {fileID: 5549263726953443989, guid: dca42fee169e85243a7c37cdafbb8d38, type: 3}
@@ -2444,13 +2443,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8e48fd5c4ddf33f47b410c60b86c4cf4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Greenhouse.PlotInteraction
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Greenhouse.SlotInteraction
   greenhouse: {fileID: 1694120832}
-  seedPicker: {fileID: 1950913301}
+  stockPicker: {fileID: 1950913301}
   viewCamera: {fileID: 1909891973}
   blockingUi:
   - {fileID: 960060723}
-  plotLayers:
+  slotLayers:
     serializedVersion: 2
     m_Bits: 64
   tendAction: {fileID: -4807037509353337554, guid: 052faaac586de48259a63d0c4782560b, type: 3}
@@ -2466,7 +2465,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 378ddc1b1997b884e8607b67792934f0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Greenhouse.SeedPicker
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Greenhouse.StockPicker
   selected: {fileID: 11400000, guid: 4fb5f7fb08705274eb437a1c5e9adf65, type: 2}
 --- !u!114 &1950913302
 MonoBehaviour:
@@ -2565,13 +2564,14 @@ MonoBehaviour:
   runner: {fileID: 1950913298}
   greenhouse: {fileID: 1694120832}
   settings: {fileID: 11400000, guid: cd42aff9d7a0aa6439cc431e924d8148, type: 2}
+  climate: {fileID: 11400000, guid: 2f5fa2cee91941878b52a72b76a2c69e, type: 2}
   catalogue:
   - {fileID: 11400000, guid: 4fb5f7fb08705274eb437a1c5e9adf65, type: 2}
   - {fileID: 11400000, guid: c071686198e18294e9555d4c9f0b3e49, type: 2}
   - {fileID: 11400000, guid: b928bcd02795e6543a81e055eaee89b8, type: 2}
   - {fileID: 11400000, guid: c0bad6e36faaf2b4294c13690c3fb63c, type: 2}
   - {fileID: 11400000, guid: 9f7345322cf8bd446a5c3801bf5855e5, type: 2}
-  orderSeed: 2026
+  seed: 2026
 --- !u!1 &2058911066
 GameObject:
   m_ObjectHideFlags: 0

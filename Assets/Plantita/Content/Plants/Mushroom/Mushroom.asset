@@ -13,16 +13,26 @@ MonoBehaviour:
   m_Name: Mushroom
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Plants.SpeciesDefinition
   displayName: Mushroom
+  tier: 1
   stages:
-  - seconds: 15
+  - days: 14
+    plantsPerSlot: 24
     visualPrefab: {fileID: 9003330007632907556, guid: 609d5f4a42053604aba17584559395b3, type: 3}
-  - seconds: 20
+  - days: 14
+    plantsPerSlot: 24
     visualPrefab: {fileID: 4112536516902175399, guid: 29f3889074ada3148996aa38553594f3, type: 3}
-  - seconds: 25
+  - days: 21
+    plantsPerSlot: 24
     visualPrefab: {fileID: 8692304961133074871, guid: 5e2cdd6d40bfe1a42a05aece955a7015, type: 3}
-  - seconds: 0
+  - days: 0
+    plantsPerSlot: 24
     visualPrefab: {fileID: 3508187890028953531, guid: f120e61013b87414aa2348cd9936e33e, type: 3}
-  waterDrainPerSecond: 0.03
+  fromPlugs: 1
+  fromSeed: 1
+  fromCuttings: 1
+  germinationDays: 14
+  minGerminationRate: 0.6
+  waterIntervalDays: 10
   waterSatisfaction:
     serializedVersion: 2
     m_Curve:
@@ -89,9 +99,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  seedCost: 5
-  sellPrice: 11
-  unlockCost: 0
-  unlockedAtStart: 1
+  chillTemperature: 5
+  comfortTemperature: {x: 10, y: 27}
+  heatLimitTemperature: 35
+  basePrice: 250
+  plugPrice: 60
+  seedTrayPrice: 150
+  motherPlantPrice: 1000
+  pottingOnCostPerPlant: 40
+  cuttingsPerHarvest: 24
+  daysBetweenCuttings: 21
   icon: {fileID: 2800000, guid: 26070881688211743894cdcf66c5ccaa, type: 3}
   iconModel: {fileID: 0}

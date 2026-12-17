@@ -31,8 +31,8 @@ namespace Plantita.Tests.PlayMode
         private Nursery nursery;
         private NurseryRunner nurseryRunner;
         private GreenhouseView greenhouse;
-        private PlotInteraction interaction;
-        private SeedPicker seedPicker;
+        private SlotInteraction interaction;
+        private StockPicker stockPicker;
         private RenderTexture panelTarget;
 
         [UnitySetUp]
@@ -46,8 +46,8 @@ namespace Plantita.Tests.PlayMode
             nurseryRunner = Object.FindAnyObjectByType<NurseryRunner>();
             nursery = nurseryRunner.Nursery;
             greenhouse = Object.FindAnyObjectByType<GreenhouseView>();
-            interaction = Object.FindAnyObjectByType<PlotInteraction>();
-            seedPicker = Object.FindAnyObjectByType<SeedPicker>();
+            interaction = Object.FindAnyObjectByType<SlotInteraction>();
+            stockPicker = Object.FindAnyObjectByType<StockPicker>();
             yield return null;
         }
 
@@ -82,85 +82,107 @@ namespace Plantita.Tests.PlayMode
             yield return null;
         }
 
-        [UnityTest]
-        public IEnumerator Hud_ShowsTheWalletsMoney_AndFollowsItThroughPlantingAndSelling()
+        private Plantita.Game.Timing.SimRunner Runner => Object.FindAnyObjectByType<Plantita.Game.Timing.SimRunner>();
+
+        // 12 ticks is one 3-second day at 4 ticks per second.
+        private void RunDays(int days) => Runner.Simulation.Clock.RunTicks(days * 12);
+
+        /// <summary>Accepts offers as they arrive until the board holds at least count cards.</summary>
+        private void FillContractBoard(int count)
         {
-            Assert.That(Q<Label>("money").text, Is.EqualTo(nursery.Wallet.Money.ToString()));
-
-            var coord = new PlotCoord(0, 0);
-            greenhouse.Grid.TryPlant(coord, seedPicker.Selected);
-            yield return null;
-            Assert.That(Q<Label>("money").text, Is.EqualTo(nursery.Wallet.Money.ToString()), "After paying for seeds.");
-
-            var plant = greenhouse.Grid.GetPlot(coord).Plant;
-            for (var i = 0; i < 100 && !plant.IsFullyGrown; i++)
+            for (var day = 0; day < 400 && nursery.Contracts.Offers.Count + nursery.Contracts.Active.Count < count; day++)
             {
-                plant.Water();
-                plant.Grow(10);
+                if (nursery.Contracts.Offers.Count > 0 && nursery.Contracts.Active.Count < 2)
+                    nursery.Contracts.TryAccept(nursery.Contracts.Offers[0]);
+                RunDays(1);
             }
-            Assert.That(greenhouse.Grid.TryHarvest(coord, out _), Is.EqualTo(PlotActionResult.Harvested));
-            yield return null;
-
-            Assert.That(Q<Label>("money").text, Is.EqualTo(nursery.Wallet.Money.ToString()), "After selling the harvest.");
-            Assert.That(hud.ToastText, Is.Not.Empty);
         }
 
         [UnityTest]
-        public IEnumerator SeedTray_HasOneButtonPerSpecies_AndClickingOneSelectsIt()
+        public IEnumerator Hud_ShowsTheWalletsMoneyInPounds_AndFollowsItThroughBuyingStock()
         {
-            var tray = Q<VisualElement>("seed-tray");
+            Assert.That(Q<Label>("money").text, Is.EqualTo(HudText.Money(nursery.Wallet.Money)));
+
+            var coord = greenhouse.Glasshouse.Slots.First(s => s.IsEmpty).Coord;
+            Assert.That(greenhouse.Glasshouse.TryStartTray(coord, stockPicker.Selected, Sim.Plants.PropagationSource.Plug),
+                Is.EqualTo(SlotActionResult.TrayStarted));
+            yield return null;
+
+            Assert.That(Q<Label>("money").text, Is.EqualTo(HudText.Money(nursery.Wallet.Money)), "After paying for plugs.");
+            Assert.That(Q<Label>("money").text, Does.StartWith("£"));
+        }
+
+        [UnityTest]
+        public IEnumerator DayLabel_ShowsTheCalendar()
+        {
+            Assert.That(Q<Label>("day").text, Is.EqualTo("Wk 1 · Mon · Spring, Yr 1"));
+
+            RunDays(8);
+            // One frame for the HUD to read the sim, one for data binding to update the label.
+            yield return null;
+            yield return null;
+
+            Assert.That(Q<Label>("day").text, Is.EqualTo("Wk 2 · Tue · Spring, Yr 1"));
+        }
+
+        [UnityTest]
+        public IEnumerator StockTray_HasOneButtonPerSpecies_AndClickingOneSelectsItsPlugs()
+        {
+            var tray = Q<VisualElement>("stock-tray");
             Assert.That(tray.childCount, Is.EqualTo(nurseryRunner.Catalogue.Length));
 
-            var mushroom = nurseryRunner.Catalogue.First(s => s.name == "Mushroom");
-            Click(hud.SeedTray.ButtonFor(mushroom));
+            var species = nurseryRunner.Catalogue.Last();
+            Click(hud.StockTray.ButtonFor(species));
             yield return null;
 
-            Assert.That(seedPicker.Selected, Is.SameAs(mushroom));
-            Assert.That(hud.SeedTray.ButtonFor(mushroom).ClassListContains("seed-button--selected"), Is.True);
+            Assert.That(stockPicker.Selected, Is.SameAs(species));
+            Assert.That(stockPicker.Kind, Is.EqualTo(StockKind.Plug));
+            Assert.That(hud.StockTray.ButtonFor(species).ClassListContains("stock-button--selected"), Is.True);
         }
 
         [UnityTest]
-        public IEnumerator ClickingALockedSeed_OpensTheShop_WhereUnlockingSelectsIt()
+        public IEnumerator SupplierMotherPlantButton_SelectsAMotherPlant_AndClosesTheSupplier()
         {
-            var tomato = nurseryRunner.Catalogue.First(s => s.name == "Tomato");
-            Assume.That(nursery.Shop.IsUnlocked(tomato), Is.False);
-            nursery.Wallet.Earn(tomato.UnlockCost);
-
-            Click(hud.SeedTray.ButtonFor(tomato));
-            yield return null;
-            Assert.That(hud.Shop.IsOpen, Is.True);
-            Assert.That(seedPicker.Selected, Is.Not.SameAs(tomato), "A locked seed must not be selectable.");
-
-            Click(hud.Shop.UnlockButtonFor(tomato));
+            var species = nurseryRunner.Catalogue.First();
+            hud.Shop.Open();
+            nursery.Wallet.Earn(species.MotherPlantPrice);
             yield return null;
 
-            Assert.That(nursery.Shop.IsUnlocked(tomato), Is.True);
-            Assert.That(seedPicker.Selected, Is.SameAs(tomato));
+            Click(hud.Shop.BuyMotherButtonFor(species));
+            yield return null;
+
+            Assert.That(stockPicker.Selected, Is.SameAs(species));
+            Assert.That(stockPicker.Kind, Is.EqualTo(StockKind.MotherPlant));
+            Assert.That(hud.Shop.IsOpen, Is.False);
         }
 
         [UnityTest]
-        public IEnumerator NewOrders_AppearOnTheBoard_AndLeaveItWhenFilled()
+        public IEnumerator ContractOffers_AppearOnTheBoard_TappingOneAcceptsIt_AndFinishedOnesLeave()
         {
-            var runner = Object.FindAnyObjectByType<Plantita.Game.Timing.SimRunner>();
-            runner.Simulation.Clock.RunTicks(1);
+            var list = Q<VisualElement>("contract-list");
+            Assert.That(nursery.Contracts.Offers.Count, Is.GreaterThan(0), "The first offer arrives on the first morning.");
+            Assert.That(list.childCount, Is.EqualTo(nursery.Contracts.Offers.Count));
+
+            var offer = nursery.Contracts.Offers[0];
+            using (var click = ClickEvent.GetPooled())
+            {
+                click.target = list[0];
+                list[0].SendEvent(click);
+            }
+            yield return null;
+            Assert.That(offer.IsAccepted, Is.True);
+
+            RunDays(offer.DeliveryIntervalDays * offer.TotalDeliveries);
             yield return null;
 
-            var list = Q<VisualElement>("order-list");
-            Assert.That(list.childCount, Is.EqualTo(nursery.Orders.OpenOrders.Count));
-            Assert.That(list.childCount, Is.GreaterThan(0));
-
-            var order = nursery.Orders.OpenOrders[0];
-            for (var i = 0; i < order.Quantity; i++)
-                nursery.Orders.Deliver(order.Species, 3);
-            yield return null;
-
-            Assert.That(list.childCount, Is.EqualTo(nursery.Orders.OpenOrders.Count));
+            Assert.That(list.childCount, Is.EqualTo(nursery.Contracts.Offers.Count + nursery.Contracts.Active.Count));
+            Assert.That(nursery.Contracts.Active, Has.No.Member(offer));
         }
 
         [UnityTest]
-        public IEnumerator TappingTheSeedTray_DoesNotTendTheBedBehindIt()
+        public IEnumerator TappingTheStockTray_DoesNotTendTheSlotBehindIt()
         {
-            var tray = Q<VisualElement>("seed-tray");
+            var tray = Q<VisualElement>("stock-tray");
             var overTray = UiHitTest.PanelToScreen(tray.panel, tray.worldBound.center);
 
             Assert.That(interaction.IsOverBlockingUi(overTray), Is.True);
@@ -180,9 +202,9 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator EmptyAreasOfTheHud_LetTapsThroughToTheBeds()
+        public IEnumerator EmptyAreasOfTheHud_LetTapsThroughToTheBenches()
         {
-            // The middle of the screen is open greenhouse in every layout.
+            // The middle of the screen is open glasshouse in every layout.
             var centre = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
 
             Assert.That(interaction.IsOverBlockingUi(centre), Is.False);
@@ -209,14 +231,13 @@ namespace Plantita.Tests.PlayMode
             yield return SimulateScreen(width, height);
 
             // Fill the board so the layout is checked at its largest.
-            var runner = Object.FindAnyObjectByType<Plantita.Game.Timing.SimRunner>();
-            runner.Simulation.Clock.RunTicks(4 * 400);
+            FillContractBoard(3);
             yield return null;
             yield return null;
-            Assume.That(Q<VisualElement>("order-list").childCount, Is.GreaterThanOrEqualTo(3));
+            Assume.That(Q<VisualElement>("contract-list").childCount, Is.GreaterThanOrEqualTo(3));
 
             var panelRect = hud.Root.panel.visualTree.worldBound;
-            var names = new[] { "top-bar", "order-board", "inspector", "seed-tray" };
+            var names = new[] { "top-bar", "contract-board", "inspector", "stock-tray" };
             var rects = names.ToDictionary(n => n, n => Q<VisualElement>(n).worldBound);
 
             foreach (var pair in rects)
@@ -233,14 +254,14 @@ namespace Plantita.Tests.PlayMode
             if (height > width)
             {
                 // Portrait stacks everything in one column: the board sits under the top bar and the tray spans the screen.
-                Assert.That(rects["order-board"].yMin, Is.GreaterThanOrEqualTo(rects["top-bar"].yMax), "Board should sit under the top bar.");
-                Assert.That(rects["seed-tray"].width, Is.GreaterThan(panelRect.width * 0.85f), "Tray should span the screen.");
-                Assert.That(rects["inspector"].yMax, Is.LessThanOrEqualTo(rects["seed-tray"].yMin + 0.5f), "Inspector should sit above the tray.");
+                Assert.That(rects["contract-board"].yMin, Is.GreaterThanOrEqualTo(rects["top-bar"].yMax), "Board should sit under the top bar.");
+                Assert.That(rects["stock-tray"].width, Is.GreaterThan(panelRect.width * 0.85f), "Tray should span the screen.");
+                Assert.That(rects["inspector"].yMax, Is.LessThanOrEqualTo(rects["stock-tray"].yMin + 0.5f), "Inspector should sit above the tray.");
             }
         }
 
         [UnityTest]
-        public IEnumerator EveryBed_IsOnScreenAndClearOfTheHud(
+        public IEnumerator EverySlot_IsOnScreenAndClearOfTheHud(
             [Values(1920, 1080, 2400, 1280)] int width)
         {
             var height = width == 1080 ? 1920 : width == 2400 ? 1080 : width == 1280 ? 800 : 1080;
@@ -257,14 +278,14 @@ namespace Plantita.Tests.PlayMode
             var panelSize = panel.visualTree.layout.size;
             try
             {
-                foreach (var plot in greenhouse.Grid.Plots)
+                foreach (var slot in greenhouse.Glasshouse.Slots)
                 {
-                    var viewport = viewCamera.WorldToViewportPoint(greenhouse.GetPlotView(plot.Coord).transform.position + Vector3.up * 0.3f);
-                    Assert.That(viewport.x, Is.InRange(0f, 1f), $"Bed {plot.Coord} is off screen at {width}x{height}.");
-                    Assert.That(viewport.y, Is.InRange(0f, 1f), $"Bed {plot.Coord} is off screen at {width}x{height}.");
+                    var viewport = viewCamera.WorldToViewportPoint(greenhouse.GetSlotView(slot.Coord).transform.position + Vector3.up * 0.3f);
+                    Assert.That(viewport.x, Is.InRange(0f, 1f), $"Slot {slot.Coord} is off screen at {width}x{height}.");
+                    Assert.That(viewport.y, Is.InRange(0f, 1f), $"Slot {slot.Coord} is off screen at {width}x{height}.");
 
                     var panelPoint = new Vector2(viewport.x * panelSize.x, (1 - viewport.y) * panelSize.y);
-                    Assert.That(panel.Pick(panelPoint), Is.Null, $"Bed {plot.Coord} is under the HUD at {width}x{height}.");
+                    Assert.That(panel.Pick(panelPoint), Is.Null, $"Slot {slot.Coord} is under the HUD at {width}x{height}.");
                 }
             }
             finally

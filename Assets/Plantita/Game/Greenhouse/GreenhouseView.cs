@@ -1,80 +1,79 @@
 using System.Collections.Generic;
-using Plantita.Game.Timing;
+using Plantita.Sim;
 using Plantita.Sim.Greenhouse;
 using UnityEngine;
 
 namespace Plantita.Game.Greenhouse
 {
     /// <summary>
-    /// Builds the sim's greenhouse grid and lays out one plot prefab per cell. Rows run front to back,
-    /// and each row's prefab decides that row's light, so the layout is edited by swapping prefabs, not code.
+    /// Lays out one slot prefab per bench slot of the Nursery's glasshouse. Rows run front to back, and each row's
+    /// prefab decides that row's light, so the layout is edited by swapping prefabs, not code.
     /// </summary>
-    // After SimRunner (-100), which owns the Simulation the grid is built on, and before NurseryRunner (-80), which wraps the grid.
-    [DefaultExecutionOrder(-90)]
     public sealed class GreenhouseView : MonoBehaviour
     {
-        [SerializeField] private SimRunner runner;
-
-        [Tooltip("Plots across each row.")]
+        [Tooltip("Slots across each row.")]
         [Min(1)]
         [SerializeField] private int width = 4;
 
         [Tooltip("One prefab per row, front to back. The row count is the length of this list.")]
-        [SerializeField] private PlotView[] rowPrefabs;
+        [SerializeField] private BenchSlotView[] rowPrefabs;
 
-        [Tooltip("World distance between plot centres.")]
+        [Tooltip("World distance between slot centres.")]
         [SerializeField] private Vector2 spacing = new Vector2(1.4f, 1.6f);
 
-        private readonly Dictionary<PlotCoord, PlotView> viewsByCoord = new Dictionary<PlotCoord, PlotView>();
+        private readonly Dictionary<SlotCoord, BenchSlotView> viewsByCoord = new Dictionary<SlotCoord, BenchSlotView>();
+        private Simulation simulation;
 
-        public GreenhouseGrid Grid { get; private set; }
-        public IEnumerable<PlotView> PlotViews => viewsByCoord.Values;
+        public int Width => width;
+        public int Depth => rowPrefabs.Length;
+        public Nursery Nursery { get; private set; }
+        public Glasshouse Glasshouse => Nursery?.Glasshouse;
+        public IEnumerable<BenchSlotView> SlotViews => viewsByCoord.Values;
 
-        public PlotView GetPlotView(PlotCoord coord) => viewsByCoord.TryGetValue(coord, out var view) ? view : null;
+        public BenchSlotView GetSlotView(SlotCoord coord) => viewsByCoord.TryGetValue(coord, out var view) ? view : null;
 
-        private void Awake()
+        /// <summary>Called once by NurseryRunner after it builds the Nursery.</summary>
+        public void Bind(Nursery nursery, Simulation sim)
         {
-            Grid = new GreenhouseGrid(runner.Simulation, width, rowPrefabs.Length);
-            SpawnPlotViews();
+            Nursery = nursery;
+            simulation = sim;
+            SpawnSlotViews();
 
-            Grid.PlotContentsChanged += OnPlotContentsChanged;
-            Grid.Watered += OnWatered;
-            runner.Simulation.Clock.Ticked += OnTicked;
+            Glasshouse.SlotContentsChanged += OnSlotContentsChanged;
+            Glasshouse.Watered += OnWatered;
+            simulation.Clock.Ticked += OnTicked;
         }
 
         private void OnDestroy()
         {
-            if (Grid != null)
+            if (Glasshouse != null)
             {
-                Grid.PlotContentsChanged -= OnPlotContentsChanged;
-                Grid.Watered -= OnWatered;
+                Glasshouse.SlotContentsChanged -= OnSlotContentsChanged;
+                Glasshouse.Watered -= OnWatered;
             }
-            if (runner != null && runner.Simulation != null)
-                runner.Simulation.Clock.Ticked -= OnTicked;
+            if (simulation != null)
+                simulation.Clock.Ticked -= OnTicked;
         }
 
-        private void SpawnPlotViews()
+        private void SpawnSlotViews()
         {
-            // Centre the grid on this transform so moving the GameObject moves the whole greenhouse.
-            var origin = new Vector3(-(width - 1) * spacing.x / 2, 0, -(Grid.Depth - 1) * spacing.y / 2);
+            // Centre the benches on this transform so moving the GameObject moves the whole glasshouse.
+            var origin = new Vector3(-(width - 1) * spacing.x / 2, 0, -(Depth - 1) * spacing.y / 2);
 
-            foreach (var plot in Grid.Plots)
+            foreach (var slot in Glasshouse.Slots)
             {
-                var prefab = rowPrefabs[plot.Coord.Z];
-                var localPosition = origin + new Vector3(plot.Coord.X * spacing.x, 0, plot.Coord.Z * spacing.y);
+                var prefab = rowPrefabs[slot.Coord.Z];
                 var view = Instantiate(prefab, transform);
-                view.transform.localPosition = localPosition;
-                view.name = $"Plot {plot.Coord}";
-
-                plot.LightLevel = view.LightLevel;
-                view.Bind(plot);
-                viewsByCoord.Add(plot.Coord, view);
+                view.transform.localPosition = origin + new Vector3(slot.Coord.X * spacing.x, 0, slot.Coord.Z * spacing.y);
+                view.name = $"Slot {slot.Coord}";
+                view.Bind(slot);
+                viewsByCoord.Add(slot.Coord, view);
             }
         }
 
-        private void OnPlotContentsChanged(Plot plot) => GetPlotView(plot.Coord).ShowPlant(plot.Plant);
+        private void OnSlotContentsChanged(BenchSlot slot) => GetSlotView(slot.Coord).ShowContents();
 
-        private void OnWatered(Plot plot) => GetPlotView(plot.Coord).RefreshSoil();
+        private void OnWatered(BenchSlot slot) => GetSlotView(slot.Coord).RefreshSoil();
 
         private void OnTicked(long tick)
         {

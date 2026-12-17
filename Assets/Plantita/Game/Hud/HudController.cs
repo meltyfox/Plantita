@@ -6,7 +6,7 @@ using Plantita.Game.Timing;
 using Plantita.Sim;
 using Plantita.Sim.Economy;
 using Plantita.Sim.Greenhouse;
-using Plantita.Sim.Orders;
+using Plantita.Sim.Sales;
 using Plantita.Sim.Plants;
 using Plantita.Sim.Timing;
 using UnityEngine;
@@ -15,8 +15,8 @@ using UnityEngine.UIElements;
 namespace Plantita.Game.Hud
 {
     /// <summary>
-    /// Connects the sim to the HUD document. Stats and the plant inspector reach the UI through HudModel data binding;
-    /// lists (orders, seeds, shop) are built from UXML templates because their items come and go.
+    /// Connects the sim to the HUD document. Stats and the slot inspector reach the UI through HudModel data binding;
+    /// lists (contracts, stock, supplier) are built from UXML templates because their items come and go.
     /// The sim never sees any of this: the HUD listens to sim events and reads sim state.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -28,25 +28,25 @@ namespace Plantita.Game.Hud
 
         [SerializeField] private SimRunner runner;
         [SerializeField] private NurseryRunner nurseryRunner;
-        [SerializeField] private PlotInteraction interaction;
-        [SerializeField] private SeedPicker seedPicker;
+        [SerializeField] private SlotInteraction interaction;
+        [SerializeField] private StockPicker stockPicker;
 
         [Header("Templates")]
-        [SerializeField] private VisualTreeAsset orderCardTemplate;
-        [SerializeField] private VisualTreeAsset seedButtonTemplate;
+        [SerializeField] private VisualTreeAsset contractCardTemplate;
+        [SerializeField] private VisualTreeAsset stockButtonTemplate;
         [SerializeField] private VisualTreeAsset shopItemTemplate;
 
         [Tooltip("Real seconds a message stays up.")]
         [SerializeField, Min(0.5f)] private float toastSeconds = 2.5f;
 
         private readonly HudModel model = new HudModel();
-        private readonly Dictionary<Order, OrderCardView> orderCards = new Dictionary<Order, OrderCardView>();
+        private readonly Dictionary<Contract, ContractCardView> contractCards = new Dictionary<Contract, ContractCardView>();
 
         private Nursery nursery;
         private VisualElement root;
         private VisualElement safeArea;
-        private VisualElement orderList;
-        private VisualElement orderEmpty;
+        private VisualElement contractList;
+        private VisualElement contractEmpty;
         private VisualElement inspector;
         private VisualElement inspectorIcon;
         private VisualElement inspectorStars;
@@ -54,16 +54,17 @@ namespace Plantita.Game.Hud
         private Button pauseButton;
         private Button normalButton;
         private Button fastButton;
-        private SeedTrayView seedTray;
+        private StockTrayView stockTray;
         private ShopView shop;
         private IVisualElementScheduledItem toastHide;
 
-        private PlotView lastTendedPlot;
-        private Plant shownPlant;
-        private GrowthStage shownStage;
+        private BenchSlotView lastTendedSlot;
+        private object shownContents;
+        private string shownStatus;
+        private int shownCount = -1;
         private int shownStars = -1;
-        private Plot shownEmptyPlot;
-        private SpeciesDefinition shownEmptySeed;
+        private BenchSlot shownEmptySlot;
+        private StockChoice shownEmptyChoice;
         private SpeciesDefinition shownIconSpecies;
         private int shownDay = -1;
         private SimSpeed speedBeforePause = SimSpeed.Normal;
@@ -72,7 +73,7 @@ namespace Plantita.Game.Hud
 
         public HudModel Model => model;
         public VisualElement Root => root;
-        public SeedTrayView SeedTray => seedTray;
+        public StockTrayView StockTray => stockTray;
         public ShopView Shop => shop;
         public string ToastText => toast?.text;
 
@@ -85,8 +86,8 @@ namespace Plantita.Game.Hud
             root.dataSource = model;
 
             safeArea = root.Q("safe-area");
-            orderList = root.Q("order-list");
-            orderEmpty = root.Q("order-empty");
+            contractList = root.Q("contract-list");
+            contractEmpty = root.Q("contract-empty");
             inspector = root.Q("inspector");
             inspectorIcon = inspector.Q("inspector-icon");
             inspectorStars = inspector.Q("inspector-stars");
@@ -99,22 +100,24 @@ namespace Plantita.Game.Hud
             normalButton.clicked += () => SetSpeed(SimSpeed.Normal);
             fastButton.clicked += () => SetSpeed(SimSpeed.Fast);
 
-            shop = new ShopView(root.Q("shop"), shopItemTemplate, nurseryRunner.Catalogue, nursery.Shop, OnUnlockAttempted);
+            shop = new ShopView(root.Q("shop"), shopItemTemplate, nurseryRunner.Catalogue, stockPicker.Select);
             root.Q<Button>("shop-button").clicked += shop.Open;
 
-            seedTray = new SeedTrayView(root.Q("seed-tray"), seedButtonTemplate, nurseryRunner.Catalogue,
-                seedPicker.Select, OnLockedSeedChosen, species => nursery.Shop.IsUnlocked(species));
+            stockTray = new StockTrayView(root.Q("stock-tray"), stockButtonTemplate, nurseryRunner.Catalogue,
+                species => stockPicker.Select(species, StockKind.Plug));
 
-            if (seedPicker.Selected == null || !nursery.Shop.IsUnlocked(seedPicker.Selected))
-                seedPicker.Select(FirstUnlockedSeed());
+            if (stockPicker.Selected == null && nurseryRunner.Catalogue.Length > 0)
+                stockPicker.Select(nurseryRunner.Catalogue[0], StockKind.Plug);
 
-            foreach (var order in nursery.Orders.OpenOrders)
-                AddOrderCard(order);
+            foreach (var contract in nursery.Contracts.Active)
+                AddContractCard(contract);
+            foreach (var offer in nursery.Contracts.Offers)
+                AddContractCard(offer);
 
             Subscribe();
             RefreshMoney(nursery.Wallet.Money);
             RefreshReputation(nursery.Reputation.Value);
-            RefreshOrderEmptyState();
+            RefreshContractEmptyState();
         }
 
         private void OnDestroy() => Unsubscribe();
@@ -123,12 +126,12 @@ namespace Plantita.Game.Hud
         {
             nursery.Wallet.MoneyChanged += RefreshMoney;
             nursery.Reputation.Changed += RefreshReputation;
-            nursery.Orders.OrderPosted += OnOrderPosted;
-            nursery.Orders.OrderFilled += OnOrderFilled;
-            nursery.Orders.OrderExpired += OnOrderExpired;
-            nursery.HarvestSold += OnHarvestSold;
-            nursery.Shop.SpeciesUnlocked += OnSpeciesUnlocked;
-            seedPicker.SelectionChanged += OnSeedSelected;
+            nursery.Contracts.OfferPosted += AddContractCard;
+            nursery.Contracts.OfferWithdrawn += RemoveContractCard;
+            nursery.Contracts.Finished += OnContractFinished;
+            nursery.ShortDeliveryFined += OnShortDeliveryFined;
+            nursery.TraySold += OnTraySold;
+            stockPicker.SelectionChanged += OnStockSelected;
             interaction.Tended += OnTended;
         }
 
@@ -138,14 +141,14 @@ namespace Plantita.Game.Hud
             {
                 nursery.Wallet.MoneyChanged -= RefreshMoney;
                 nursery.Reputation.Changed -= RefreshReputation;
-                nursery.Orders.OrderPosted -= OnOrderPosted;
-                nursery.Orders.OrderFilled -= OnOrderFilled;
-                nursery.Orders.OrderExpired -= OnOrderExpired;
-                nursery.HarvestSold -= OnHarvestSold;
-                nursery.Shop.SpeciesUnlocked -= OnSpeciesUnlocked;
+                nursery.Contracts.OfferPosted -= AddContractCard;
+                nursery.Contracts.OfferWithdrawn -= RemoveContractCard;
+                nursery.Contracts.Finished -= OnContractFinished;
+                nursery.ShortDeliveryFined -= OnShortDeliveryFined;
+                nursery.TraySold -= OnTraySold;
             }
-            if (seedPicker != null)
-                seedPicker.SelectionChanged -= OnSeedSelected;
+            if (stockPicker != null)
+                stockPicker.SelectionChanged -= OnStockSelected;
             if (interaction != null)
                 interaction.Tended -= OnTended;
         }
@@ -157,7 +160,7 @@ namespace Plantita.Game.Hud
 
             RefreshDay();
             RefreshSpeedButtons();
-            foreach (var card in orderCards.Values)
+            foreach (var card in contractCards.Values)
                 card.Refresh();
             RefreshInspector();
 
@@ -187,9 +190,9 @@ namespace Plantita.Game.Hud
 
         private void RefreshMoney(int money)
         {
-            model.MoneyText = money.ToString();
-            seedTray.Refresh(seedPicker.Selected, nursery.Shop, money);
-            shop.Refresh(nursery.Shop, money);
+            model.MoneyText = HudText.Money(money);
+            stockTray.Refresh(stockPicker.Choice, money);
+            shop.Refresh(money);
         }
 
         private void RefreshReputation(int reputation) => model.ReputationText = reputation.ToString();
@@ -200,7 +203,7 @@ namespace Plantita.Game.Hud
             if (shownDay != day.Day)
             {
                 shownDay = day.Day;
-                model.DayText = $"Day {day.Day}";
+                model.DayText = HudText.Calendar(nursery.Calendar);
             }
             model.DayProgress = (float)(day.DayProgress * 100);
         }
@@ -228,98 +231,83 @@ namespace Plantita.Game.Hud
 
         private void SetSpeed(SimSpeed speed) => runner.Simulation.Clock.Speed = speed;
 
-        // ---- Orders ----
+        // ---- Contracts ----
 
-        private void OnOrderPosted(Order order)
+        private void AddContractCard(Contract contract)
         {
-            AddOrderCard(order);
-            RefreshOrderEmptyState();
+            if (contractCards.ContainsKey(contract))
+                return;
+
+            var element = contractCardTemplate.Instantiate().Q("contract-card");
+            contractCards.Add(contract, new ContractCardView(element, contract, OnOfferTapped));
+            contractList.Add(element);
+            RefreshContractEmptyState();
         }
 
-        private void OnOrderFilled(Order order)
+        private void RemoveContractCard(Contract contract)
         {
-            RemoveOrderCard(order);
-            ShowToast($"Order filled: {order.Species.DisplayName} ×{order.Quantity}, +{order.Reward}");
-        }
-
-        private void OnOrderExpired(Order order)
-        {
-            RemoveOrderCard(order);
-            ShowToast($"Missed an order for {order.Species.DisplayName}");
-        }
-
-        private void AddOrderCard(Order order)
-        {
-            var element = orderCardTemplate.Instantiate().Q("order-card");
-            orderCards.Add(order, new OrderCardView(element, order));
-            orderList.Add(element);
-        }
-
-        private void RemoveOrderCard(Order order)
-        {
-            if (orderCards.Remove(order, out var card))
+            if (contractCards.Remove(contract, out var card))
                 card.Element.RemoveFromHierarchy();
-            RefreshOrderEmptyState();
+            RefreshContractEmptyState();
         }
 
-        private void RefreshOrderEmptyState() =>
-            orderEmpty.style.display = orderCards.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
-
-        // ---- Seeds and shop ----
-
-        private void OnSeedSelected(SpeciesDefinition species) =>
-            seedTray.Refresh(species, nursery.Shop, nursery.Wallet.Money);
-
-        private void OnLockedSeedChosen() => shop.Open();
-
-        private void OnUnlockAttempted(UnlockResult result, SpeciesDefinition species)
+        private void OnOfferTapped(Contract offer)
         {
-            if (result == UnlockResult.NotEnoughMoney)
-                ShowToast($"Not enough money to unlock {species.DisplayName}");
+            if (nursery.Contracts.TryAccept(offer))
+                ShowToast($"Contract accepted: {offer.Species.DisplayName} ×{offer.PlantsPerDelivery} every {HudText.Days(offer.DeliveryIntervalDays)}");
+            else
+                ShowToast("Too many contracts running already");
         }
 
-        private void OnSpeciesUnlocked(ISpeciesDefinition species)
+        private void OnContractFinished(Contract contract)
         {
-            seedPicker.Select(species as SpeciesDefinition);
-            seedTray.Refresh(seedPicker.Selected, nursery.Shop, nursery.Wallet.Money);
-            shop.Refresh(nursery.Shop, nursery.Wallet.Money);
-            ShowToast($"{species.DisplayName} unlocked");
+            RemoveContractCard(contract);
+            ShowToast($"Contract complete: {contract.Species.DisplayName}");
         }
 
-        private SpeciesDefinition FirstUnlockedSeed()
-        {
-            foreach (var species in nurseryRunner.Catalogue)
-                if (nursery.Shop.IsUnlocked(species))
-                    return species;
-            return null;
-        }
+        private void OnShortDeliveryFined(DeliveryDue due, int fine) =>
+            ShowToast($"Short delivery of {due.Contract.Species.DisplayName}: {due.Shortfall} missing, fined {HudText.Money(fine)}");
+
+        private void RefreshContractEmptyState() =>
+            contractEmpty.style.display = contractCards.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+
+        // ---- Stock ----
+
+        private void OnStockSelected(StockChoice choice) => stockTray.Refresh(choice, nursery.Wallet.Money);
 
         // ---- Tending feedback ----
 
-        private void OnTended(PlotView plotView, PlotActionResult result)
+        private void OnTended(BenchSlotView slotView, SlotActionResult result)
         {
-            lastTendedPlot = plotView;
+            lastTendedSlot = slotView;
+            var choice = stockPicker.Choice;
             switch (result)
             {
-                case PlotActionResult.NotEnoughMoney:
-                    ShowToast($"Not enough money for {seedPicker.Selected.DisplayName} seeds");
+                case SlotActionResult.NotEnoughMoney:
+                    ShowToast("Not enough money");
                     break;
-                case PlotActionResult.SpeciesLocked:
-                    ShowToast($"Unlock {seedPicker.Selected.DisplayName} in the shop first");
+                case SlotActionResult.NotAvailable:
+                    ShowToast(choice.IsNone ? "Not available" : $"{choice.Species.DisplayName} can't be started from {HudText.StockKind(choice.Kind)}");
                     break;
-                case PlotActionResult.NoSeedSelected:
-                    ShowToast("Pick a seed first");
+                case SlotActionResult.NothingSelected:
+                    ShowToast("Pick a plant first");
+                    break;
+                case SlotActionResult.NoFreeSlot:
+                    ShowToast("Needs a free slot");
+                    break;
+                case SlotActionResult.NoCuttingsReady:
+                    ShowToast("No cuttings ready yet");
+                    break;
+                case SlotActionResult.NoBuyerWantsIt:
+                    ShowToast("No contract or buyer wants these right now");
                     break;
             }
         }
 
-        private void OnHarvestSold(HarvestSale sale)
+        private void OnTraySold(TraySale sale)
         {
-            // A delivery that completes the order gets its own message from OnOrderFilled.
-            if (sale.Order == null)
-                ShowToast($"Sold {sale.Harvest.Species.DisplayName} ({HudText.StarWord(sale.Harvest.QualityStars)}) for {sale.MoneyEarned}");
-            else if (!sale.Order.IsComplete)
-                ShowToast($"Delivered {sale.Harvest.Species.DisplayName}: {sale.Order.Delivered}/{sale.Order.Quantity}");
+            var to = sale.Channel == SalesChannel.Supermarket ? "the supermarket" : "the garden shop";
+            ShowToast($"Sold {sale.Count} {sale.Species.DisplayName} ({HudText.StarWord(sale.Stars)}) to {to} for {HudText.Money(sale.MoneyEarned)}");
         }
 
         private void ShowToast(string message)
@@ -331,53 +319,91 @@ namespace Plantita.Game.Hud
                 .StartingIn((long)(toastSeconds * 1000));
         }
 
-        // ---- Plant inspector ----
+        // ---- Slot inspector ----
 
         private void RefreshInspector()
         {
-            // Hover on desktop; on touch there is no hover between taps, so fall back to the bed tapped last.
-            var plotView = interaction.HoveredPlot != null ? interaction.HoveredPlot : lastTendedPlot;
-            var plot = plotView != null ? plotView.Plot : null;
-            var plant = plot?.Plant;
+            // Hover on desktop; on touch there is no hover between taps, so fall back to the slot tapped last.
+            var slotView = interaction.HoveredSlot != null ? interaction.HoveredSlot : lastTendedSlot;
+            var slot = slotView != null ? slotView.Slot : null;
 
-            inspector.EnableInClassList(InspectorEmptyClass, plant == null);
-            if (plant == null)
+            inspector.EnableInClassList(InspectorEmptyClass, slot == null || slot.IsEmpty);
+            if (slot == null || slot.IsEmpty)
             {
-                var seed = seedPicker.Selected;
-                // Rebuilt only when what it describes changes, so an idle HUD doesn't allocate strings every frame.
-                if (shownPlant == null && plot == shownEmptyPlot && seed == shownEmptySeed && model.InspectorTitle.Length > 0)
-                    return;
-
-                shownPlant = null;
-                shownEmptyPlot = plot;
-                shownEmptySeed = seed;
-                model.InspectorTitle = plot == null ? "Tap a bed" : "Empty bed";
-                model.InspectorDetail = seed != null ? $"Tap to plant {seed.DisplayName} for {seed.SeedCost}" : "Pick a seed below";
-                model.Light = plot != null ? (float)(plot.LightLevel * 100) : 0;
-                SetInspectorIcon(seed);
+                ShowEmptySlot(slot);
                 return;
             }
 
-            if (plant != shownPlant || plant.Stage != shownStage)
+            if (slot.Tray != null)
+                ShowTray(slot.Tray);
+            else
+                ShowMother(slot.Mother);
+
+            var needs = slot.Needs;
+            model.Water = (float)(needs.WaterLevel * 100);
+            model.Light = (float)(needs.Conditions.Light * 100);
+            model.Happiness = (float)(needs.Satisfaction * 100);
+        }
+
+        private void ShowEmptySlot(BenchSlot slot)
+        {
+            var choice = stockPicker.Choice;
+            // Rebuilt only when what it describes changes, so an idle HUD doesn't allocate strings every frame.
+            if (shownContents == null && slot == shownEmptySlot && choice.Species == shownEmptyChoice.Species &&
+                choice.Kind == shownEmptyChoice.Kind && model.InspectorTitle.Length > 0)
+                return;
+
+            shownContents = null;
+            shownEmptySlot = slot;
+            shownEmptyChoice = choice;
+            model.InspectorTitle = slot == null ? "Tap a slot" : "Empty slot";
+            model.InspectorDetail = choice.IsNone ? "Pick a plant below" : $"Tap to start {choice.Species.DisplayName} from {HudText.StockKind(choice.Kind)}";
+            model.Light = slot != null ? (float)(slot.LightFactor * nursery.Weather.Daylight * 100) : 0;
+            SetInspectorIcon(choice.Species as SpeciesDefinition);
+        }
+
+        private void ShowTray(Tray tray)
+        {
+            var status = HudText.TrayStatus(tray);
+            if (tray != shownContents || tray.Count != shownCount || status != shownStatus)
             {
-                shownPlant = plant;
-                shownStage = plant.Stage;
-                model.InspectorTitle = plant.Species.DisplayName;
-                model.InspectorDetail = HudText.Stage(plant.Stage);
-                SetInspectorIcon(plant.Species as SpeciesDefinition);
+                shownContents = tray;
+                shownCount = tray.Count;
+                shownStatus = status;
+                model.InspectorTitle = $"{tray.Species.DisplayName} ×{tray.Count}";
+                model.InspectorDetail = status;
+                SetInspectorIcon(tray.Species as SpeciesDefinition);
             }
 
-            var overallGrowth = ((int)plant.Stage + plant.StageProgress) / (float)GrowthStages.Final;
-            model.Growth = Mathf.Clamp01((float)overallGrowth) * 100;
-            model.Water = (float)(plant.WaterLevel * 100);
-            model.Light = (float)(plant.LightLevel * 100);
-            model.Happiness = (float)(plant.Satisfaction * 100);
+            // Overall progress through the three growing stages.
+            var overall = ((int)Mathf.Min((int)tray.Stage, (int)GrowthStage.Finished) + (float)tray.StageProgress) / 3f;
+            model.Growth = Mathf.Clamp01(overall) * 100;
+            ShowStars(tray.QualityStars);
+        }
 
-            if (shownStars != plant.QualityStars)
+        private void ShowMother(MotherPlant mother)
+        {
+            var status = mother.HasCuttingsReady ? $"{mother.CuttingsReady} cuttings ready" : "Growing cuttings";
+            if (mother != shownContents || status != shownStatus)
             {
-                shownStars = plant.QualityStars;
-                StarRow.Show(inspectorStars, shownStars);
+                shownContents = mother;
+                shownStatus = status;
+                model.InspectorTitle = $"{mother.Species.DisplayName} mother plant";
+                model.InspectorDetail = status;
+                SetInspectorIcon(mother.Species as SpeciesDefinition);
             }
+
+            model.Growth = (float)(mother.CuttingsProgress * 100);
+            ShowStars(0);
+        }
+
+        private void ShowStars(int stars)
+        {
+            if (shownStars == stars)
+                return;
+
+            shownStars = stars;
+            StarRow.Show(inspectorStars, stars);
         }
 
         private void SetInspectorIcon(SpeciesDefinition species)
