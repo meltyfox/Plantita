@@ -13,16 +13,26 @@ MonoBehaviour:
   m_Name: Bamboo
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Plants.SpeciesDefinition
   displayName: Bamboo
+  tier: 2
   stages:
-  - seconds: 10
+  - days: 28
+    plantsPerSlot: 12
     visualPrefab: {fileID: 2265086077975173184, guid: e1eebbb9bc36959409e67d489a2b2320, type: 3}
-  - seconds: 15
+  - days: 35
+    plantsPerSlot: 8
     visualPrefab: {fileID: 304417064041365117, guid: 1014bce81bc46b74193403c286c04cfc, type: 3}
-  - seconds: 20
+  - days: 49
+    plantsPerSlot: 4
     visualPrefab: {fileID: 7651836615270541720, guid: 4536a9eaa89f39b41adb74b20b89f8a0, type: 3}
-  - seconds: 0
+  - days: 0
+    plantsPerSlot: 4
     visualPrefab: {fileID: 2986719204687857812, guid: 0130bb54bb1f02f4281bdd336aebc57b, type: 3}
-  waterDrainPerSecond: 0.04
+  fromPlugs: 1
+  fromSeed: 1
+  fromCuttings: 1
+  germinationDays: 14
+  minGerminationRate: 0.6
+  waterIntervalDays: 7
   waterSatisfaction:
     serializedVersion: 2
     m_Curve:
@@ -89,9 +99,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  seedCost: 5
-  sellPrice: 12
-  unlockCost: 60
-  unlockedAtStart: 0
+  chillTemperature: 7
+  comfortTemperature: {x: 10, y: 27}
+  heatLimitTemperature: 35
+  basePrice: 900
+  plugPrice: 250
+  seedTrayPrice: 300
+  motherPlantPrice: 3000
+  pottingOnCostPerPlant: 150
+  cuttingsPerHarvest: 8
+  daysBetweenCuttings: 28
   icon: {fileID: 2800000, guid: ff9b8d31a2ed1fe4ebdc142be9557806, type: 3}
   iconModel: {fileID: 919132149155446097, guid: 94a213c0196cfd04d9f4bc1b6c43fef0, type: 3}

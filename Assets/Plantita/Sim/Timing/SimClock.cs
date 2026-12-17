@@ -12,9 +12,9 @@ namespace Plantita.Sim.Timing
         public const int TicksPerSecond = 4;
         public const double SecondsPerTick = 1.0 / TicksPerSecond;
 
-        // Default allows one real second of work at Fast speed in a single frame. Anything beyond
+        // Default allows one real second of work at the fastest speed in a single frame. Anything beyond
         // that (a hitch, a breakpoint) is dropped so a slow frame can't cause an even slower next frame.
-        public const int DefaultMaxTicksPerAdvance = TicksPerSecond * (int)SimSpeed.Fast;
+        public const int DefaultMaxTicksPerAdvance = TicksPerSecond * (int)SimSpeed.Debug;
 
         // Absorbs floating-point drift from summing frame deltas such as 1/60,
         // which would otherwise land a tick one frame late.

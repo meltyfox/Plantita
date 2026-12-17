@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Plantita.Game.Plants
 {
     /// <summary>
-    /// Designer-editable species data. Implements the sim's interface directly rather than being
-    /// copied into the sim, so tuning a value in the Inspector during Play changes growth live.
+    /// Designer-editable species data. Implements the sim's interface directly rather than being copied into the sim,
+    /// so tuning a value in the Inspector during Play changes growth live. Times are game days; money is pence.
     /// </summary>
     [CreateAssetMenu(fileName = "Species", menuName = "Plantita/Species Definition")]
     public sealed class SpeciesDefinition : ScriptableObject, ISpeciesDefinition
@@ -14,51 +14,88 @@ namespace Plantita.Game.Plants
         [Serializable]
         public struct StageSettings
         {
-            [Tooltip("Sim seconds spent in this stage before moving to the next, with all needs met. Ignored for the final stage.")]
-            [Min(0)] public float seconds;
+            [Tooltip("Game days a tray spends growing in this stage with every need met. Ignored for Overgrown.")]
+            [Min(0)] public float days;
 
-            [Tooltip("Shown while the plant is in this stage.")]
+            [Tooltip("Plants that fit in one bench slot at this stage.")]
+            [Min(1)] public int plantsPerSlot;
+
+            [Tooltip("Shown while a tray is in this stage.")]
             public GameObject visualPrefab;
         }
 
         [SerializeField] private string displayName = "New Species";
 
-        [Tooltip("One entry per growth stage, in order: Seed, Sprout, Young, Mature.")]
+        [Tooltip("Nursery tier (1 to 4) at which the supplier starts selling this species.")]
+        [Range(1, 4)]
+        [SerializeField] private int tier = 1;
+
+        [Tooltip("One entry per growth stage, in order: Propagating, Liner, Finished, Overgrown.")]
         [SerializeField] private StageSettings[] stages = new StageSettings[GrowthStages.Count];
 
-        [Header("Needs")]
-        [Tooltip("Fraction of a full water reservoir used per sim second. 0.02 runs dry in 50 sim seconds.")]
-        [Range(0, 0.2f)]
-        [SerializeField] private float waterDrainPerSecond = 0.02f;
+        [Header("Propagation")]
+        [SerializeField] private bool fromPlugs = true;
+        [SerializeField] private bool fromSeed = true;
 
-        [Tooltip("X: water level (0 dry, 1 just watered). Y: satisfaction 0 to 1. Growth speed and quality follow the weaker of water and light.")]
+        [Tooltip("Also allows buying a mother plant, which gives free cuttings.")]
+        [SerializeField] private bool fromCuttings = true;
+
+        [Tooltip("Extra Propagating days when started from seed.")]
+        [Min(0)] [SerializeField] private float germinationDays = 14;
+
+        [Tooltip("The worst fraction of a seed tray that comes up. Each tray rolls between this and 1.")]
+        [Range(0, 1)] [SerializeField] private float minGerminationRate = 0.6f;
+
+        [Header("Needs")]
+        [Tooltip("Game days from just watered to bone dry at the climate's normal drying rate.")]
+        [Min(0.1f)] [SerializeField] private float waterIntervalDays = 5;
+
+        [Tooltip("X: water level (0 dry, 1 just watered). Y: satisfaction 0 to 1. Growth and quality follow the weakest need.")]
         [SerializeField] private AnimationCurve waterSatisfaction = new AnimationCurve(
             new Keyframe(0, 0), new Keyframe(0.3f, 1), new Keyframe(1, 1));
 
-        [Tooltip("X: plot light level (0 dark, 1 full sun). Y: satisfaction 0 to 1.")]
+        [Tooltip("X: light reaching the slot (0 dark, 1 full sun). Y: satisfaction 0 to 1.")]
         [SerializeField] private AnimationCurve lightSatisfaction = new AnimationCurve(
             new Keyframe(0, 0), new Keyframe(0.6f, 1), new Keyframe(1, 1));
 
-        [Header("Economy")]
-        [Tooltip("Money paid each time one is planted.")]
-        [Min(0)] [SerializeField] private int seedCost = 5;
+        [Tooltip("°C at or below which the plant stops growing.")]
+        [SerializeField] private float chillTemperature = 10;
 
-        [Tooltip("What a one-star harvest sells for when no order wants it. Order rewards scale from this too.")]
-        [Min(0)] [SerializeField] private int sellPrice = 10;
+        [Tooltip("°C range in which temperature doesn't slow growth.")]
+        [SerializeField] private Vector2 comfortTemperature = new Vector2(18, 26);
 
-        [Tooltip("One-off shop price to start growing this species. Ignored when Unlocked At Start is on.")]
-        [Min(0)] [SerializeField] private int unlockCost = 50;
+        [Tooltip("°C at or above which the plant stops growing.")]
+        [SerializeField] private float heatLimitTemperature = 35;
 
-        [SerializeField] private bool unlockedAtStart = true;
+        [Header("Economy (pence)")]
+        [Tooltip("Supermarket price for one 1-star finished plant. Every channel's price is built from this.")]
+        [Min(0)] [SerializeField] private int basePrice = 300;
+
+        [Min(0)] [SerializeField] private int plugPrice = 90;
+
+        [Tooltip("Seed for one propagation tray.")]
+        [Min(0)] [SerializeField] private int seedTrayPrice = 200;
+
+        [Min(0)] [SerializeField] private int motherPlantPrice = 1500;
+
+        [Tooltip("Pot and compost for each liner potted on.")]
+        [Min(0)] [SerializeField] private int pottingOnCostPerPlant = 55;
+
+        [Header("Mother stock")]
+        [Min(0)] [SerializeField] private int cuttingsPerHarvest = 12;
+
+        [Tooltip("Game days with every need met for a mother plant to grow a new set of cuttings.")]
+        [Min(0.1f)] [SerializeField] private float daysBetweenCuttings = 21;
 
         [Header("UI")]
-        [Tooltip("Shown on seed buttons, orders and the inspector. Made by Plantita > Content > Render Species Icons.")]
+        [Tooltip("Shown on stock buttons, contracts and the inspector. Made by Plantita > Content > Render Species Icons.")]
         [SerializeField] private Texture2D icon;
 
-        [Tooltip("What the icon renderer photographs. Leave empty to use the Mature stage; set it when a harvested model reads better small.")]
+        [Tooltip("What the icon renderer photographs. Leave empty to use the Finished stage.")]
         [SerializeField] private GameObject iconModel;
 
         public string DisplayName => displayName;
+        public int Tier => tier;
 
         public Texture2D Icon
         {
@@ -68,27 +105,44 @@ namespace Plantita.Game.Plants
 
         public GameObject IconModel => iconModel;
 
-        public int SeedCost => seedCost;
-        public int SellPrice => sellPrice;
-        public int UnlockCost => unlockCost;
-        public bool UnlockedAtStart => unlockedAtStart;
+        public bool CanPropagateFrom(PropagationSource source) => source switch
+        {
+            PropagationSource.Plug => fromPlugs,
+            PropagationSource.Seed => fromSeed,
+            _ => fromCuttings,
+        };
 
-        public double GetSecondsInStage(GrowthStage stage) => stages[(int)stage].seconds;
-
+        public double GetDaysInStage(GrowthStage stage) => stages[(int)stage].days;
+        public double GerminationDays => germinationDays;
+        public double MinGerminationRate => minGerminationRate;
+        public int GetPlantsPerSlot(GrowthStage stage) => Mathf.Max(1, stages[(int)stage].plantsPerSlot);
         public GameObject GetVisualPrefab(GrowthStage stage) => stages[(int)stage].visualPrefab;
 
-        public double WaterDrainPerSecond => waterDrainPerSecond;
-
+        public double WaterIntervalDays => waterIntervalDays;
         public double GetWaterSatisfaction(double waterLevel) => waterSatisfaction.Evaluate((float)waterLevel);
-
         public double GetLightSatisfaction(double lightLevel) => lightSatisfaction.Evaluate((float)lightLevel);
 
-        // The array is indexed by stage, so it must always have exactly one entry per stage
-        // even if someone resizes it in the Inspector.
+        public TemperatureRange Temperature =>
+            new TemperatureRange(chillTemperature, comfortTemperature.x, comfortTemperature.y, heatLimitTemperature);
+
+        public int BasePrice => basePrice;
+        public int PlugPrice => plugPrice;
+        public int SeedTrayPrice => seedTrayPrice;
+        public int MotherPlantPrice => motherPlantPrice;
+        public int PottingOnCostPerPlant => pottingOnCostPerPlant;
+        public int CuttingsPerHarvest => cuttingsPerHarvest;
+        public double DaysBetweenCuttings => daysBetweenCuttings;
+
         private void OnValidate()
         {
+            // The array is indexed by stage, so keep exactly one entry per stage even if resized in the Inspector.
             if (stages == null || stages.Length != GrowthStages.Count)
                 Array.Resize(ref stages, GrowthStages.Count);
+
+            // TemperatureRange rejects out-of-order values, so keep them ordered as they're edited.
+            comfortTemperature.y = Mathf.Max(comfortTemperature.x, comfortTemperature.y);
+            chillTemperature = Mathf.Min(chillTemperature, comfortTemperature.x);
+            heatLimitTemperature = Mathf.Max(heatLimitTemperature, comfortTemperature.y);
         }
     }
 }

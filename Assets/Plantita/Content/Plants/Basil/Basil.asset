@@ -13,16 +13,26 @@ MonoBehaviour:
   m_Name: Basil
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Plants.SpeciesDefinition
   displayName: Basil
+  tier: 1
   stages:
-  - seconds: 10
+  - days: 14
+    plantsPerSlot: 24
     visualPrefab: {fileID: 7141927736825520837, guid: 7898b7903cc81894986885ce89f2ec99, type: 3}
-  - seconds: 20
+  - days: 14
+    plantsPerSlot: 24
     visualPrefab: {fileID: 7982877608397511625, guid: deb04393b00d3974084cf75772bfc337, type: 3}
-  - seconds: 30
+  - days: 21
+    plantsPerSlot: 12
     visualPrefab: {fileID: 3269595002906416307, guid: caa8f062dfb6f944880af0786bf8bdaa, type: 3}
-  - seconds: 0
+  - days: 0
+    plantsPerSlot: 12
     visualPrefab: {fileID: 2279267987653856093, guid: 4bc1510d2f0b2b847acf26b1d074a359, type: 3}
-  waterDrainPerSecond: 0
+  fromPlugs: 1
+  fromSeed: 1
+  fromCuttings: 1
+  germinationDays: 14
+  minGerminationRate: 0.6
+  waterIntervalDays: 4
   waterSatisfaction:
     serializedVersion: 2
     m_Curve:
@@ -89,9 +99,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  seedCost: 3
-  sellPrice: 6
-  unlockCost: 0
-  unlockedAtStart: 1
+  chillTemperature: 10
+  comfortTemperature: {x: 16, y: 26}
+  heatLimitTemperature: 34
+  basePrice: 250
+  plugPrice: 60
+  seedTrayPrice: 150
+  motherPlantPrice: 1000
+  pottingOnCostPerPlant: 40
+  cuttingsPerHarvest: 24
+  daysBetweenCuttings: 21
   icon: {fileID: 2800000, guid: bde1388e974f4494cb84c175a04a7fd8, type: 3}
   iconModel: {fileID: 0}

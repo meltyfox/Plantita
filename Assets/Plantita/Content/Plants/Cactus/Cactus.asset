@@ -13,16 +13,26 @@ MonoBehaviour:
   m_Name: Cactus
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Plants.SpeciesDefinition
   displayName: Cactus
+  tier: 2
   stages:
-  - seconds: 25
+  - days: 35
+    plantsPerSlot: 24
     visualPrefab: {fileID: 4227007381727226241, guid: f47e39a01ea1cda4fbc09d9ca5643c5a, type: 3}
-  - seconds: 35
+  - days: 56
+    plantsPerSlot: 24
     visualPrefab: {fileID: 2133754134851116913, guid: 30915b1e53fb8de48b098fa372408ce0, type: 3}
-  - seconds: 45
+  - days: 84
+    plantsPerSlot: 24
     visualPrefab: {fileID: 6841563417737520784, guid: 2be0246077aea65418a0915852057eb9, type: 3}
-  - seconds: 0
+  - days: 0
+    plantsPerSlot: 24
     visualPrefab: {fileID: 7770177117249437537, guid: 525701bdddca20349b68e4a4d556b0e8, type: 3}
-  waterDrainPerSecond: 0.006
+  fromPlugs: 1
+  fromSeed: 1
+  fromCuttings: 1
+  germinationDays: 14
+  minGerminationRate: 0.6
+  waterIntervalDays: 14
   waterSatisfaction:
     serializedVersion: 2
     m_Curve:
@@ -98,9 +108,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  seedCost: 7
-  sellPrice: 18
-  unlockCost: 0
-  unlockedAtStart: 1
+  chillTemperature: 5
+  comfortTemperature: {x: 10, y: 30}
+  heatLimitTemperature: 40
+  basePrice: 350
+  plugPrice: 100
+  seedTrayPrice: 150
+  motherPlantPrice: 1500
+  pottingOnCostPerPlant: 50
+  cuttingsPerHarvest: 12
+  daysBetweenCuttings: 28
   icon: {fileID: 2800000, guid: 5442536c5333cee41b8762f86faa3dc7, type: 3}
   iconModel: {fileID: 0}

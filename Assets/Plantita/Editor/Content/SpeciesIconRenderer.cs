@@ -32,7 +32,7 @@ namespace Plantita.Editor.Content
                 var model = FindIconModel(species);
                 if (model == null)
                 {
-                    Debug.LogWarning($"No icon model for {species.name}: set Icon Model or a Mature stage prefab.");
+                    Debug.LogWarning($"No icon model for {species.name}: set Icon Model or a Finished stage prefab.");
                     continue;
                 }
 
@@ -52,7 +52,7 @@ namespace Plantita.Editor.Content
 
         /// <summary>The species' chosen icon model, else its mature stage, which is what the player sees in the bed.</summary>
         public static GameObject FindIconModel(SpeciesDefinition species) =>
-            species.IconModel != null ? species.IconModel : species.GetVisualPrefab(GrowthStages.Final);
+            species.IconModel != null ? species.IconModel : species.GetVisualPrefab(GrowthStage.Finished);
 
         private static byte[] RenderToPng(GameObject model)
         {
@@ -63,7 +63,7 @@ namespace Plantita.Editor.Content
                 sRGB = true,
             });
 
-            // Offscreen captures with the SRP Batcher on came out with every object in one material's colour in M2's
+            // Offscreen captures with the SRP Batcher on came out with every object in one material's colour in
             // batchmode screenshots, so it is switched off just for the capture and restored after.
             var batcherWasOn = GraphicsSettings.useScriptableRenderPipelineBatching;
             GraphicsSettings.useScriptableRenderPipelineBatching = false;

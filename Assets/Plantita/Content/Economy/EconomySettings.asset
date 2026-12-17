@@ -12,18 +12,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3cbf7f6a0ffe9d4c87ec9da6c229c14, type: 3}
   m_Name: EconomySettings
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Economy.EconomySettings
-  startingMoney: 50
-  dayLengthSeconds: 240
+  startingMoney: 50000
+  dayLengthSeconds: 3
+  starterSpecies: {fileID: 11400000, guid: 4fb5f7fb08705274eb437a1c5e9adf65, type: 2}
+  startingHeatTarget: 16
+  growthTimeScale: 1
+  cuttingHoldDays: 14
+  leggyCuttingsLostPerDay: 1
   qualityPriceMultipliers:
   - 1
   - 1.25
   - 1.6
-  maxOpenOrders: 4
-  secondsBetweenNewOrders: 40
-  orderRewardMultiplier: 1.5
-  orderDeadlineGrowTimeMultiplier: 1.5
-  orderDeadlinePaddingSeconds: 60
-  baseMaxOrderQuantity: 2
-  reputationPerExtraOrderQuantity: 3
-  reputationGainPerFilledOrder: 1
-  reputationLossPerMissedOrder: 1
+  channelPriceMultipliers:
+  - 1
+  - 1.6
+  - 2.5
+  maxContractOffers: 2
+  maxActiveContracts: 2
+  daysBetweenContractOffers: 14
+  contractOfferLifetimeDays: 21
+  contractDeliveryIntervalDays: 14
+  minContractDeliveries: 2
+  maxContractDeliveries: 4
+  baseContractPlantsPerDelivery: 24
+  contractPlantsPerReputation: 1
+  shortDeliveryFineFraction: 0.5
+  reputationGainPerFullDelivery: 2
+  reputationLossPerShortDelivery: 3
+  buyerWishListLines: 2
+  buyerMaxPlantsPerLine: 12
+  reputationGainPerWishListLineFilled: 1

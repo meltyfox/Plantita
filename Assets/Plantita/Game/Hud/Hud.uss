@@ -274,23 +274,23 @@
     flex-grow: 1;
 }
 
-#hud-root .order-board {
+#hud-root .contract-board {
     width: 290px;
     padding: 10px;
 }
 
-#hud-root .order-list {
+#hud-root .contract-list {
     flex-direction: column;
 }
 
-#hud-root .order-empty {
+#hud-root .contract-empty {
     color: var(--ink-soft);
     font-size: 14px;
     -unity-font-style: italic;
     margin: 2px 2px 4px 2px;
 }
 
-#hud-root .order-card {
+#hud-root .contract-card {
     flex-direction: row;
     align-items: center;
     background-color: var(--paper-solid);
@@ -303,27 +303,27 @@
     transition-duration: 0.3s;
 }
 
-#hud-root .order-card--urgent {
+#hud-root .contract-card--urgent {
     border-color: var(--rose);
     background-color: rgb(253, 238, 232);
 }
 
-#hud-root .order-card .species-icon {
+#hud-root .contract-card .species-icon {
     margin-right: 9px;
 }
 
-#hud-root .order-card__body {
+#hud-root .contract-card__body {
     flex-grow: 1;
     flex-shrink: 1;
 }
 
-#hud-root .order-card__row {
+#hud-root .contract-card__row {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
 }
 
-#hud-root .order-card__title {
+#hud-root .contract-card__title {
     -unity-font-style: bold;
     font-size: 15px;
     margin: 0;
@@ -333,32 +333,32 @@
     text-overflow: ellipsis;
 }
 
-#hud-root .order-card__progress {
+#hud-root .contract-card__progress {
     font-size: 13px;
     color: var(--ink-soft);
     margin: 0;
     padding: 0;
 }
 
-#hud-root .order-card__reward {
+#hud-root .contract-card__reward {
     flex-direction: row;
     align-items: center;
 }
 
-#hud-root .order-card__coin {
+#hud-root .contract-card__coin {
     width: 15px;
     height: 15px;
     margin-right: 3px;
 }
 
-#hud-root .order-card__reward-value {
+#hud-root .contract-card__reward-value {
     -unity-font-style: bold;
     font-size: 15px;
     margin: 0;
     padding: 0;
 }
 
-#hud-root .order-card__deadline-row {
+#hud-root .contract-card__deadline-row {
     margin-top: 4px;
 }
 
@@ -377,11 +377,11 @@
     background-color: var(--leaf);
 }
 
-#hud-root .order-card--urgent .deadline__fill {
+#hud-root .contract-card--urgent .deadline__fill {
     background-color: var(--rose);
 }
 
-#hud-root .order-card__deadline {
+#hud-root .contract-card__deadline {
     font-size: 12px;
     color: var(--ink-soft);
     margin: 0;
@@ -466,12 +466,12 @@
     display: none;
 }
 
-#hud-root .seed-tray {
+#hud-root .stock-tray {
     flex-direction: row;
     padding: 6px;
 }
 
-#hud-root .seed-button {
+#hud-root .stock-button {
     width: 84px;
     height: 100px;
     border-radius: 12px;
@@ -482,17 +482,17 @@
     border-color: rgba(0, 0, 0, 0);
 }
 
-#hud-root .seed-button:hover {
+#hud-root .stock-button:hover {
     background-color: var(--leaf-light);
 }
 
-#hud-root .seed-button--selected,
-#hud-root .seed-button--selected:hover {
+#hud-root .stock-button--selected,
+#hud-root .stock-button--selected:hover {
     background-color: var(--leaf-light);
     border-color: var(--leaf);
 }
 
-#hud-root .seed-button__icon {
+#hud-root .stock-button__icon {
     width: 48px;
     height: 48px;
     border-radius: 24px;
@@ -500,52 +500,31 @@
     justify-content: center;
 }
 
-#hud-root .seed-button__lock {
-    display: none;
-    width: 22px;
-    height: 22px;
-    --glyph-color: rgb(255, 255, 255);
-}
-
-#hud-root .seed-button--locked .seed-button__icon {
-    -unity-background-image-tint-color: rgba(255, 255, 255, 0.35);
-    background-color: rgba(47, 74, 58, 0.25);
-}
-
-#hud-root .seed-button--locked .seed-button__lock {
-    display: flex;
-}
-
-#hud-root .seed-button--locked .seed-button__name,
-#hud-root .seed-button--locked .seed-button__cost {
-    opacity: 0.55;
-}
-
-#hud-root .seed-button__name {
+#hud-root .stock-button__name {
     font-size: 14px;
     -unity-font-style: bold;
     margin: 4px 0 0 0;
     padding: 0;
 }
 
-#hud-root .seed-button__cost {
+#hud-root .stock-button__cost {
     flex-direction: row;
     align-items: center;
 }
 
-#hud-root .seed-button__cost Label {
+#hud-root .stock-button__cost Label {
     font-size: 13px;
     margin: 0;
     padding: 0;
 }
 
-#hud-root .seed-button__coin {
+#hud-root .stock-button__coin {
     width: 13px;
     height: 13px;
     margin-right: 3px;
 }
 
-#hud-root .seed-button--cant-afford .seed-button__cost Label {
+#hud-root .stock-button--cant-afford .stock-button__cost Label {
     color: var(--rose);
 }
 
@@ -666,22 +645,7 @@
     padding: 0;
 }
 
-#hud-root .shop-item__owned {
-    display: none;
-    color: var(--leaf);
-    -unity-font-style: bold;
-    margin-right: 8px;
-}
-
-#hud-root .shop-item--owned .shop-item__owned {
-    display: flex;
-}
-
-#hud-root .shop-item--owned .unlock-button {
-    display: none;
-}
-
-#hud-root .unlock-button {
+#hud-root .buy-button {
     flex-direction: row;
     align-items: center;
     height: 38px;
@@ -692,16 +656,16 @@
     -unity-font-style: bold;
 }
 
-#hud-root .unlock-button:hover {
+#hud-root .buy-button:hover {
     background-color: var(--terracotta-dark);
 }
 
-#hud-root .unlock-button:disabled {
+#hud-root .buy-button:disabled {
     background-color: rgba(47, 74, 58, 0.2);
     opacity: 1;
 }
 
-#hud-root .unlock-button Label {
+#hud-root .buy-button Label {
     margin: 0 0 0 5px;
     padding: 0;
 }
@@ -748,30 +712,30 @@
     display: none;
 }
 
-#hud-root.portrait .order-board {
+#hud-root.portrait .contract-board {
     width: auto;
     padding: 8px;
 }
 
-#hud-root.portrait .order-list {
+#hud-root.portrait .contract-list {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
 }
 
-#hud-root.portrait .order-card {
+#hud-root.portrait .contract-card {
     width: 49%;
     padding: 5px 6px 5px 5px;
     margin-bottom: 4px;
 }
 
-#hud-root.portrait .order-card .species-icon {
+#hud-root.portrait .contract-card .species-icon {
     width: 34px;
     height: 34px;
     margin-right: 6px;
 }
 
-#hud-root.portrait .order-card__title {
+#hud-root.portrait .contract-card__title {
     font-size: 13px;
 }
 
@@ -801,12 +765,12 @@
     width: 48%;
 }
 
-#hud-root.portrait .seed-tray {
+#hud-root.portrait .stock-tray {
     justify-content: space-between;
     padding: 4px;
 }
 
-#hud-root.portrait .seed-button {
+#hud-root.portrait .stock-button {
     width: auto;
     flex-grow: 1;
     flex-basis: 0;
@@ -814,12 +778,12 @@
     margin: 0 1px;
 }
 
-#hud-root.portrait .seed-button__icon {
+#hud-root.portrait .stock-button__icon {
     width: 40px;
     height: 40px;
 }
 
-#hud-root.portrait .seed-button__name {
+#hud-root.portrait .stock-button__name {
     font-size: 12px;
 }
 

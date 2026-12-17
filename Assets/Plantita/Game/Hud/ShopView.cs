@@ -1,22 +1,21 @@
 using System.Collections.Generic;
 using Plantita.Game.Plants;
-using Plantita.Sim.Economy;
+using Plantita.Sim.Greenhouse;
+using Plantita.Sim.Plants;
 using UnityEngine.UIElements;
 
 namespace Plantita.Game.Hud
 {
-    /// <summary>The shop overlay: every species with its prices, and an unlock button for the locked ones.</summary>
+    /// <summary>The supplier overlay: every species with its stock prices, and a button to place a mother plant.</summary>
     public sealed class ShopView
     {
         private const string HiddenClass = "hidden";
-        private const string OwnedClass = "shop-item--owned";
 
         private readonly VisualElement overlay;
-        private readonly List<(SpeciesDefinition species, VisualElement item, Button unlock)> items =
-            new List<(SpeciesDefinition, VisualElement, Button)>();
+        private readonly List<(SpeciesDefinition species, Button buyMother)> items = new List<(SpeciesDefinition, Button)>();
 
         public ShopView(VisualElement overlay, VisualTreeAsset itemTemplate, IEnumerable<SpeciesDefinition> catalogue,
-            SeedShop shop, System.Action<UnlockResult, SpeciesDefinition> onUnlockAttempted)
+            System.Action<SpeciesDefinition, StockKind> onStockChosen)
         {
             this.overlay = overlay;
             var list = overlay.Q("shop-list");
@@ -27,17 +26,22 @@ namespace Plantita.Game.Hud
                 var item = itemTemplate.Instantiate().Q("shop-item");
                 item.name = $"shop-{species.name}";
                 item.Q<Label>("name").text = species.DisplayName;
-                item.Q<Label>("detail").text = $"Seed {species.SeedCost}  ·  sells from {species.SellPrice}";
+                item.Q<Label>("detail").text = Describe(species);
                 if (species.Icon != null)
                     item.Q("icon").style.backgroundImage = new StyleBackground(species.Icon);
 
-                var unlock = item.Q<Button>("unlock");
-                unlock.Q<Label>("price").text = species.UnlockCost.ToString();
+                var buyMother = item.Q<Button>("buy-mother");
+                buyMother.Q<Label>("price").text = HudText.Money(species.MotherPlantPrice);
+                buyMother.SetEnabled(species.CanPropagateFrom(PropagationSource.Cutting));
                 var captured = species;
-                unlock.clicked += () => onUnlockAttempted(shop.TryUnlock(captured), captured);
+                buyMother.clicked += () =>
+                {
+                    onStockChosen(captured, StockKind.MotherPlant);
+                    Close();
+                };
 
                 list.Add(item);
-                items.Add((species, item, unlock));
+                items.Add((species, buyMother));
             }
 
             overlay.Q<Button>("shop-close").clicked += Close;
@@ -51,20 +55,27 @@ namespace Plantita.Game.Hud
 
         public bool IsOpen => !overlay.ClassListContains(HiddenClass);
 
-        public Button UnlockButtonFor(SpeciesDefinition species) => items.Find(i => i.species == species).unlock;
+        public Button BuyMotherButtonFor(SpeciesDefinition species) => items.Find(i => i.species == species).buyMother;
 
         public void Open() => overlay.RemoveFromClassList(HiddenClass);
 
         public void Close() => overlay.AddToClassList(HiddenClass);
 
-        public void Refresh(SeedShop shop, int money)
+        public void Refresh(int money)
         {
-            foreach (var (species, item, unlock) in items)
-            {
-                var owned = shop.IsUnlocked(species);
-                item.EnableInClassList(OwnedClass, owned);
-                unlock.SetEnabled(!owned && money >= species.UnlockCost);
-            }
+            foreach (var (species, buyMother) in items)
+                buyMother.SetEnabled(species.CanPropagateFrom(PropagationSource.Cutting) && money >= species.MotherPlantPrice);
+        }
+
+        private static string Describe(SpeciesDefinition species)
+        {
+            var parts = new List<string>();
+            if (species.CanPropagateFrom(PropagationSource.Plug))
+                parts.Add($"Plugs {HudText.Money(species.PlugPrice)} each");
+            if (species.CanPropagateFrom(PropagationSource.Seed))
+                parts.Add($"Seed {HudText.Money(species.SeedTrayPrice)} a tray");
+            parts.Add($"Sells from {HudText.Money(species.BasePrice)}");
+            return string.Join("  ·  ", parts);
         }
     }
 }

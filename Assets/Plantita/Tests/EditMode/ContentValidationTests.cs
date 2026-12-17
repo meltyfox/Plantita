@@ -6,6 +6,7 @@ using Plantita.Game.Economy;
 using Plantita.Game.Plants;
 using Plantita.Sim.Economy;
 using Plantita.Sim.Plants;
+using Plantita.Sim.Sales;
 using UnityEditor;
 using UnityEngine;
 
@@ -13,7 +14,7 @@ namespace Plantita.Tests.EditMode
 {
     /// <summary>
     /// Checks the content on disk rather than code: a species with a missing stage model or a model
-    /// imported with the wrong settings fails here instead of showing up as an empty bed in play.
+    /// imported with the wrong settings fails here instead of showing up as an empty slot in play.
     /// </summary>
     public class ContentValidationTests
     {
@@ -39,12 +40,11 @@ namespace Plantita.Tests.EditMode
         public void EverySpecies_HasNeedsThatCanBeFullyMet()
         {
             // A species whose curves never reach 1 could never earn three stars, which is almost certainly a data mistake.
-            // Water is checked at full because watering always fills to 1. Light is checked across the range, because
-            // a shade lover like Mushroom peaks in the dark rather than in full sun.
+            // Both are checked across the range: drought lovers peak below full water, shade lovers below full sun.
             foreach (var definition in AllSpecies())
             {
-                Assert.That(definition.GetWaterSatisfaction(1), Is.EqualTo(1).Within(1e-3), $"{definition.name} water at full.");
-                Assert.That(BestLightSatisfaction(definition), Is.EqualTo(1).Within(1e-3), $"{definition.name} light never fully satisfied.");
+                Assert.That(Best(definition.GetWaterSatisfaction), Is.EqualTo(1).Within(1e-3), $"{definition.name} water never fully satisfied.");
+                Assert.That(Best(definition.GetLightSatisfaction), Is.EqualTo(1).Within(1e-3), $"{definition.name} light never fully satisfied.");
             }
         }
 
@@ -56,23 +56,65 @@ namespace Plantita.Tests.EditMode
         }
 
         [Test]
-        public void EverySpecies_EvenAtOneStar_SellsForMoreThanItsSeedCost()
+        public void EverySpecies_FitsTheSameOrFewerPlantsPerSlot_AsItGrows()
         {
-            // Otherwise a careless harvest loses money with no order to rescue it, which reads as a bug to players.
-            var settings = LoadEconomySettings();
+            // Potting on only ever needs extra slots for overflow; a stage that fit more would leave gaps nobody fills.
             foreach (var definition in AllSpecies())
-                Assert.That(Pricing.SellPrice(definition, 1, settings), Is.GreaterThan(definition.SeedCost), definition.name);
+            {
+                Assert.That(definition.GetPlantsPerSlot(GrowthStage.Liner),
+                    Is.LessThanOrEqualTo(definition.GetPlantsPerSlot(GrowthStage.Propagating)), definition.name);
+                Assert.That(definition.GetPlantsPerSlot(GrowthStage.Finished),
+                    Is.LessThanOrEqualTo(definition.GetPlantsPerSlot(GrowthStage.Liner)), definition.name);
+            }
         }
 
         [Test]
-        public void StartingMoney_BuysEveryStartingSeed_AndSomeSpeciesStartUnlocked()
+        public void EverySpecies_CanBeStarted_AndIsInATier()
+        {
+            foreach (var definition in AllSpecies())
+            {
+                Assert.That(definition.CanPropagateFrom(PropagationSource.Plug) || definition.CanPropagateFrom(PropagationSource.Seed) ||
+                            definition.CanPropagateFrom(PropagationSource.Cutting), Is.True, $"{definition.name} has no propagation source.");
+                Assert.That(definition.Tier, Is.InRange(1, 4), definition.name);
+            }
+        }
+
+        [Test]
+        public void EverySpecies_AtOneStar_PaysBackItsCheapestStockAndPots_AtSupermarketPrices()
+        {
+            // Otherwise the supermarket channel loses money on every plant, however carefully it's grown.
+            var settings = LoadEconomySettings();
+            foreach (var definition in AllSpecies())
+            {
+                var price = Pricing.PricePerPlant(definition, 1, SalesChannel.Supermarket, settings);
+                var cost = CheapestStockCostPerPlant(definition) + definition.PottingOnCostPerPlant;
+                Assert.That(price, Is.GreaterThan(cost), $"{definition.name}: sells for {price}p, costs {cost}p.");
+            }
+        }
+
+        [Test]
+        public void StarterSpecies_IsSet_GrowsFromCuttings_AndStartingMoneyBuysAPlugTray()
         {
             var settings = LoadEconomySettings();
-            var starters = AllSpecies().Where(s => s.UnlockedAtStart).ToList();
+            var starter = settings.StarterSpecies;
 
-            Assert.That(starters, Is.Not.Empty);
-            foreach (var definition in starters)
-                Assert.That(definition.SeedCost, Is.LessThanOrEqualTo(settings.StartingMoney), definition.name);
+            Assert.That(starter, Is.Not.Null);
+            Assert.That(starter.CanPropagateFrom(PropagationSource.Cutting), Is.True);
+            Assert.That(Pricing.TrayStockCost(starter, PropagationSource.Plug, starter.GetPlantsPerSlot(GrowthStage.Liner)),
+                Is.LessThanOrEqualTo(settings.StartingMoney));
+        }
+
+        private static double CheapestStockCostPerPlant(SpeciesDefinition definition)
+        {
+            if (definition.CanPropagateFrom(PropagationSource.Cutting))
+                return 0;
+
+            var costs = new List<double>();
+            if (definition.CanPropagateFrom(PropagationSource.Plug))
+                costs.Add(definition.PlugPrice);
+            if (definition.CanPropagateFrom(PropagationSource.Seed))
+                costs.Add((double)definition.SeedTrayPrice / definition.GetPlantsPerSlot(GrowthStage.Propagating));
+            return costs.Min();
         }
 
         private static EconomySettings LoadEconomySettings()
@@ -82,8 +124,8 @@ namespace Plantita.Tests.EditMode
             return AssetDatabase.LoadAssetAtPath<EconomySettings>(AssetDatabase.GUIDToAssetPath(guids[0]));
         }
 
-        private static double BestLightSatisfaction(SpeciesDefinition definition) =>
-            Enumerable.Range(0, 21).Max(step => definition.GetLightSatisfaction(step / 20.0));
+        private static double Best(System.Func<double, double> satisfaction) =>
+            Enumerable.Range(0, 21).Max(step => satisfaction(step / 20.0));
 
         [Test]
         public void ThirdPartyModels_UseTheImportPresetSettings()

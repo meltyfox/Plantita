@@ -1,91 +1,217 @@
 using System;
 using System.Collections.Generic;
+using Plantita.Sim.Climate;
 using Plantita.Sim.Economy;
 using Plantita.Sim.Greenhouse;
-using Plantita.Sim.Orders;
 using Plantita.Sim.Plants;
+using Plantita.Sim.Sales;
 using Plantita.Sim.Timing;
 
 namespace Plantita.Sim
 {
-    /// <summary>What happened to one harvested plant: which order took it, or what it sold for loose.</summary>
-    public readonly struct HarvestSale
+    /// <summary>Plants sold from one tray in one go.</summary>
+    public readonly struct TraySale
     {
-        public HarvestSale(Harvest harvest, Order order, int moneyEarned)
+        public TraySale(ISpeciesDefinition species, int count, int stars, SalesChannel channel, int moneyEarned, Contract contract)
         {
-            Harvest = harvest;
-            Order = order;
+            Species = species;
+            Count = count;
+            Stars = stars;
+            Channel = channel;
             MoneyEarned = moneyEarned;
+            Contract = contract;
         }
 
-        public Harvest Harvest { get; }
+        public ISpeciesDefinition Species { get; }
+        public int Count { get; }
+        public int Stars { get; }
+        public SalesChannel Channel { get; }
 
-        /// <summary>The order the plant went to, or null if it was sold loose.</summary>
-        public Order Order { get; }
-
-        /// <summary>Paid for this plant right now: the loose price, the whole reward if it completed an order, else 0.</summary>
+        /// <summary>Pence paid for these plants.</summary>
         public int MoneyEarned { get; }
+
+        /// <summary>The supermarket contract delivered to, or null.</summary>
+        public Contract Contract { get; }
     }
 
     /// <summary>
-    /// The business side of the game, wired to a greenhouse: money, reputation, orders, days and the seed shop.
-    /// Harvests are delivered to orders automatically, so a phone player taps once per plant, not once per plant and once per order.
+    /// The nursery business wired to the glasshouse: money, reputation, the calendar and weather, the supplier,
+    /// supermarket contracts and the independent buyer. Grows the benches each tick and runs sales and contracts each day.
     /// </summary>
     public sealed class Nursery
     {
-        private readonly IEconomySettings settings;
-        private List<ISpeciesDefinition> unlockedSpecies;
+        public const string MainZoneName = "Glasshouse";
 
-        public Nursery(Simulation simulation, GreenhouseGrid grid, IEconomySettings settings,
-            IEnumerable<ISpeciesDefinition> catalogue, int orderSeed)
+        private readonly IEconomySettings settings;
+
+        public Nursery(Simulation simulation, int benchWidth, int benchDepth, IEconomySettings settings,
+            IClimateSettings climateSettings, IEnumerable<ISpeciesDefinition> catalogue, int seed)
         {
             if (simulation == null)
                 throw new ArgumentNullException(nameof(simulation));
-            Grid = grid ?? throw new ArgumentNullException(nameof(grid));
             this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            if (climateSettings == null)
+                throw new ArgumentNullException(nameof(climateSettings));
+
+            // Each random stream gets its own seed so adding a draw to one never changes another.
+            var seeds = new Random(seed);
 
             Wallet = new Wallet(settings.StartingMoney);
             Reputation = new Reputation();
-            Shop = new SeedShop(Wallet, catalogue);
+            Supplier = new Supplier(Wallet, catalogue);
             Day = new DayCycle(() => settings.DayLengthSeconds);
-            Orders = new OrderBoard(settings, new OrderGenerator(settings, orderSeed), () => unlockedSpecies, () => Reputation.Value);
+            Calendar = new Calendar(Day);
+            Weather = new Weather(climateSettings, Calendar, seeds.Next());
 
-            unlockedSpecies = Shop.GetUnlockedSpecies();
-            Shop.SpeciesUnlocked += _ => unlockedSpecies = Shop.GetUnlockedSpecies();
+            var zone = new Zone(MainZoneName, settings.StartingHeatTarget, climateSettings.SolarGainAtFullSun);
+            Glasshouse = new Glasshouse(benchWidth, benchDepth, zone, settings, seeds.Next()) { Supplier = Supplier };
 
-            Orders.OrderFilled += order => Reputation.Change(settings.ReputationGainPerFilledOrder);
-            Orders.OrderExpired += order => Reputation.Change(-settings.ReputationLossPerMissedOrder);
+            Contracts = new ContractBoard(settings, new ContractGenerator(settings, seeds.Next()),
+                () => Supplier.Catalogue, () => Reputation.Value);
+            Buyer = new IndependentBuyer(settings, seeds.Next());
 
-            grid.SeedSupplier = Shop;
-            grid.Harvested += OnHarvested;
+            Contracts.DeliveryFellDue += OnDeliveryFellDue;
+            Buyer.LineFilled += _ => Reputation.Change(settings.ReputationGainPerWishListLineFilled);
+            Calendar.DayStarted += OnDayStarted;
             simulation.Clock.Ticked += OnTicked;
+
+            PlaceStarterKit();
+            Buyer.PostNewWishList(Supplier.Catalogue);
+            Contracts.StartDay();
         }
 
-        public GreenhouseGrid Grid { get; }
         public Wallet Wallet { get; }
         public Reputation Reputation { get; }
-        public SeedShop Shop { get; }
+        public Supplier Supplier { get; }
         public DayCycle Day { get; }
-        public OrderBoard Orders { get; }
+        public Calendar Calendar { get; }
+        public Weather Weather { get; }
+        public Glasshouse Glasshouse { get; }
+        public ContractBoard Contracts { get; }
+        public IndependentBuyer Buyer { get; }
 
-        /// <summary>Raised after every harvest has been delivered or sold.</summary>
-        public event Action<HarvestSale> HarvestSold;
+        /// <summary>Raised after every sale, to any channel.</summary>
+        public event Action<TraySale> TraySold;
+
+        /// <summary>Raised when a short contract delivery is fined, with the pence actually taken.</summary>
+        public event Action<DeliveryDue, int> ShortDeliveryFined;
+
+        /// <summary>
+        /// The one-tap action: a ready tray goes to a contract that wants it, else to the buyer; anything else is
+        /// the glasshouse's tap (start, water, pot on, take cuttings).
+        /// </summary>
+        public SlotActionResult Tend(SlotCoord coord, StockChoice choice)
+        {
+            var slot = Glasshouse.GetSlot(coord);
+            if (slot?.Tray != null && slot.Tray.IsReadyToSell)
+                return TrySellToContract(coord) == SlotActionResult.Sold ? SlotActionResult.Sold : TrySellToBuyer(coord);
+
+            return Glasshouse.Tend(coord, choice);
+        }
+
+        /// <summary>Delivers as much of a ready tray as the best matching contract still wants this period.</summary>
+        public SlotActionResult TrySellToContract(SlotCoord coord)
+        {
+            if (!TryGetSellableTray(coord, out var slot, out var failure))
+                return failure;
+
+            var tray = slot.Tray;
+            var contract = Contracts.FindBestContractFor(tray.Species, tray.QualityStars);
+            if (contract == null)
+                return SlotActionResult.NoBuyerWantsIt;
+
+            var delivered = Contracts.Deliver(contract, tray.Species, tray.QualityStars, tray.Count);
+            CompleteSale(slot, delivered, SalesChannel.Supermarket, contract.PricePerPlant, contract);
+            return SlotActionResult.Sold;
+        }
+
+        /// <summary>Sells as much of a ready tray as the independent buyer's wish list still wants.</summary>
+        public SlotActionResult TrySellToBuyer(SlotCoord coord)
+        {
+            if (!TryGetSellableTray(coord, out var slot, out var failure))
+                return failure;
+
+            var tray = slot.Tray;
+            var price = Buyer.PricePerPlant(tray.Species, tray.QualityStars);
+            var bought = Buyer.Buy(tray.Species, tray.QualityStars, tray.Count);
+            if (bought == 0)
+                return SlotActionResult.NoBuyerWantsIt;
+
+            CompleteSale(slot, bought, SalesChannel.IndependentBuyer, price, null);
+            return SlotActionResult.Sold;
+        }
+
+        private bool TryGetSellableTray(SlotCoord coord, out BenchSlot slot, out SlotActionResult failure)
+        {
+            slot = Glasshouse.GetSlot(coord);
+            failure = slot == null ? SlotActionResult.OutOfBounds
+                : slot.IsEmpty ? SlotActionResult.SlotEmpty
+                : slot.Tray == null ? SlotActionResult.NotAvailable
+                : !slot.Tray.IsReadyToSell ? SlotActionResult.NotReady
+                : SlotActionResult.Sold;
+            return failure == SlotActionResult.Sold;
+        }
+
+        private void CompleteSale(BenchSlot slot, int count, SalesChannel channel, int pricePerPlant, Contract contract)
+        {
+            var tray = slot.Tray;
+            var sale = new TraySale(tray.Species, count, tray.QualityStars, channel, count * pricePerPlant, contract);
+            Glasshouse.RemovePlants(slot, count);
+            Wallet.Earn(sale.MoneyEarned);
+            TraySold?.Invoke(sale);
+        }
 
         private void OnTicked(long tick)
         {
             Day.Advance(SimClock.SecondsPerTick);
-            Orders.Advance(SimClock.SecondsPerTick);
+
+            var dayLength = settings.DayLengthSeconds;
+            if (dayLength <= 0)
+                return;
+
+            Glasshouse.Grow(SimClock.SecondsPerTick / dayLength,
+                Weather.OutsideTemperature, Weather.Daylight, Weather.DryingRate);
         }
 
-        private void OnHarvested(Plot plot, Harvest harvest)
+        private void OnDayStarted()
         {
-            var order = Orders.Deliver(harvest.Species, harvest.QualityStars);
-            var earned = order == null
-                ? Pricing.SellPrice(harvest.Species, harvest.QualityStars, settings)
-                : order.IsComplete ? order.Reward : 0;
+            if (Calendar.Weekday == Weekday.Monday)
+                Buyer.PostNewWishList(Supplier.Catalogue);
 
-            Wallet.Earn(earned);
-            HarvestSold?.Invoke(new HarvestSale(harvest, order, earned));
+            Contracts.StartDay();
+        }
+
+        private void OnDeliveryFellDue(DeliveryDue due)
+        {
+            if (due.Shortfall <= 0)
+            {
+                Reputation.Change(settings.ReputationGainPerFullDelivery);
+                return;
+            }
+
+            Reputation.Change(-settings.ReputationLossPerShortDelivery);
+
+            // Capped at the current balance because the wallet never goes below zero.
+            var fine = Pricing.RoundMoney(due.Shortfall * due.Contract.PricePerPlant * settings.ShortDeliveryFineFraction);
+            var taken = Math.Min(Math.Max(0, fine), Wallet.Money);
+            Wallet.TrySpend(taken);
+            ShortDeliveryFined?.Invoke(due, taken);
+        }
+
+        /// <summary>A free mother plant in the front-left slot and a free tray of its cuttings next to it.</summary>
+        private void PlaceStarterKit()
+        {
+            var species = settings.StarterSpecies;
+            if (species == null)
+                return;
+
+            var motherCoord = new SlotCoord(0, 0);
+            Glasshouse.TryPlaceFreeMotherPlant(motherCoord, species);
+
+            var traySlots = Glasshouse.FindNearestEmptySlots(motherCoord, 1);
+            if (traySlots.Count > 0)
+                Glasshouse.TryPlaceFreeTray(traySlots[0].Coord, species, PropagationSource.Cutting,
+                    Math.Max(1, species.GetPlantsPerSlot(GrowthStage.Propagating)));
         }
     }
 }

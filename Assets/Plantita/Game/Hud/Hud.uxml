@@ -53,10 +53,10 @@
 
             <ui:VisualElement name="middle" class="middle" picking-mode="Ignore">
                 <ui:VisualElement class="middle__spacer" picking-mode="Ignore" />
-                <ui:VisualElement name="order-board" class="order-board panel">
-                    <ui:Label text="Orders" class="panel__title" />
-                    <ui:VisualElement name="order-list" class="order-list" />
-                    <ui:Label name="order-empty" text="Waiting for customers…" class="order-empty" />
+                <ui:VisualElement name="contract-board" class="contract-board panel">
+                    <ui:Label text="Contracts" class="panel__title" />
+                    <ui:VisualElement name="contract-list" class="contract-list" />
+                    <ui:Label name="contract-empty" text="Waiting for customers…" class="contract-empty" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
@@ -110,7 +110,7 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="bottom__spacer" picking-mode="Ignore" />
-                <ui:VisualElement name="seed-tray" class="seed-tray panel" />
+                <ui:VisualElement name="stock-tray" class="stock-tray panel" />
                 <ui:VisualElement class="bottom__spacer" picking-mode="Ignore" />
             </ui:VisualElement>
 
@@ -121,7 +121,7 @@
             <ui:VisualElement class="shop panel">
                 <ui:VisualElement class="shop__header">
                     <hud:GlyphIcon glyph="Bag" class="shop__icon" />
-                    <ui:Label text="Seed shop" class="panel__title shop__title" />
+                    <ui:Label text="Supplier" class="panel__title shop__title" />
                     <ui:Button name="shop-close" focusable="false" class="close-button" tooltip="Close"><hud:GlyphIcon glyph="Close" /></ui:Button>
                 </ui:VisualElement>
                 <ui:ScrollView name="shop-scroll" class="shop__scroll">
