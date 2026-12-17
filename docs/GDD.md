@@ -87,7 +87,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 **Week to week (~21 s):**
 1. Read the weekly summary and the contract board.
-2. Start new batches: buy plugs (arrive in 3 days), sow seed, or take cuttings from mother stock.
+2. Start new batches: tap an empty bench slot and fill it with plugs (instant), seed, or cuttings from mother stock.
 3. Pot on trays that reached liner size (needs pots and compost, frees nothing, takes more space).
 4. Allocate finished stock: supermarket contract, independent buyer, or the direct-sale display.
 5. Adjust heating targets per zone as the season turns; respond to price spikes.
@@ -142,8 +142,14 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 | Source | Cost | Speed | Notes |
 |---|---|---|---|
 | Seed | Cheapest | Slowest (+ a germination stage) | Variable germination; not for orchids |
-| Plug (bought young plant) | Highest | Skips propagation; arrives in 3 days | The only route for orchids |
+| Plug (bought young plant) | Highest | Skips propagation; planted instantly | The only route for orchids |
 | Cutting/division from **mother stock** | Free after buying the mother | Medium | Mother plants take bench space and give N cuttings every few weeks. The cash-saving route Adam described. |
+
+**No plant inventory (proposal):** plugs, seed and cuttings go straight into an empty bench slot when bought or taken; there is no stockroom of live material.
+- *Why:* bench space is the core constraint, and an inventory would let players dodge it by stockpiling. It also saves an inventory UI, drag-from-inventory input and extra save state, and every purchase stays one tap-slot-pick-source action, which suits touch.
+- *Cost:* you can't bulk-buy ahead of a price change or take cuttings with no free slot. Mother stock covers the second case: when ready it **holds** its cuttings on the plant for a couple of weeks (shown as a ready icon), then they get leggy and the count drops. That gives the timing pressure without a storage system.
+- *Not chosen, an inventory:* allows bulk buys and smoother planning, but needs its own UI, decay rules for live plants (or it becomes a free buffer) and more save/migration work.
+- Pots and compost are not items either: they're charged as a cost when you pot on.
 
 **Seasonal effects on growth:** light level falls in winter (growth slows unless grow lights), drying rate rises in summer, and temperature becomes a third need alongside water and light. Humidity is a bonus multiplier for Monstera and Orchid, not a full need **(cut-able)**.
 
@@ -200,7 +206,7 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 | `GreenhouseGrid.Tend` and context tap | Keep | New verbs: pot on, take cuttings, move, sell |
 | `Order`, `OrderBoard`, `OrderGenerator` | Change | Become supermarket **contracts** with repeat deliveries and penalties; most logic and tests carry over |
 | (new) `SalesChannel` | New | Independent buyer visits and direct-sale demand, with sell-through over time |
-| `SeedShop` | Change | Becomes `Supplier`: plugs (with delivery delay), seed, pots, mother stock |
+| `SeedShop` | Change | Becomes `Supplier`: plugs and seed bought straight into a chosen slot, pots, mother stock |
 | `Wallet` | Keep | Add overdraft and a weekly ledger for the summary and telemetry |
 | `Reputation` | Change | One per channel |
 | (new) `Climate` / `EnergyMarket` | New | Outside temperature curve, energy price walk, heating cost per zone |
