@@ -18,7 +18,7 @@
 |---|---|
 | Scalable, systemic architecture in Unity | Pure C# sim core in its own assembly; seasons, energy price, heating, light and water all feed one growth model through small interfaces; event-driven views (M1 to M5) |
 | Rapid prototyping and live iteration | All balance in ScriptableObjects read live during Play (done in M3); in-game debug panel for time scale, skipping to a season, spawning stock, energy price shocks (M6) |
-| Designers and artists iterating without an engineer | Species editor with validation, growth-time preview in game minutes and a unit-economics readout per channel; new species and upgrades added with no code (M6) |
+| Designers and artists iterating without an engineer | Species editor with validation, growth-time preview in game minutes and a unit-economics readout per channel; new species, upgrades and events added with no code (M5, M6) |
 | Optimisation | 500+ plant stress scene profiled with before/after numbers; batched rendering of trays (M7) |
 | Build servers, source control, stable builds | GitHub repo with LFS, PR workflow; GameCI runs tests and builds on push (M0, M6) |
 | Data, telemetry and playtest feedback loops | Weekly profit and loss, cash curve, energy spend and sales per channel logged to local JSON; editor window charts runs for balancing (M6) |
@@ -77,7 +77,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 **Pacing tools so it doesn't feel like waiting:**
 - **Weekly summary** at each Monday dawn: income by channel, costs (energy, wages, supplies), profit, cash, what's ready next week, energy price forecast. Shown as a non-blocking card at 1x/3x; pauses only if the player turns that on.
 - **Tray bubbles, no pause:** a small icon bubble floats above a tray when it's ready to sell, thirsty, too dry, cold, overheated, or (for mother stock) ready for cuttings. The game never pauses for these, so the player is interrupted less. Several needs on one tray show the most urgent first.
-- **Auto-pause, business events only** (each toggleable): new contract offer, energy price spike, frost warning.
+- **Alert stack, no pause:** nursery-wide events (contract offers, price spikes, free-plant opportunities, swaps) appear as cards in a stack on the right of the screen, many with a timeout. See section 6b. Only frost warnings can optionally pause (toggle, off by default).
 - **Calendar HUD:** "Week 12 · Tue · Spring, Year 1", outside temperature and today's energy price.
 
 ---
@@ -104,7 +104,8 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 **Going broke and starting from zero (same save):**
 - Purchases can't take cash below £0. Weekly bills you can't cover go on a small **overdraft** that is repaid automatically from the next sales, with modest interest.
-- **Bust** = overdrawn *and* no trays growing or for sale *and* no mother stock. The game offers a **Fresh Start**, never a game over: the debt is written off, you get a starter kit (one Pothos mother plant and a tray of cuttings, the same as a new game), and you keep your glasshouse, upgrades, unlocked species and tier. Reputation takes a hit **(guess: −25%)**.
+- **Bust** = overdrawn *and* no trays growing or for sale *and* no mother stock. Mother plants can't die (section 6b), so this only happens if the player sells their last mother. Free income (mother cuttings, the weekly market, free-plant events) means being broke is a slowdown, not a wall.
+- **Fresh Start** is an opt-in reset, never a game over. It's offered when bust and is always available from the menu: the debt is written off, you get the starter kit (one Pothos mother plant and a tray of cuttings, the same as a new game), and you keep your glasshouse, upgrades, unlocked species and tier. Reputation takes a hit **(guess: −25%)**.
 - Before that point, the player can always raise cash by selling an upgrade back at 50% **(guess)**.
 - Fresh Starts are counted in telemetry and on the stats screen, so balance problems show up in playtests.
 
@@ -170,6 +171,56 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 ---
 
+## 6b. Recovery economy and events
+
+Small, fiction-tied sources of free plants and cash, so a player who's short of money always has a way back without a reset. No loot boxes or random reward chests: every freebie comes from a believable situation.
+
+### Mother stock never dies
+- Mother plants can't die. Neglect (dry, cold or overheated for a few days) makes one **Stressed**: it stops producing cuttings, any cuttings it was holding are lost, and a bubble shows the problem. About a week of good care **(guess)** brings it back.
+- The starter kit includes a Pothos mother, so every nursery has a free trickle of cuttings. That's the floor of the economy.
+- A mother can be sold for cash, which is the only way to lose one.
+
+### Weekly market visit
+- Every Saturday the local market lets you sell up to 6 plants **(guess)** from your benches at independent-shop prices, with no upgrade needed. It's guaranteed income for a struggling nursery.
+- The **Market stall** upgrade turns this into full direct sales: a bigger pitch, direct prices and weekend demand.
+- The market is also where community swaps surface (below).
+
+### Events
+Events are a range of good and bad situations the player can take advantage of or work around. Each one is a ScriptableObject (`EventDefinition`), so designers add new ones with no code.
+
+| Event | Type | What happens | Timeout (guess) |
+|---|---|---|---|
+| **Office lease ending** | Free plants | An office is clearing out: claim a tray of mature Snake Plants or Peace Lilies, some under-watered (1★ until nursed back). | 4 days |
+| **Customer moving abroad** | Free plants | A regular can't take their big Monstera: claim it as a free mother plant. | 3 days |
+| **Break-up donation** | Free plants | Someone is giving away their ex's plants: a mixed tray of 2 to 3 species, random condition. | 3 days |
+| **Supermarket dumpster find** | Free plants | Discarded, wilted orchids. Free, but they start Stressed and at 1★; nursing them back is very profitable. | 2 days |
+| **Plant rescue** | Free plants | A house clearance has neglected plants. Free, slow to recover, and they boost direct-sale reputation when sold. | 5 days |
+| **Community plant swap** | Swap | Give a tray (or N plants) of a named species, get a species you don't stock, a mother plant, or (stretch) a variant cutting. | Until next Saturday |
+| **Garden centre clearance** | Discount | Plugs at 50% for a week. | 7 days |
+| **Local press feature** | Boost | Direct-sale demand ×2 for 2 weeks, if you have stock to sell. | Instant |
+| **Big one-off order** | Opportunity | A wedding or office fit-out wants N plants of a species by a date. Good money, and a reputation hit if accepted and missed. | 5 days to accept |
+| **Energy price spike** | Bad | Energy +40% for 6 weeks. Answer: insulation, a fixed tariff, or moving tender plants together. | Warning only |
+| **Frost warning** | Bad | Outside temperature drops for 3 days. Unheated zones chill. | Warning only |
+| **Heatwave** | Bad | Faster drying and overheating for a week. Shading and irrigation matter. | Warning only |
+| **Boiler breakdown** | Bad | Pay a repair now, or lose heating for 5 days. | 2 days to decide |
+| **Contract cut** | Bad | A supermarket shortens a contract; a sudden glut to sell elsewhere. | Warning only |
+
+**Rules:**
+- **Claiming needs space.** Free plants go straight into empty bench slots (no inventory), so a full nursery has to make room or miss out. A partial claim fills what fits.
+- **Timeouts** encourage the player to keep on top of the stack; a missed card fades with "Missed".
+- **Director:** a seeded `EventDirector` in the sim core picks events by weight, season, tier and cooldown, about 1 to 2 a week **(guess)**. It's deterministic for tests and replays.
+- **Soft rubber-banding (guess, tunable):** when cash is low and few trays are growing, free-plant events get more likely. When the nursery is rich, bad and opportunity events become more common. It's one weight curve on the director, easy to switch off.
+- Telemetry logs events offered, claimed, missed and declined, for balancing.
+
+### Alert stack (UI)
+- Cards stack on the right of the screen, newest on top, up to 4 visible with a "+N more" tab **(guess)**.
+- Each card shows an icon, a title, one line of detail, a ring timer for the days left, and its actions (Claim / Swap / Decline, or Details).
+- Good, bad and opportunity cards have distinct colours. Warnings dismiss themselves when the event ends.
+- Phone portrait: the stack collapses to a badge with a count and opens as a drawer.
+- Tray bubbles (section 3) stay for per-tray state. The alert stack is only for nursery-wide events.
+
+---
+
 ## 7. Upgrades (what to spend money on)
 
 All upgrades are ScriptableObject definitions with costs and effect modifiers, so new ones need no code. Prices are **(guess)**.
@@ -192,7 +243,7 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 | **Supply** | Propagation room | £1,800 | Cuttings root faster and fail less |
 | | Mother stock plants | per species | Free cuttings every few weeks |
 | **Sales** | Van | £2,000 | Reach more independent buyers |
-| | Market stall | £800 | Unlocks direct sales (weekends) |
+| | Market stall | £800 | Upgrades the free weekly market visit to full direct sales (weekends) |
 | | Web shop | £2,500 | Direct sales every day; packaging cost per plant |
 | | Supermarket account tier | reputation | Bigger, longer contracts |
 | **Staff** | Nursery hand | £/week | Waters and pots on one zone automatically |
@@ -221,6 +272,8 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 | (new) `SalesChannel` | New | Independent buyer visits and direct-sale demand, with sell-through over time |
 | `SeedShop` | Change | Becomes `Supplier`: plugs and seed bought straight into a chosen slot, pots, mother stock |
 | `Wallet` | Keep | Add overdraft (auto-repaid), Fresh Start and a weekly ledger for the summary and telemetry |
+| (new) `Events` | New | `EventDefinition` SOs, seeded `EventDirector` in the sim core, claim/swap/decline actions, timeouts; `AlertStackView` in UI Toolkit |
+| (new) Mother stock state | New | Stressed state that pauses cuttings; can't die |
 | `Reputation` | Change | One per channel |
 | (new) `Climate` / `EnergyMarket` | New | Outside temperature curve, energy price walk, heating cost per zone |
 | (new) `Upgrades` | New | Upgrade SOs with modifiers applied through small interfaces (heat loss, auto-water, etc.) |
@@ -237,12 +290,12 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 |---|---|---|---|---|
 | M0 to M3 | Done | ~3.5 wk | Project, CI, sim clock, needs and quality, grid, wallet, orders, UI Toolkit HUD | (see v0.2) |
 | **M4** | Nursery core rework | 1.25 wk | Calendar and seasons, 3-second days, trays, temperature need, five species retuned with new models, propagation sources (plug, cutting, seed), potting on, supermarket contracts, one independent buyer | Refactoring a live codebase under tests, data-driven content migration, asset integration |
-| **M5** | Costs and spending | 1 wk | Energy market and heating bill, weekly summary, overheads, direct sales (market stall), stock ageing, first ~10 upgrades (irrigation, insulation, benches, heat mats, grow lights, van, stall, hand) | Systemic interaction between modules, SO-driven modifiers, UI Toolkit panels |
+| **M5** | Costs and spending | 1.5 wk | Energy market and heating bill, weekly summary, overheads, weekly market and direct sales (market stall), events with the alert stack (~10 events), mother stock stress, stock ageing, first ~10 upgrades (irrigation, insulation, benches, heat mats, grow lights, van, stall, hand) | Systemic interaction between modules, SO-driven modifiers, UI Toolkit panels |
 | **M6** | Save, tooling, telemetry | 1 wk | Versioned JSON save/load with autosave each week; species editor with grow-time and unit-economics preview; runtime debug panel; telemetry (weekly P&L) and chart window; CI builds | Serialization and migration, `EditorWindow`, custom inspectors, telemetry, build pipeline |
 | **M7** | Performance and polish | 1 wk | 500+ plant (~100 tray) stress scene profiled on desktop and Android; juice (tweens, particles, audio); Windows build and APK; gameplay video; README with architecture diagram | Profiling, GPU instancing, mobile builds, presentation |
 | Stretch | Extras | as time allows | Variants as an Addressables pack, pests, second glasshouse, staff sales assistant, web shop, Steamworks achievements | Addressables, content packs, Steam integration |
 
-**Remaining:** ~4.25 weeks **(guess)**. **Cut order if short:** stretch items, then staff, then humidity, then the web shop, then the third sales channel's extras. Keep save, tooling, telemetry and tests; those are what reviewers look at.
+**Remaining:** ~4.75 weeks **(guess)**. **Cut order if short:** stretch items, events beyond the first 6, then staff, then humidity, then the web shop, then the third sales channel's extras. Keep save, tooling, telemetry and tests; those are what reviewers look at.
 
 **Out of scope:** multiplayer, procedural layout, character controller, monetization, iOS, store releases.
 
@@ -279,6 +332,8 @@ Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack
 7. **Trays:** batches per bench slot; each species fills a slot with a different number of plants.
 8. **Inventory:** none. Plugs (instant), seed and cuttings go straight into an empty bench slot; mother stock holds ready cuttings for ~2 weeks.
 9. **Goals and failure:** sandbox with nursery tiers and no time limit; going bust offers a Fresh Start in the same save instead of a game over.
+10. **Mother stock:** can't die; neglect makes it Stressed, which pauses cuttings until it recovers.
+11. **Events:** good and bad nursery events (free plants, swaps, discounts, price spikes) in a timed alert stack on the right; a weekly market visit gives guaranteed small sales.
 
 ## 12. Open questions
 None right now.
