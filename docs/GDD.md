@@ -164,6 +164,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 - Why not a scalar: it would slow plants in winter even under grow lights on a heated bench, so climate upgrades would stop mattering. Emergent growth keeps every upgrade meaningful and lets players see *why* a tray is slow from its bubble or inspector.
 - Control: designers tune the curves, not a hidden multiplier, plus the global `GrowthTimeScale`. The species editor (M6) previews grow time per season with and without heating and grow lights, so balance stays predictable.
 - Humidity is a bonus multiplier for Monstera and Orchid, not a full need **(cut-able)**.
+- **Optional, not planned: winter dormancy.** A small per-species growth penalty in short-day months (e.g. −10 to 20% for Monstera and Snake Plant, none for Pothos) that heat and grow lights can't fully remove. Add it as a per-species curve only if playtests show winter is too easy.
 
 **Example unit economics, Pothos to supermarket (guess):** sells at £3.00 per 12 cm pot. From a cutting: pot and compost £0.55, water £0.05, heat share £0.20 in summer to £1.20 in winter, overhead and labour share £1.65. Net ≈ 18% in summer (£0.55), a loss in a cold winter. Bought as a plug (+£0.90) it only pays at independent or direct prices. That gap is what makes insulation and timing matter.
 
