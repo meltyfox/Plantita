@@ -2,7 +2,7 @@
 
 > Draft for review. Items marked **(guess)** are assumptions to confirm or change. All numbers are starting points for tuning, not final balance.
 >
-> **What changed from v0.2:** the game is now a commercial houseplant nursery. You grow five real houseplants from cuttings, plugs or seed to a sellable pot size over weeks and months, then sell them through three channels with different margins and speeds. Orders become supermarket contracts, days become ~5 real seconds, and seasons, energy bills and an upgrade tree drive the long game. Sections 2 to 7 are new; section 8 maps the M0 to M3 code onto the new design.
+> **What changed from v0.2:** the game is now a commercial houseplant nursery. You grow five real houseplants from cuttings, plugs or seed to a sellable pot size over weeks and months, then sell them through three channels with different margins and speeds. Orders become supermarket contracts, days become ~3 real seconds, and seasons, energy bills and an upgrade tree drive the long game. Sections 2 to 7 are new; section 8 maps the M0 to M3 code onto the new design.
 
 **Working title:** Plantita
 
@@ -40,15 +40,15 @@
 
 ## 2. The five species
 
-Values from Adam's reference table are used as flavour and as the basis for tuning. "Game days" use the midpoint of each real range.
+Values from Adam's reference table are used as flavour and as the basis for tuning. "Game days" use the midpoint of each real range, except the orchid, which uses the full 18 months so it lands around 30 minutes.
 
 | Species | Real time to sellable | Game days (guess) | Minutes at 1x / 3x | Light | Water | Heat | Supermarket net margin | Propagation | Role in the game |
 |---|---|---|---|---|---|---|---|---|---|
-| **Golden Pothos** (*Epipremnum aureum*) | 8 to 14 weeks | 70 | 5.8 / 1.9 | Low to bright indirect | Moderate, every ~5 days | 18 to 26 °C; chills < 12 °C | 14 to 22% | Stem cuttings from mother stock; plugs | Bread and butter. Fast, forgiving, first cash. |
-| **Peace Lily** (*Spathiphyllum*) | 16 to 24 weeks | 140 | 11.7 / 3.9 | Bright shade | **High**, every ~2 days | 18 to 25 °C; min night 13 °C | 10 to 16% | Plugs; division of mother stock | Thirsty. The plant that makes you want irrigation. |
-| **Swiss Cheese Plant** (*Monstera deliciosa*) | 20 to 36 weeks | 196 | 16.3 / 5.4 | Bright indirect | Moderate, every ~5 days | 18 to 27 °C; likes humidity | 12 to 20% | Cuttings; plugs | Bulky. Takes a big pot and lots of bench; sells well direct. |
-| **Snake Plant** (*Sansevieria trifasciata*) | 24 to 40 weeks | 224 | 18.7 / 6.2 | Low to bright indirect | **Very low**, every ~14 days; overwatering rots | 16 to 24 °C; min night 13 °C | 14 to 22% | Division; leaf cuttings | Low-maintenance and cheap to heat, but slow. Punishes careless watering. |
-| **Moth Orchid** (*Phalaenopsis*) | 12 to 18 months | 450 | 37.5 / 12.5 | Bright filtered | Low to moderate, weekly | High + humidity; **needs ~3 weeks of cool nights (< 18 °C) to spike** | 6 to 14% | Plugs only (flasking is a lab job) | The long bet. Low supermarket margin, big direct-sale price if it's in flower. |
+| **Golden Pothos** (*Epipremnum aureum*) | 8 to 14 weeks | 70 | 3.5 / 1.2 | Low to bright indirect | Moderate, every ~5 days | 18 to 26 °C; chills < 12 °C | 14 to 22% | Stem cuttings from mother stock; plugs | Bread and butter. Fast, forgiving, first cash. |
+| **Peace Lily** (*Spathiphyllum*) | 16 to 24 weeks | 140 | 7.0 / 2.3 | Bright shade | **High**, every ~2 days | 18 to 25 °C; min night 13 °C | 10 to 16% | Plugs; division of mother stock | Thirsty. The plant that makes you want irrigation. |
+| **Swiss Cheese Plant** (*Monstera deliciosa*) | 20 to 36 weeks | 196 | 9.8 / 3.3 | Bright indirect | Moderate, every ~5 days | 18 to 27 °C; likes humidity | 12 to 20% | Cuttings; plugs | Bulky. Takes a big pot and lots of bench; sells well direct. |
+| **Snake Plant** (*Sansevieria trifasciata*) | 24 to 40 weeks | 224 | 11.2 / 3.7 | Low to bright indirect | **Very low**, every ~14 days; overwatering rots | 16 to 24 °C; min night 13 °C | 14 to 22% | Division; leaf cuttings | Low-maintenance and cheap to heat, but slow. Punishes careless watering. |
+| **Moth Orchid** (*Phalaenopsis*) | 12 to 18 months | 540 | 27 / 9 | Bright filtered | Low to moderate, weekly | High + humidity; **needs ~3 weeks of cool nights (< 18 °C) to spike** | 6 to 14% | Plugs only (flasking is a lab job) | The long bet. Low supermarket margin, big direct-sale price if it's in flower. |
 
 **Tuning knob:** a global `GrowthTimeScale` (default 1.0) on the economy settings scales all grow times if playtests show the slow species drag **(guess: likely to land around 0.6 to 0.8)**.
 
@@ -58,20 +58,21 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 ## 3. Time scale
 
-**Decision: 1 game day ≈ 5 real seconds at 1x** (20 sim ticks of the existing 4 Hz clock). Speeds: pause, 1x, 3x, plus a debug-only 20x.
+**Decision: 1 game day = 3 real seconds at 1x** (12 sim ticks of the existing 4 Hz clock). Speeds: pause, 1x, 3x, plus a debug-only 20x.
 
 | Unit | Real time at 1x | At 3x |
 |---|---|---|
-| Day | 5 s | 1.7 s |
-| Week | 35 s | 12 s |
-| Season (13 weeks) | 7.6 min | 2.5 min |
-| Year | 30 min | 10 min |
+| Day | 3 s | 1 s |
+| Week | 21 s | 7 s |
+| Season (13 weeks) | 4.6 min | 1.5 min |
+| Year | 18 min | 6 min |
 
 **Why this speed:**
-- Something meaningful happens every week (~35 s): a delivery slot, a batch ready, a price change. That's the beat of the game, not the day.
-- A first Pothos batch pays out in ~6 minutes, so a new player sees the full loop early. A first orchid lands in the second year, around 35 to 40 minutes in, as a reward for planning.
-- One in-game year at 3x is ~10 minutes, so a reviewer can watch all four seasons in one sitting.
-- Faster (e.g. 2 s/day) makes the 2 to 14 day watering cycles a blur; slower (10 s/day) makes the 70-day Pothos take 12 minutes, which is too long for a first payout.
+- Something meaningful happens every week (~21 s): a delivery slot, a batch ready, a price change. That's the beat of the game, not the day.
+- A first Pothos batch pays out in ~3.5 minutes, so a new player sees the full loop early. An orchid takes 18 months, about 27 minutes at 1x, landing in the second year as a reward for planning.
+- One in-game year at 3x is ~6 minutes, so a reviewer can watch all four seasons in one sitting.
+- Faster (e.g. 1 to 2 s/day) makes the 2 to 14 day watering cycles a blur; slower (5 to 10 s/day) pushes the orchid to 45+ minutes and a first Pothos payout past 6 minutes.
+- At 3 s/day the thirstiest plant (Peace Lily, every ~2 days) needs a tap every ~6 s per tray at 1x, which is busy enough to make irrigation feel worth buying.
 
 **Pacing tools so it doesn't feel like waiting:**
 - **Weekly summary** at each Monday dawn: income by channel, costs (energy, wages, supplies), profit, cash, what's ready next week, energy price forecast. Shown as a non-blocking card at 1x/3x; pauses only if the player turns that on.
@@ -84,7 +85,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 **Moment to moment (seconds):** tap trays to water, pot on, take cuttings or move them; check thirsty/chilled icons; drag a finished tray to a sales channel.
 
-**Week to week (~35 s):**
+**Week to week (~21 s):**
 1. Read the weekly summary and the contract board.
 2. Start new batches: buy plugs (arrive in 3 days), sow seed, or take cuttings from mother stock.
 3. Pot on trays that reached liner size (needs pots and compost, frees nothing, takes more space).
@@ -189,7 +190,7 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 | Existing code | Keep / change | Change |
 |---|---|---|
 | `SimClock`, `SimSpeed`, `SimRunner`, time controls | Keep | Add a debug 20x speed |
-| `DayCycle` | Keep | Day length 240 → 5 sim seconds via `EconomySettings` |
+| `DayCycle` | Keep | Day length 240 → 3 sim seconds via `EconomySettings` |
 | (new) `Calendar` | New | Built on `DayEnded`: weekday, week, season, year, outside temperature; raises `WeekEnded` for the summary and billing |
 | `Plant` | Change | Becomes a tray: species + count. Temperature joins water and light in the weakest-need score. Stage meanings become Propagating → Liner → Finished → Overgrown. Ageing after Finished. |
 | `GrowthStage` enum | Change | Rename stages as above; potting on gates Liner → Finished |
@@ -216,7 +217,7 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 | # | Milestone | Est. | Deliverable | Unity skills it shows |
 |---|---|---|---|---|
 | M0 to M3 | Done | ~3.5 wk | Project, CI, sim clock, needs and quality, grid, wallet, orders, UI Toolkit HUD | (see v0.2) |
-| **M4** | Nursery core rework | 1.25 wk | Calendar and seasons, 5-second days, trays, temperature need, five species retuned with new models, propagation sources (plug, cutting, seed), potting on, supermarket contracts, one independent buyer | Refactoring a live codebase under tests, data-driven content migration, asset integration |
+| **M4** | Nursery core rework | 1.25 wk | Calendar and seasons, 3-second days, trays, temperature need, five species retuned with new models, propagation sources (plug, cutting, seed), potting on, supermarket contracts, one independent buyer | Refactoring a live codebase under tests, data-driven content migration, asset integration |
 | **M5** | Costs and spending | 1 wk | Energy market and heating bill, weekly summary, overheads, direct sales (market stall), stock ageing, first ~10 upgrades (irrigation, insulation, benches, heat mats, grow lights, van, stall, hand) | Systemic interaction between modules, SO-driven modifiers, UI Toolkit panels |
 | **M6** | Save, tooling, telemetry | 1 wk | Versioned JSON save/load with autosave each week; species editor with grow-time and unit-economics preview; runtime debug panel; telemetry (weekly P&L) and chart window; CI builds | Serialization and migration, `EditorWindow`, custom inspectors, telemetry, build pipeline |
 | **M7** | Performance and polish | 1 wk | 500+ plant (~100 tray) stress scene profiled on desktop and Android; juice (tweens, particles, audio); Windows build and APK; gameplay video; README with architecture diagram | Profiling, GPU instancing, mobile builds, presentation |
@@ -255,8 +256,8 @@ Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack
 3. **Art:** free asset packs, chosen for a consistent look.
 4. **Theme (v0.3):** commercial houseplant nursery with five species, three sales channels, energy costs, plugs vs. mother stock; variants as a stretch goal.
 5. **Orchid and peace lily art:** kitbash them in Blender from the CC0 House Plants set.
+6. **Time scale:** 3 seconds per game day at 1x (orchid ~27 min for 18 months).
 
 ## 12. Open questions
-1. **Time scale:** happy with 5 seconds per day at 1x?
-2. **Trays:** OK to grow in batches per bench slot rather than single plants?
-3. **Fail state:** overdraft with a 4-week limit, or pure sandbox?
+1. **Trays:** OK to grow in batches per bench slot rather than single plants?
+2. **Fail state:** overdraft with a 4-week limit, or pure sandbox?
