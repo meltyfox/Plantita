@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:hud="Plantita.Game.Hud" editor-extension-mode="False">
     <Style src="project://database/Assets/Plantita/Game/Hud/Hud.uss" />
     <ui:VisualElement name="hud-root" class="hud landscape" picking-mode="Ignore">
+        <ui:VisualElement name="bubble-layer" class="bubble-layer" picking-mode="Ignore" />
         <ui:VisualElement name="safe-area" class="safe-area" picking-mode="Ignore">
 
             <ui:VisualElement name="top-bar" class="top-bar">
@@ -21,8 +22,16 @@
                             </Bindings>
                         </ui:Label>
                     </ui:VisualElement>
-                    <ui:VisualElement class="stat stat--day">
+                    <ui:VisualElement class="stat stat--weather" tooltip="Outside temperature">
                         <hud:GlyphIcon glyph="Sun" class="stat__icon glyph--sun" />
+                        <ui:Label name="outside-temperature" class="stat__value stat__value--small">
+                            <Bindings>
+                                <ui:DataBinding property="text" data-source-path="OutsideTemperatureText" binding-mode="ToTarget" />
+                            </Bindings>
+                        </ui:Label>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat stat--day">
+                        <hud:GlyphIcon glyph="Clock" class="stat__icon glyph--clock" />
                         <ui:VisualElement class="day">
                             <ui:Label name="day" class="stat__value day__label">
                                 <Bindings>
@@ -57,6 +66,9 @@
                     <ui:Label text="Contracts" class="panel__title" />
                     <ui:VisualElement name="contract-list" class="contract-list" />
                     <ui:Label name="contract-empty" text="Waiting for customers…" class="contract-empty" />
+                    <ui:Label text="Shop buyer" class="panel__title panel__title--section" />
+                    <ui:VisualElement name="wish-list" class="wish-list" />
+                    <ui:Label name="wish-empty" text="Back on Monday with a new list" class="contract-empty" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
@@ -108,9 +120,23 @@
                             </ui:ProgressBar>
                         </ui:VisualElement>
                     </ui:VisualElement>
+                    <ui:VisualElement name="slot-actions" class="slot-actions">
+                        <ui:Button name="action-water" focusable="false" class="action-button" tooltip="Water"><hud:GlyphIcon glyph="Drop" class="glyph--drop" /><ui:Label text="Water" picking-mode="Ignore" /></ui:Button>
+                        <ui:Button name="action-pot-on" focusable="false" class="action-button" tooltip="Pot on into finished pots"><hud:GlyphIcon glyph="Pot" class="glyph--pot" /><ui:Label name="label" text="Pot on" picking-mode="Ignore" /></ui:Button>
+                        <ui:Button name="action-cuttings" focusable="false" class="action-button" tooltip="Take cuttings into the nearest free slot"><hud:GlyphIcon glyph="Scissors" class="glyph--leaf" /><ui:Label text="Cuttings" picking-mode="Ignore" /></ui:Button>
+                        <ui:Button name="action-sell-contract" focusable="false" class="action-button action-button--sell" tooltip="Deliver to a supermarket contract"><hud:GlyphIcon glyph="Coin" class="glyph--coin" /><ui:Label name="label" text="Contract" picking-mode="Ignore" /></ui:Button>
+                        <ui:Button name="action-sell-buyer" focusable="false" class="action-button action-button--sell" tooltip="Sell to the shop buyer"><hud:GlyphIcon glyph="Bag" class="glyph--coin" /><ui:Label name="label" text="Buyer" picking-mode="Ignore" /></ui:Button>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="bottom__spacer" picking-mode="Ignore" />
-                <ui:VisualElement name="stock-tray" class="stock-tray panel" />
+                <ui:VisualElement name="stock-panel" class="stock-panel panel">
+                    <ui:VisualElement name="source-tabs" class="source-tabs">
+                        <ui:Button name="source-plug" text="Plugs" focusable="false" class="source-tab" />
+                        <ui:Button name="source-seed" text="Seed" focusable="false" class="source-tab" />
+                        <ui:Button name="source-mother" text="Mother plant" focusable="false" class="source-tab" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="stock-tray" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="stock-tray" />
+                </ui:VisualElement>
                 <ui:VisualElement class="bottom__spacer" picking-mode="Ignore" />
             </ui:VisualElement>
 

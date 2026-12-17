@@ -16,7 +16,7 @@ namespace Plantita.Game.Hud
 {
     /// <summary>
     /// Connects the sim to the HUD document. Stats and the slot inspector reach the UI through HudModel data binding;
-    /// lists (contracts, stock, supplier) are built from UXML templates because their items come and go.
+    /// lists (contracts, wish list, stock, supplier) are built from UXML templates because their items come and go.
     /// The sim never sees any of this: the HUD listens to sim events and reads sim state.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -35,6 +35,7 @@ namespace Plantita.Game.Hud
         [SerializeField] private VisualTreeAsset contractCardTemplate;
         [SerializeField] private VisualTreeAsset stockButtonTemplate;
         [SerializeField] private VisualTreeAsset shopItemTemplate;
+        [SerializeField] private VisualTreeAsset wishLineTemplate;
 
         [Tooltip("Real seconds a message stays up.")]
         [SerializeField, Min(0.5f)] private float toastSeconds = 2.5f;
@@ -56,6 +57,9 @@ namespace Plantita.Game.Hud
         private Button fastButton;
         private StockTrayView stockTray;
         private ShopView shop;
+        private SlotActionsView slotActions;
+        private SlotBubblesView bubbles;
+        private WishListView wishList;
         private IVisualElementScheduledItem toastHide;
 
         private BenchSlotView lastTendedSlot;
@@ -75,6 +79,12 @@ namespace Plantita.Game.Hud
         public VisualElement Root => root;
         public StockTrayView StockTray => stockTray;
         public ShopView Shop => shop;
+        public SlotActionsView SlotActions => slotActions;
+        public SlotBubblesView Bubbles => bubbles;
+        public WishListView WishList => wishList;
+
+        /// <summary>The slot the inspector and its action buttons are about: the hovered one, else the one tapped last.</summary>
+        public BenchSlotView InspectedSlot => interaction.HoveredSlot != null ? interaction.HoveredSlot : lastTendedSlot;
         public string ToastText => toast?.text;
 
         // Start rather than OnEnable: UIDocument builds its tree in its own OnEnable, and the Nursery is created in Awake.
@@ -103,8 +113,13 @@ namespace Plantita.Game.Hud
             shop = new ShopView(root.Q("shop"), shopItemTemplate, nurseryRunner.Catalogue, stockPicker.Select);
             root.Q<Button>("shop-button").clicked += shop.Open;
 
-            stockTray = new StockTrayView(root.Q("stock-tray"), stockButtonTemplate, nurseryRunner.Catalogue,
-                species => stockPicker.Select(species, StockKind.Plug));
+            stockTray = new StockTrayView(root.Q("stock-panel"), stockButtonTemplate, nurseryRunner.Catalogue,
+                species => stockPicker.Select(species, stockPicker.Kind),
+                kind => stockPicker.Select(stockPicker.Selected, kind));
+
+            slotActions = new SlotActionsView(root.Q("slot-actions"), nursery, OnSlotActionTaken);
+            bubbles = new SlotBubblesView(root.Q("bubble-layer"), interaction.ViewCamera, interaction.Greenhouse.SlotViews);
+            wishList = new WishListView(root.Q("contract-board"), wishLineTemplate, nursery.Buyer);
 
             if (stockPicker.Selected == null && nurseryRunner.Catalogue.Length > 0)
                 stockPicker.Select(nurseryRunner.Catalogue[0], StockKind.Plug);
@@ -116,6 +131,7 @@ namespace Plantita.Game.Hud
 
             Subscribe();
             RefreshMoney(nursery.Wallet.Money);
+            stockTray.Refresh(stockPicker.Choice, nursery.Wallet.Money);
             RefreshReputation(nursery.Reputation.Value);
             RefreshContractEmptyState();
         }
@@ -131,6 +147,7 @@ namespace Plantita.Game.Hud
             nursery.Contracts.Finished += OnContractFinished;
             nursery.ShortDeliveryFined += OnShortDeliveryFined;
             nursery.TraySold += OnTraySold;
+            nursery.Buyer.WishListChanged += wishList.Rebuild;
             stockPicker.SelectionChanged += OnStockSelected;
             interaction.Tended += OnTended;
         }
@@ -146,6 +163,7 @@ namespace Plantita.Game.Hud
                 nursery.Contracts.Finished -= OnContractFinished;
                 nursery.ShortDeliveryFined -= OnShortDeliveryFined;
                 nursery.TraySold -= OnTraySold;
+                nursery.Buyer.WishListChanged -= wishList.Rebuild;
             }
             if (stockPicker != null)
                 stockPicker.SelectionChanged -= OnStockSelected;
@@ -163,6 +181,7 @@ namespace Plantita.Game.Hud
             foreach (var card in contractCards.Values)
                 card.Refresh();
             RefreshInspector();
+            bubbles.Refresh();
 
             // Polled rather than driven by GeometryChangedEvent: a rotation, a resized window, a new PanelSettings target
             // and a safe area change (rotating between two landscape orientations) all land here, and it is two compares a frame.
@@ -204,6 +223,7 @@ namespace Plantita.Game.Hud
             {
                 shownDay = day.Day;
                 model.DayText = HudText.Calendar(nursery.Calendar);
+                model.OutsideTemperatureText = HudText.Temperature(nursery.Weather.OutsideTemperature);
             }
             model.DayProgress = (float)(day.DayProgress * 100);
         }
@@ -280,32 +300,24 @@ namespace Plantita.Game.Hud
         private void OnTended(BenchSlotView slotView, SlotActionResult result)
         {
             lastTendedSlot = slotView;
-            var choice = stockPicker.Choice;
-            switch (result)
-            {
-                case SlotActionResult.NotEnoughMoney:
-                    ShowToast("Not enough money");
-                    break;
-                case SlotActionResult.NotAvailable:
-                    ShowToast(choice.IsNone ? "Not available" : $"{choice.Species.DisplayName} can't be started from {HudText.StockKind(choice.Kind)}");
-                    break;
-                case SlotActionResult.NothingSelected:
-                    ShowToast("Pick a plant first");
-                    break;
-                case SlotActionResult.NoFreeSlot:
-                    ShowToast("Needs a free slot");
-                    break;
-                case SlotActionResult.NoCuttingsReady:
-                    ShowToast("No cuttings ready yet");
-                    break;
-                case SlotActionResult.NoBuyerWantsIt:
-                    ShowToast("No contract or buyer wants these right now");
-                    break;
-            }
+            ShowFailure(result);
+        }
+
+        private void OnSlotActionTaken(SlotActionResult result) => ShowFailure(result);
+
+        private void ShowFailure(SlotActionResult result)
+        {
+            var message = HudText.Failure(result, stockPicker.Choice);
+            if (message != null)
+                ShowToast(message);
         }
 
         private void OnTraySold(TraySale sale)
         {
+            // A sale to the buyer changes how many each line still wants.
+            if (sale.Channel == SalesChannel.IndependentBuyer)
+                wishList.Rebuild();
+
             var to = sale.Channel == SalesChannel.Supermarket ? "the supermarket" : "the garden shop";
             ShowToast($"Sold {sale.Count} {sale.Species.DisplayName} ({HudText.StarWord(sale.Stars)}) to {to} for {HudText.Money(sale.MoneyEarned)}");
         }
@@ -324,8 +336,9 @@ namespace Plantita.Game.Hud
         private void RefreshInspector()
         {
             // Hover on desktop; on touch there is no hover between taps, so fall back to the slot tapped last.
-            var slotView = interaction.HoveredSlot != null ? interaction.HoveredSlot : lastTendedSlot;
+            var slotView = InspectedSlot;
             var slot = slotView != null ? slotView.Slot : null;
+            slotActions.Show(slot);
 
             inspector.EnableInClassList(InspectorEmptyClass, slot == null || slot.IsEmpty);
             if (slot == null || slot.IsEmpty)

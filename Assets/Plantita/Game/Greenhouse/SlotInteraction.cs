@@ -33,6 +33,8 @@ namespace Plantita.Game.Greenhouse
         [SerializeField] private InputActionReference pointAction;
 
         public BenchSlotView HoveredSlot { get; private set; }
+        public Camera ViewCamera => viewCamera;
+        public GreenhouseView Greenhouse => greenhouse;
         public SlotActionResult? LastResult { get; private set; }
 
         /// <summary>Raised after every tend attempt that hit a slot, successful or not.</summary>
@@ -53,7 +55,11 @@ namespace Plantita.Game.Greenhouse
 
         private void Update()
         {
-            HoveredSlot = FindSlotAt(pointAction.action.ReadValue<Vector2>());
+            // Over a panel the hovered slot stays put, so the pointer can travel from a slot to the inspector's
+            // buttons without the inspector switching to whatever slot is behind the panel.
+            var position = pointAction.action.ReadValue<Vector2>();
+            if (!IsOverBlockingUi(position))
+                HoveredSlot = FindSlotAt(position);
         }
 
         /// <summary>Tends the slot at a screen position. Public so tests and other UI can drive the same path as a tap.</summary>

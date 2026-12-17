@@ -87,6 +87,9 @@ namespace Plantita.Game.Plants
         [Tooltip("Game days with every need met for a mother plant to grow a new set of cuttings.")]
         [Min(0.1f)] [SerializeField] private float daysBetweenCuttings = 21;
 
+        [Tooltip("Shown in a slot that holds a mother plant.")]
+        [SerializeField] private GameObject motherPlantVisual;
+
         [Header("UI")]
         [Tooltip("Shown on stock buttons, contracts and the inspector. Made by Plantita > Content > Render Species Icons.")]
         [SerializeField] private Texture2D icon;
@@ -117,6 +120,7 @@ namespace Plantita.Game.Plants
         public double MinGerminationRate => minGerminationRate;
         public int GetPlantsPerSlot(GrowthStage stage) => Mathf.Max(1, stages[(int)stage].plantsPerSlot);
         public GameObject GetVisualPrefab(GrowthStage stage) => stages[(int)stage].visualPrefab;
+        public GameObject MotherPlantVisual => motherPlantVisual;
 
         public double WaterIntervalDays => waterIntervalDays;
         public double GetWaterSatisfaction(double waterLevel) => waterSatisfaction.Evaluate((float)waterLevel);

@@ -10,6 +10,6 @@ PresetManager:
       m_ManagedTypePPtr: {fileID: 0}
       m_ManagedTypeFallback: 
     second:
-    - m_Preset: {fileID: 2655988077585873504, guid: c7e21109ef1479946a1570b46fd98041, type: 2}
-      m_Filter: glob:"Assets/ThirdParty/Quaternius/**"
+    - m_Preset: {fileID: 2655988077585873504, guid: e5285c0549c3406fb2b3226bcbb07018, type: 2}
+      m_Filter: glob:"Assets/ThirdParty/IsaLousberg/HousePlants/**"
       m_Disabled: 0

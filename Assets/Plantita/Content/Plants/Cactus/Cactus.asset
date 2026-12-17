@@ -15,40 +15,40 @@ MonoBehaviour:
   displayName: Cactus
   tier: 2
   stages:
-  - days: 35
+  - days: 55
     plantsPerSlot: 24
-    visualPrefab: {fileID: 4227007381727226241, guid: f47e39a01ea1cda4fbc09d9ca5643c5a, type: 3}
-  - days: 56
+    visualPrefab: {fileID: 7917818673455540453, guid: 33ecde5b02a9e6d478979affb1203389, type: 3}
+  - days: 55
     plantsPerSlot: 24
-    visualPrefab: {fileID: 2133754134851116913, guid: 30915b1e53fb8de48b098fa372408ce0, type: 3}
-  - days: 84
+    visualPrefab: {fileID: 4497800388613707839, guid: 4e6af213c0018d649a6cc26b4b841d83, type: 3}
+  - days: 65
     plantsPerSlot: 24
-    visualPrefab: {fileID: 6841563417737520784, guid: 2be0246077aea65418a0915852057eb9, type: 3}
+    visualPrefab: {fileID: 6598370406512370670, guid: c261a4aa8a6890248b45a2251f2e4572, type: 3}
   - days: 0
     plantsPerSlot: 24
-    visualPrefab: {fileID: 7770177117249437537, guid: 525701bdddca20349b68e4a4d556b0e8, type: 3}
+    visualPrefab: {fileID: 799085597535908755, guid: 2408d5de41bf600459e398042d9d8cb7, type: 3}
   fromPlugs: 1
   fromSeed: 1
   fromCuttings: 1
-  germinationDays: 14
-  minGerminationRate: 0.6
+  germinationDays: 21
+  minGerminationRate: 0.5
   waterIntervalDays: 14
   waterSatisfaction:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 0.2
       inSlope: 0
-      outSlope: 10
+      outSlope: 5.333333
       tangentMode: 69
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.1
+      time: 0.15
       value: 1
-      inSlope: 10
+      inSlope: 5.333333
       outSlope: 0
       tangentMode: 69
       weightedMode: 0
@@ -73,24 +73,15 @@ MonoBehaviour:
       time: 0
       value: 0
       inSlope: 0
-      outSlope: 0.3333333
+      outSlope: 1.25
       tangentMode: 69
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.3
-      value: 0.1
-      inSlope: 0.3333333
-      outSlope: 1.3846154
-      tangentMode: 69
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.95
+      time: 0.8
       value: 1
-      inSlope: 1.3846154
+      inSlope: 1.25
       outSlope: 0
       tangentMode: 69
       weightedMode: 0
@@ -112,11 +103,12 @@ MonoBehaviour:
   comfortTemperature: {x: 10, y: 30}
   heatLimitTemperature: 40
   basePrice: 350
-  plugPrice: 100
-  seedTrayPrice: 150
+  plugPrice: 110
+  seedTrayPrice: 300
   motherPlantPrice: 1500
-  pottingOnCostPerPlant: 50
+  pottingOnCostPerPlant: 40
   cuttingsPerHarvest: 12
-  daysBetweenCuttings: 28
-  icon: {fileID: 2800000, guid: 5442536c5333cee41b8762f86faa3dc7, type: 3}
-  iconModel: {fileID: 0}
+  daysBetweenCuttings: 35
+  motherPlantVisual: {fileID: 3655723774852436675, guid: 858b9235c592ec74980e5afe1247763d, type: 3}
+  icon: {fileID: 2800000, guid: a3e949e73ea34814292bf627ca4e4f25, type: 3}
+  iconModel: {fileID: 3655723774852436675, guid: 858b9235c592ec74980e5afe1247763d, type: 3}

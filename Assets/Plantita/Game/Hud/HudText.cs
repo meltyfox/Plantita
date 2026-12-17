@@ -44,5 +44,21 @@ namespace Plantita.Game.Hud
             $"Wk {calendar.WeekOfYear} · {calendar.Weekday.ToString().Substring(0, 3)} · {calendar.Season}, Yr {calendar.Year}";
 
         public static string Days(int days) => days == 1 ? "1 day" : $"{days} days";
+
+        /// <summary>Whole degrees, e.g. "12°C".</summary>
+        public static string Temperature(double celsius) => $"{System.Math.Round(celsius):0}°C";
+
+        /// <summary>Why an action didn't happen, or null for results that need no message.</summary>
+        public static string Failure(SlotActionResult result, StockChoice choice) => result switch
+        {
+            SlotActionResult.NotEnoughMoney => "Not enough money",
+            SlotActionResult.NotAvailable => choice.IsNone ? "Not available" : $"{choice.Species.DisplayName} can't be started from {StockKind(choice.Kind)}",
+            SlotActionResult.NothingSelected => "Pick a plant first",
+            SlotActionResult.NoFreeSlot => "Needs a free slot",
+            SlotActionResult.NoCuttingsReady => "No cuttings ready yet",
+            SlotActionResult.NoBuyerWantsIt => "No contract or buyer wants these right now",
+            SlotActionResult.NotReady => "Not ready yet",
+            _ => null,
+        };
     }
 }

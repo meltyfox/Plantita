@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Economy.EconomySettings
   startingMoney: 50000
   dayLengthSeconds: 3
-  starterSpecies: {fileID: 11400000, guid: 4fb5f7fb08705274eb437a1c5e9adf65, type: 2}
-  startingHeatTarget: 16
+  starterSpecies: {fileID: 11400000, guid: 82e82d9de5216cf4b9923d11a10bf497, type: 2}
+  startingHeatTarget: 18
   growthTimeScale: 1
   cuttingHoldDays: 14
   leggyCuttingsLostPerDay: 1
