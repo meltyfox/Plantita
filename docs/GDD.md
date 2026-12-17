@@ -176,7 +176,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 Small, fiction-tied sources of free plants and cash, so a player who's short of money always has a way back without a reset. No loot boxes or random reward chests: every freebie comes from a believable situation.
 
 ### Mother stock never dies
-- Mother plants can't die. Neglect (dry, cold or overheated for a few days) makes one **Stressed**: it stops producing cuttings, any cuttings it was holding are lost, and a bubble shows the problem. About a week of good care **(guess)** brings it back.
+- Once a plant is mature enough to produce cuttings (mother stock), it can't die. In bad health (dry, cold or overheated for a few days) it becomes **Stressed**: it stops producing cuttings, any cuttings it was holding are lost, and a bubble shows the problem. About a week of good care **(guess)** brings it back.
 - The starter kit includes a Pothos mother, so every nursery has a free trickle of cuttings. That's the floor of the economy.
 - A mother can be sold for cash, which is the only way to lose one.
 
@@ -332,7 +332,7 @@ Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack
 7. **Trays:** batches per bench slot; each species fills a slot with a different number of plants.
 8. **Inventory:** none. Plugs (instant), seed and cuttings go straight into an empty bench slot; mother stock holds ready cuttings for ~2 weeks.
 9. **Goals and failure:** sandbox with nursery tiers and no time limit; going bust offers a Fresh Start in the same save instead of a game over.
-10. **Mother stock:** can't die; neglect makes it Stressed, which pauses cuttings until it recovers.
+10. **Mother stock:** once mature enough to give cuttings it can't die; neglect makes it Stressed, which pauses cuttings until it recovers.
 11. **Events:** good and bad nursery events (free plants, swaps, discounts, price spikes) in a timed alert stack on the right; a weekly market visit gives guaranteed small sales.
 
 ## 12. Open questions
