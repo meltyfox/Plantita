@@ -239,7 +239,7 @@ The Quaternius crop models don't fit houseplants. Research found one strong CC0 
 | Primitives in Unity | — | Glasshouse shell, heat mats, drip lines, misting pipes | Upgrade visuals |
 
 **Gap: Moth Orchid and Peace Lily.** Searches turned up only paid models (CGTrader, Blender Market) or individual Sketchfab uploads with mixed licences and styles. Options:
-1. **Kitbash in Blender** from the House Plants set (recommended): peace lily = re-shaped broad leaves from the ZZ/Monstera set plus a white spathe; orchid = 2 to 3 broad leaves, a stake and a spike of simple flower meshes, in the same flat-colour style. About half a day each **(guess)**, and it fits the "integrating and adapting third-party assets" point.
+1. **Kitbash in Blender** from the House Plants set (**chosen**): peace lily = re-shaped broad leaves from the ZZ/Monstera set plus a white spathe; orchid = 2 to 3 broad leaves, a stake and a spike of simple flower meshes, in the same flat-colour style. About half a day each **(guess)**, and it fits the "integrating and adapting third-party assets" point.
 2. **Swap species** for ones the set already has, e.g. ZZ plant (slow, drought-tolerant) and Yucca, and keep orchid and peace lily as later content.
 3. **Sketchfab CC-BY** models with attribution, if one matches the style (needs checking one by one).
 
@@ -254,9 +254,9 @@ Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack
 2. **Target roles:** Mythwright Senior Engineer first; kept relevant for indie and mobile Unity roles.
 3. **Art:** free asset packs, chosen for a consistent look.
 4. **Theme (v0.3):** commercial houseplant nursery with five species, three sales channels, energy costs, plugs vs. mother stock; variants as a stretch goal.
+5. **Orchid and peace lily art:** kitbash them in Blender from the CC0 House Plants set.
 
 ## 12. Open questions
-1. **Orchid and peace lily art:** kitbash them (recommended), or swap to ZZ plant and Yucca?
-2. **Time scale:** happy with 5 seconds per day at 1x?
-3. **Trays:** OK to grow in batches per bench slot rather than single plants?
-4. **Fail state:** overdraft with a 4-week limit, or pure sandbox?
+1. **Time scale:** happy with 5 seconds per day at 1x?
+2. **Trays:** OK to grow in batches per bench slot rather than single plants?
+3. **Fail state:** overdraft with a 4-week limit, or pure sandbox?
