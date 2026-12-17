@@ -133,7 +133,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 **Rooms (where finished plants go):**
 - **Glasshouse:** benches where everything grows. Plugs, seed and cuttings are planted straight into bench slots (no inventory).
 - **Stock room:** finished plants waiting for a supermarket collection or a shop buyer's visit. It has a fixed number of tray slots (expandable). Plants there don't grow, but still need water, so the slots are a short-term buffer, not free storage. Move a finished tray here with a drag or the tray's "Move to stock" action.
-- **Plant shop:** an empty room next to the glasshouse that the player unlocks for a one-off cost **(guess: £3,000)**. Mature plants are moved onto its shelves and sell to walk-in customers at direct prices. It starts small; shelves, a till upgrade and advertising raise capacity and footfall.
+- **Plant shop:** an empty room next to the glasshouse that the player unlocks for a one-off cost **(guess: £3,000)**. Mature plants are moved onto its shelves and sell to walk-in customers at direct prices. It starts small; shelves, a till upgrade and advertising raise capacity and footfall. The shop adds a **weekly rent** (shop rates and utilities, **guess: £60/week**). At direct prices a Pothos clears about £5 profit, so the shop breaks even at ~12 sales a week against ~20 to 30 a week of starting footfall. A well-stocked shop is clearly worth it, and an empty one costs money. The player can **mothball** the shop (e.g. over a quiet winter) to pause rent at the cost of losing its footfall build-up. Tune rent and the direct multiplier together.
 - All three rooms are visible in one scene so the player can see stock flow from bench to stock room or shop.
 
 **Stock ageing:** a finished tray stays "prime" for a few weeks, then becomes overgrown and loses one star per few weeks unless potted on to a larger, more valuable size. This stops hoarding for the direct channel from being free.
@@ -150,7 +150,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 - **Water:** small per watering; larger with misting.
 - **Supplies:** pots, compost and labels per potting on; plugs per batch.
 - **Wages:** per staff member per week.
-- **Overheads:** flat weekly rent **(guess)** so standing still costs money.
+- **Overheads:** flat weekly rent **(guess)** so standing still costs money. The plant shop adds its own rent once opened.
 
 **Supply choices:**
 | Source | Cost | Speed | Notes |
