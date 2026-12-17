@@ -194,33 +194,37 @@ Small, fiction-tied sources of free plants and cash, so a player who's short of 
 ### Events
 Events are a range of good and bad situations the player can take advantage of or work around. Each one is a ScriptableObject (`EventDefinition`), so designers add new ones with no code.
 
-| Event | Type | What happens | Timeout (guess) |
+| Event | Type | What happens | Time to respond |
 |---|---|---|---|
-| **Office lease ending** | Free plants | An office is clearing out: claim a tray of mature Snake Plants or Peace Lilies, some under-watered (1★ until nursed back). | 4 days |
-| **Customer moving abroad** | Free plants | A regular can't take their big Monstera: claim it as a free mother plant. | 3 days |
-| **Break-up donation** | Free plants | Someone is giving away their ex's plants: a mixed tray of 2 to 3 species, random condition. | 3 days |
-| **Supermarket dumpster find** | Free plants | Discarded, wilted orchids. Free, but they start Stressed and at 1★; nursing them back is very profitable. | 2 days |
-| **Plant rescue** | Free plants | A house clearance has neglected plants. Free, slow to recover, and they boost direct-sale reputation when sold. | 5 days |
-| **Community plant swap** | Swap | Give a tray (or N plants) of a named species, get a species you don't stock, a mother plant, or (stretch) a variant cutting. | Until next Saturday |
-| **Garden centre clearance** | Discount | Plugs at 50% for a week. | 7 days |
-| **Local press feature** | Boost | Direct-sale demand ×2 for 2 weeks, if you have stock to sell. | Instant |
-| **Big one-off order** | Opportunity | A wedding or office fit-out wants N plants of a species by a date. Good money, and a reputation hit if accepted and missed. | 5 days to accept |
+| **Office lease ending** | Free plants | An office is clearing out: claim a tray of mature Snake Plants or Peace Lilies, some under-watered (1★ until nursed back). | 4 weeks |
+| **Customer moving abroad** | Free plants | A regular can't take their big Monstera: claim it as a free mother plant. | 2 weeks |
+| **Break-up donation** | Free plants | Someone is giving away their ex's plants: a mixed tray of 2 to 3 species, random condition. | 2 weeks |
+| **Supermarket dumpster find** | Free plants | Discarded, wilted orchids. Free, but they start Stressed and at 1★; nursing them back is very profitable. | 1 week |
+| **Plant rescue** | Free plants | A house clearance has neglected plants. Free, slow to recover, and they boost direct-sale reputation when sold. | 2 weeks |
+| **Community plant swap** | Swap | Give a tray (or N plants) of a named species, get a species you don't stock, a mother plant, or (stretch) a variant cutting. | 4 weeks |
+| **Garden centre clearance** | Discount | Plugs at 50% while the offer lasts. | 4 weeks |
+| **Local press feature** | Boost | Accept to schedule an article: shop footfall ×2 for 2 weeks from acceptance, so time it for when the shop is stocked. | 4 weeks to accept |
+| **Big one-off order** | Opportunity | A wedding or office fit-out wants N plants of a species by a date. Good money, and a reputation hit if accepted and missed. | 1 week to accept |
 | **Energy price spike** | Bad | Energy +40% for 6 weeks. Answer: insulation, a fixed tariff, or moving tender plants together. | Warning only |
 | **Frost warning** | Bad | Outside temperature drops for 3 days. Unheated zones chill. | Warning only |
 | **Heatwave** | Bad | Faster drying and overheating for a week. Shading and irrigation matter. | Warning only |
-| **Boiler breakdown** | Bad | Pay a repair now, or lose heating for 5 days. | 2 days to decide |
+| **Boiler breakdown** | Bad | Pay a repair now, or lose heating for 2 weeks. | 1 week to decide |
 | **Contract cut** | Bad | A supermarket shortens a contract; a sudden glut to sell elsewhere. | Warning only |
 
 **Rules:**
 - **Claiming needs space.** Free plants go straight into empty bench slots (no inventory), so a full nursery has to make room or miss out. A partial claim fills what fits.
-- **Timeouts** encourage the player to keep on top of the stack; a missed card fades with "Missed".
-- **Director:** a seeded `EventDirector` in the sim core picks events by weight, season, tier and cooldown, about 1 to 2 a week **(guess)**. It's deterministic for tests and replays.
+- **Timeouts** are in weeks, not days, so there's time to react even at 3x (a week is ~21 s at 1x, ~7 s at 3x). They still encourage the player to keep on top of the stack; a missed card fades with "Missed". An unanswered boiler breakdown defaults to losing heat.
+- **Director:** a seeded `EventDirector` in the sim core picks events by weight, season, tier and cooldown, about one every 2 weeks **(guess)**, so with week-long timeouts the stack holds 2 to 3 cards at a time rather than overflowing. It's deterministic for tests and replays.
 - **Soft rubber-banding (guess, tunable):** when cash is low and few trays are growing, free-plant events get more likely. When the nursery is rich, bad and opportunity events become more common. It's one weight curve on the director, easy to switch off.
 - Telemetry logs events offered, claimed, missed and declined, for balancing.
 
 ### Alert stack (UI)
 - Cards stack on the right of the screen, newest on top, up to 4 visible with a "+N more" tab **(guess)**.
-- Each card shows an icon, a title, one line of detail, a ring timer for the days left, and its actions (Claim / Swap / Decline, or Details).
+- Each card shows an icon, a title, one line of detail and a ring timer for the time left.
+- **Tapping a card opens a popup and pauses the game.** The popup gives the full story and the choices (Claim / Swap / Accept order / Pay repair, and so on), with what each costs and needs, e.g. "needs 2 free bench slots".
+- **Making a choice** applies it and removes the card from the stack.
+- **Cancel** closes the popup and resumes the game without choosing; the card stays in the stack with its timer still running.
+- Warnings (price spike, frost, heatwave, contract cut) have a single "Got it" choice that confirms the player has read them.
 - Good, bad and opportunity cards have distinct colours. Warnings dismiss themselves when the event ends.
 - Phone portrait: the stack collapses to a badge with a count and opens as a drawer.
 - Tray bubbles (section 3) stay for per-tray state. The alert stack is only for nursery-wide events.
