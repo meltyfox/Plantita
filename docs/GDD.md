@@ -152,7 +152,12 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 - *Not chosen, an inventory:* allows bulk buys and smoother planning, but needs its own UI, decay rules for live plants (or it becomes a free buffer) and more save/migration work.
 - Pots and compost are not items either: they're charged as a cost when you pot on.
 
-**Seasonal effects on growth:** light level falls in winter (growth slows unless grow lights), drying rate rises in summer, and temperature becomes a third need alongside water and light. Humidity is a bonus multiplier for Monstera and Orchid, not a full need **(cut-able)**.
+**Seasonal effects on growth (emergent, no season scalar):** seasons change the *conditions*, and the existing needs model turns those into growth. There is no per-season growth multiplier.
+- A `ClimateSettings` SO holds yearly curves: daylight (light level), outside temperature and drying rate. Winter lowers light and temperature, summer raises temperature and drying.
+- Temperature becomes a third need alongside water and light, and the weakest need still sets growth, as it does now.
+- Why not a scalar: it would slow plants in winter even under grow lights on a heated bench, so climate upgrades would stop mattering. Emergent growth keeps every upgrade meaningful and lets players see *why* a tray is slow from its bubble or inspector.
+- Control: designers tune the curves, not a hidden multiplier, plus the global `GrowthTimeScale`. The species editor (M6) previews grow time per season with and without heating and grow lights, so balance stays predictable.
+- Humidity is a bonus multiplier for Monstera and Orchid, not a full need **(cut-able)**.
 
 **Example unit economics, Pothos to supermarket (guess):** sells at £3.00 per 12 cm pot. From a cutting: pot and compost £0.55, water £0.05, heat share £0.20 in summer to £1.20 in winter, overhead and labour share £1.65. Net ≈ 18% in summer (£0.55), a loss in a cold winter. Bought as a plug (+£0.90) it only pays at independent or direct prices. That gap is what makes insulation and timing matter.
 
