@@ -7,6 +7,9 @@ namespace Plantita.Sim.Greenhouse
         Bought,
         NotEnoughMoney,
         NotAvailable,
+
+        /// <summary>On sale only once the player has grown the species to that stage themselves.</summary>
+        Locked,
     }
 
     /// <summary>

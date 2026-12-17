@@ -58,7 +58,8 @@ namespace Plantita.Sim
 
             Wallet = new Wallet(settings.StartingMoney);
             Reputation = new Reputation();
-            Supplier = new Supplier(Wallet, catalogue);
+            Unlocks = new StockUnlocks();
+            Supplier = new Supplier(Wallet, catalogue, Unlocks);
             Day = new DayCycle(() => settings.DayLengthSeconds);
             Calendar = new Calendar(Day);
             Weather = new Weather(climateSettings, Calendar, seeds.Next());
@@ -70,6 +71,7 @@ namespace Plantita.Sim
                 () => Supplier.Catalogue, () => Reputation.Value);
             Buyer = new IndependentBuyer(settings, seeds.Next());
 
+            Glasshouse.TrayStageReached += tray => Unlocks.RecordGrown(tray.Species, tray.Stage);
             Contracts.DeliveryFellDue += OnDeliveryFellDue;
             Buyer.LineFilled += _ => Reputation.Change(settings.ReputationGainPerWishListLineFilled);
             Calendar.DayStarted += OnDayStarted;
@@ -83,6 +85,7 @@ namespace Plantita.Sim
         public Wallet Wallet { get; }
         public Reputation Reputation { get; }
         public Supplier Supplier { get; }
+        public StockUnlocks Unlocks { get; }
         public DayCycle Day { get; }
         public Calendar Calendar { get; }
         public Weather Weather { get; }
@@ -112,12 +115,19 @@ namespace Plantita.Sim
         /// <summary>Delivers as much of a ready tray as the best matching contract still wants this period.</summary>
         public SlotActionResult TrySellToContract(SlotCoord coord)
         {
+            var tray = Glasshouse.GetSlot(coord)?.Tray;
+            var best = tray != null ? Contracts.FindBestContractFor(tray.Species, tray.QualityStars) : null;
+            return TrySellToContract(coord, best);
+        }
+
+        /// <summary>Delivers as much of a ready tray as one particular contract still wants this period.</summary>
+        public SlotActionResult TrySellToContract(SlotCoord coord, Contract contract)
+        {
             if (!TryGetSellableTray(coord, out var slot, out var failure))
                 return failure;
 
             var tray = slot.Tray;
-            var contract = Contracts.FindBestContractFor(tray.Species, tray.QualityStars);
-            if (contract == null)
+            if (contract == null || !contract.Accepts(tray.Species, tray.QualityStars))
                 return SlotActionResult.NoBuyerWantsIt;
 
             var delivered = Contracts.Deliver(contract, tray.Species, tray.QualityStars, tray.Count);

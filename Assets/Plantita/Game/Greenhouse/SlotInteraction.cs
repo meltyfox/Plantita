@@ -8,8 +8,8 @@ using UnityEngine.UIElements;
 namespace Plantita.Game.Greenhouse
 {
     /// <summary>
-    /// Turns a click or tap on the greenhouse into the right response: an empty slot is tended (stock is started in it),
-    /// a slot with plants is reported as tapped so the HUD can show its status, and a tap on neither closes that.
+    /// Reports a click or tap on the greenhouse as a tap on the bench slot under it (or on no slot), so the HUD can show
+    /// that slot's status or close what's open. Everything done to a slot is dragged there from the HUD instead.
     /// Bound to Pointer controls, which the Input System implements for mouse, pen and touchscreen alike,
     /// so there is no separate touch code path.
     /// </summary>
@@ -18,7 +18,6 @@ namespace Plantita.Game.Greenhouse
         private const float MaxRayDistance = 100;
 
         [SerializeField] private GreenhouseView greenhouse;
-        [SerializeField] private StockPicker stockPicker;
         [SerializeField] private Camera viewCamera;
 
         [Tooltip("UI on these documents swallows taps, so pressing a button doesn't also tend the slot behind it.")]
@@ -36,12 +35,7 @@ namespace Plantita.Game.Greenhouse
         public BenchSlotView HoveredSlot { get; private set; }
         public Camera ViewCamera => viewCamera;
         public GreenhouseView Greenhouse => greenhouse;
-        public SlotActionResult? LastResult { get; private set; }
-
-        /// <summary>Raised after every tend attempt that hit a slot, successful or not.</summary>
-        public event Action<BenchSlotView, SlotActionResult> Tended;
-
-        /// <summary>Raised for a tap on a slot holding plants, or with null for a tap that hit no slot.</summary>
+        /// <summary>Raised for every tap on the greenhouse, with the slot it hit or null.</summary>
         public event Action<BenchSlotView> SlotTapped;
 
         private void OnEnable()
@@ -59,8 +53,7 @@ namespace Plantita.Game.Greenhouse
 
         private void Update()
         {
-            // Over a panel the hovered slot stays put, so the pointer can travel from a slot to the inspector's
-            // buttons without the inspector switching to whatever slot is behind the panel.
+            // Over a panel the hovered slot stays put, so moving onto the HUD doesn't count as hovering whatever is behind it.
             var position = pointAction.action.ReadValue<Vector2>();
             if (!IsOverBlockingUi(position))
                 HoveredSlot = SlotAt(position);
@@ -76,18 +69,8 @@ namespace Plantita.Game.Greenhouse
                 return false;
 
             var slotView = SlotAt(screenPosition);
-            if (slotView == null || !slotView.Slot.IsEmpty)
-            {
-                SlotTapped?.Invoke(slotView);
-                return slotView != null;
-            }
-
-            var result = greenhouse.Nursery.Tend(slotView.Slot.Coord, stockPicker != null ? stockPicker.Choice : StockChoice.None);
-            HoveredSlot = slotView;
-            LastResult = result;
-            Tended?.Invoke(slotView, result);
-            SlotTapped?.Invoke(null);
-            return true;
+            SlotTapped?.Invoke(slotView);
+            return slotView != null;
         }
 
         private void OnTendPerformed(InputAction.CallbackContext context)

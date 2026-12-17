@@ -44,28 +44,50 @@
             </ui:VisualElement>
 
             <ui:VisualElement name="middle" class="middle" picking-mode="Ignore">
-                <ui:VisualElement class="middle__spacer" picking-mode="Ignore" />
-                <ui:VisualElement name="contract-board" class="contract-board panel">
-                    <ui:Label text="Contracts" class="panel__title" />
-                    <ui:VisualElement name="contract-list" class="contract-list" />
-                    <ui:Label name="contract-empty" text="Waiting for customers…" class="contract-empty" />
-                    <ui:Label text="Shop buyer" class="panel__title panel__title--section" />
-                    <ui:VisualElement name="wish-list" class="wish-list" />
-                    <ui:Label name="wish-empty" text="Back on Monday with a new list" class="contract-empty" />
+                <ui:VisualElement name="buy-drawer" class="drawer panel hidden">
+                    <ui:VisualElement class="drawer__header">
+                        <ui:Label name="buy-title" class="drawer__title" />
+                        <ui:VisualElement class="drawer__tabs">
+                            <ui:Button name="buy-tab-plants" focusable="false" class="drawer-tab" tooltip="Plants"><hud:GlyphIcon glyph="PottedPlant" /></ui:Button>
+                            <ui:Button name="buy-tab-equipment" focusable="false" class="drawer-tab" tooltip="Equipment"><hud:GlyphIcon glyph="ForkAndTrowel" /></ui:Button>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:ScrollView name="buy-plants" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page" />
+                    <ui:VisualElement name="buy-equipment" class="drawer__page">
+                        <ui:Label text="Nothing to buy yet" class="drawer__empty" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="sell-drawer" class="drawer panel hidden">
+                    <ui:VisualElement class="drawer__header">
+                        <ui:Label name="sell-title" class="drawer__title" />
+                        <ui:VisualElement class="drawer__tabs">
+                            <ui:Button name="sell-tab-supermarkets" focusable="false" class="drawer-tab" tooltip="Supermarkets"><hud:GlyphIcon glyph="Cart" /></ui:Button>
+                            <ui:Button name="sell-tab-local" focusable="false" class="drawer-tab" tooltip="Local shops"><hud:GlyphIcon glyph="Storefront" /></ui:Button>
+                            <ui:Button name="sell-tab-my-shop" focusable="false" class="drawer-tab" tooltip="My shop"><hud:GlyphIcon glyph="CashRegister" /></ui:Button>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:ScrollView name="sell-supermarkets" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
+                        <ui:VisualElement name="contract-list" class="contract-list" />
+                        <ui:Label name="contract-empty" text="Waiting for supermarkets to get in touch…" class="drawer__empty" />
+                        <ui:Label text="Tap an offer to accept it, then drag a contract onto a ready tray." class="drawer__hint" />
+                    </ui:ScrollView>
+                    <ui:ScrollView name="sell-local" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
+                        <ui:VisualElement name="wish-list" class="wish-list" />
+                        <ui:Label name="wish-empty" text="Back on Monday with a new list" class="drawer__empty" />
+                        <ui:Label text="Drag a shop's wish onto a ready tray to sell it." class="drawer__hint" />
+                    </ui:ScrollView>
+                    <ui:VisualElement name="sell-my-shop" class="drawer__page drawer__page--locked">
+                        <hud:GlyphIcon glyph="Lock" class="drawer__lock" />
+                        <ui:Label text="Your own shop opens later" class="drawer__empty" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 
             <ui:VisualElement name="bottom" class="bottom" picking-mode="Ignore">
-                <ui:VisualElement class="bottom__spacer" picking-mode="Ignore" />
-                <ui:VisualElement name="stock-panel" class="stock-panel panel">
-                    <ui:VisualElement name="source-tabs" class="source-tabs">
-                        <ui:Button name="source-plug" text="Young plants" focusable="false" class="source-tab" />
-                        <ui:Button name="source-seed" text="Seed" focusable="false" class="source-tab" />
-                        <ui:Button name="source-mother" text="Mature plant" focusable="false" class="source-tab" />
-                    </ui:VisualElement>
-                    <ui:ScrollView name="stock-tray" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="stock-tray" />
+                <ui:VisualElement name="drawer-buttons" class="drawer-buttons" picking-mode="Ignore">
+                    <ui:Button name="buy-button" focusable="false" class="drawer-button drawer-button--buy" tooltip="Buy"><hud:GlyphIcon glyph="BuyStock" /></ui:Button>
+                    <ui:Button name="sell-button" focusable="false" class="drawer-button drawer-button--sell" tooltip="Sell"><hud:GlyphIcon glyph="PlantForSale" /></ui:Button>
                 </ui:VisualElement>
-                <ui:VisualElement class="bottom__spacer" picking-mode="Ignore" />
             </ui:VisualElement>
 
             <ui:Label name="toast" class="toast" picking-mode="Ignore" />
@@ -96,8 +118,6 @@
                 <ui:VisualElement name="action-water" class="action-icon" tooltip="Hold and drag onto the tray to water"><hud:GlyphIcon glyph="WateringCan" class="glyph--water" /></ui:VisualElement>
                 <ui:VisualElement name="action-pot-on" class="action-icon" tooltip="Hold and drag onto the tray to pot on"><hud:GlyphIcon glyph="Pot" class="glyph--pot" /></ui:VisualElement>
                 <ui:VisualElement name="action-cuttings" class="action-icon" tooltip="Hold and drag onto an empty tray to take cuttings"><hud:GlyphIcon glyph="Scissors" class="glyph--leaf" /></ui:VisualElement>
-                <ui:Button name="action-sell-contract" focusable="false" class="action-button action-button--sell" tooltip="Deliver to a supermarket contract"><hud:GlyphIcon glyph="Coin" class="glyph--coin" /><ui:Label name="label" text="Contract" picking-mode="Ignore" /></ui:Button>
-                <ui:Button name="action-sell-buyer" focusable="false" class="action-button action-button--sell" tooltip="Sell to the shop buyer"><hud:GlyphIcon glyph="Bag" class="glyph--coin" /><ui:Label name="label" text="Buyer" picking-mode="Ignore" /></ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
 

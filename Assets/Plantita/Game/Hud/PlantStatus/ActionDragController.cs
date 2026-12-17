@@ -1,5 +1,6 @@
 using System;
 using Plantita.Game.Greenhouse;
+using Plantita.Game.Hud.Drag;
 using Plantita.Sim.Greenhouse;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -14,106 +15,54 @@ namespace Plantita.Game.Hud.PlantStatus
     }
 
     /// <summary>
-    /// Press and hold an action icon in the plant status popup, drag it over the greenhouse and let go on a tray to do it.
-    /// The popup steps aside, a copy of the icon follows the pointer, and the tray base under it is outlined green where
-    /// the action would work and terracotta where it wouldn't. Letting go anywhere else cancels.
+    /// The plant status popup's action icons as drag sources: hold one, drag it onto a tray and let go to do it.
+    /// The popup steps aside during the drag and springs back beside the slot the action ended on.
     /// </summary>
     public sealed class ActionDragController
     {
-        private const string HiddenClass = "hidden";
-
         private readonly PlantStatusView popup;
-        private readonly SlotInteraction interaction;
-        private readonly UiPalette palette;
-        private readonly GlyphIcon ghost;
-        private readonly Action<SlotActionResult> onResult;
+        private readonly TrayDrag drag;
+        private readonly Glasshouse glasshouse;
 
-        private BenchSlotView source;
-        private BenchSlotView outlined;
-
-        public ActionDragController(PlantStatusView popup, SlotActionsView actions, SlotInteraction interaction,
-            UiPalette palette, GlyphIcon ghost, Action<SlotActionResult> onResult)
+        public ActionDragController(PlantStatusView popup, SlotActionsView actions, TrayDrag drag, Glasshouse glasshouse,
+            Func<SlotCoord, BenchSlotView> viewAt)
         {
             this.popup = popup;
-            this.interaction = interaction;
-            this.palette = palette;
-            this.ghost = ghost;
-            this.onResult = onResult;
-            ghost.pickingMode = PickingMode.Ignore;
+            this.drag = drag;
+            this.glasshouse = glasshouse;
 
-            RegisterDrag(actions.Water, TrayAction.Water);
-            RegisterDrag(actions.PotOn, TrayAction.PotOn);
-            RegisterDrag(actions.Cuttings, TrayAction.TakeCuttings);
+            drag.RegisterSource(actions.Water, () => PayloadIfUsable(actions.Water, TrayAction.Water));
+            drag.RegisterSource(actions.PotOn, () => PayloadIfUsable(actions.PotOn, TrayAction.PotOn));
+            drag.RegisterSource(actions.Cuttings, () => PayloadIfUsable(actions.Cuttings, TrayAction.TakeCuttings));
+
+            drag.Started += payload =>
+            {
+                if (payload is ActionDrop)
+                    popup.HideForDrag();
+            };
+            drag.Ended += (payload, target, _) =>
+            {
+                if (payload is not ActionDrop action)
+                    return;
+
+                var reopenOn = target != null && !target.Slot.IsEmpty ? target : viewAt(action.Source.Coord);
+                popup.ReopenAfterDrag(reopenOn);
+            };
         }
 
-        public bool IsDragging => source != null;
-        public TrayAction Dragged { get; private set; }
-
-        /// <summary>The slot currently outlined under the drag, or null.</summary>
-        public BenchSlotView Outlined => outlined;
-
-        /// <summary>Starts dragging an action from the popup's slot. Positions are in panel space, as UI pointer events give them.</summary>
+        /// <summary>Starts dragging an action from the popup's slot, as holding its icon does.</summary>
         public void Begin(TrayAction action, Vector2 panelPosition)
         {
-            if (popup.Slot == null)
-                return;
-
-            source = popup.Slot;
-            Dragged = action;
-            popup.HideForDrag();
-            ghost.Glyph = GlyphFor(action);
-            foreach (TrayAction each in System.Enum.GetValues(typeof(TrayAction)))
-                ghost.EnableInClassList(ColorClassFor(each), each == action);
-            ghost.RemoveFromClassList(HiddenClass);
-            MoveTo(panelPosition);
+            if (popup.Slot != null)
+                drag.Begin(new ActionDrop(action, popup.Slot.Slot, glasshouse), panelPosition);
         }
 
-        public void MoveTo(Vector2 panelPosition)
-        {
-            if (!IsDragging)
-                return;
+        public void MoveTo(Vector2 panelPosition) => drag.MoveTo(panelPosition);
+        public SlotActionResult? Drop(Vector2 panelPosition) => drag.Drop(panelPosition);
+        public void Cancel() => drag.Cancel();
+        public BenchSlotView Outlined => drag.Outlined;
 
-            ghost.style.left = panelPosition.x;
-            ghost.style.top = panelPosition.y;
-
-            var target = SlotUnder(panelPosition);
-            if (target != outlined)
-                ClearOutline();
-            outlined = target;
-            if (target != null)
-                target.ShowDropOutline(CanDrop(Dragged, source.Slot, target.Slot) ? palette.EucalyptusGreen : palette.Terracotta);
-        }
-
-        /// <summary>Lets go: does the action if the slot under the pointer takes it, otherwise cancels. Returns the result.</summary>
-        public SlotActionResult Drop(Vector2 panelPosition)
-        {
-            if (!IsDragging)
-                return SlotActionResult.NotAvailable;
-
-            var target = SlotUnder(panelPosition);
-            var result = target != null && CanDrop(Dragged, source.Slot, target.Slot)
-                ? Perform(Dragged, source.Slot, target.Slot)
-                : SlotActionResult.NotAvailable;
-
-            var reopenOn = result == SlotActionResult.NotAvailable || target.Slot.IsEmpty ? source : target;
-            End();
-            popup.ReopenAfterDrag(reopenOn);
-            if (result != SlotActionResult.NotAvailable)
-                onResult(result);
-            return result;
-        }
-
-        public void Cancel()
-        {
-            if (!IsDragging)
-                return;
-
-            var reopenOn = source;
-            End();
-            popup.ReopenAfterDrag(reopenOn);
-        }
-
-        /// <summary>Whether letting go of an action over a slot would do it: the outline's green or terracotta.</summary>
+        /// <summary>Whether letting go of an action over a slot would do it.</summary>
         public static bool CanDrop(TrayAction action, BenchSlot source, BenchSlot target) => action switch
         {
             TrayAction.Water => !target.IsEmpty,
@@ -122,78 +71,46 @@ namespace Plantita.Game.Hud.PlantStatus
             _ => false,
         };
 
-        public static Glyph GlyphFor(TrayAction action) => action switch
-        {
-            TrayAction.Water => Glyph.WateringCan,
-            TrayAction.PotOn => Glyph.Pot,
-            _ => Glyph.Scissors,
-        };
+        private ITrayDrop PayloadIfUsable(VisualElement icon, TrayAction action) =>
+            popup.Slot != null && SlotActionsView.IsUsable(icon) ? new ActionDrop(action, popup.Slot.Slot, glasshouse) : null;
 
-        // The same colour classes as the popup's icons, so the dragged copy looks like the icon that was picked up.
-        private static string ColorClassFor(TrayAction action) => action switch
+        private sealed class ActionDrop : ITrayDrop
         {
-            TrayAction.Water => "glyph--water",
-            TrayAction.PotOn => "glyph--pot",
-            _ => "glyph--leaf",
-        };
+            private readonly TrayAction action;
+            private readonly Glasshouse glasshouse;
 
-        private SlotActionResult Perform(TrayAction action, BenchSlot source, BenchSlot target)
-        {
-            var glasshouse = interaction.Greenhouse.Glasshouse;
-            return action switch
+            public ActionDrop(TrayAction action, BenchSlot source, Glasshouse glasshouse)
+            {
+                this.action = action;
+                this.glasshouse = glasshouse;
+                Source = source;
+            }
+
+            public BenchSlot Source { get; }
+
+            public Glyph Glyph => action switch
+            {
+                TrayAction.Water => Glyph.WateringCan,
+                TrayAction.PotOn => Glyph.Pot,
+                _ => Glyph.Scissors,
+            };
+
+            // The same colour classes as the popup's icons, so the dragged copy looks like the icon that was picked up.
+            public string ColorClass => action switch
+            {
+                TrayAction.Water => "glyph--water",
+                TrayAction.PotOn => "glyph--pot",
+                _ => "glyph--leaf",
+            };
+
+            public bool CanDropOn(BenchSlot target) => CanDrop(action, Source, target);
+
+            public SlotActionResult DropOn(BenchSlot target) => action switch
             {
                 TrayAction.Water => glasshouse.TryWater(target.Coord),
                 TrayAction.PotOn => glasshouse.TryPotOn(target.Coord),
-                _ => glasshouse.TryTakeCuttings(source.Coord, target.Coord),
+                _ => glasshouse.TryTakeCuttings(Source.Coord, target.Coord),
             };
-        }
-
-        private BenchSlotView SlotUnder(Vector2 panelPosition)
-        {
-            var panel = ghost.panel;
-            return panel == null ? null : interaction.SlotAt(UiHitTest.PanelToScreen(panel, panelPosition));
-        }
-
-        private void End()
-        {
-            ClearOutline();
-            source = null;
-            ghost.AddToClassList(HiddenClass);
-        }
-
-        private void ClearOutline()
-        {
-            if (outlined != null)
-                outlined.HideDropOutline();
-            outlined = null;
-        }
-
-        private void RegisterDrag(VisualElement icon, TrayAction action)
-        {
-            icon.RegisterCallback<PointerDownEvent>(evt =>
-            {
-                if (!SlotActionsView.IsUsable(icon))
-                    return;
-
-                icon.CapturePointer(evt.pointerId);
-                Begin(action, evt.position);
-                evt.StopPropagation();
-            });
-            icon.RegisterCallback<PointerMoveEvent>(evt =>
-            {
-                if (icon.HasPointerCapture(evt.pointerId))
-                    MoveTo(evt.position);
-            });
-            icon.RegisterCallback<PointerUpEvent>(evt =>
-            {
-                if (!icon.HasPointerCapture(evt.pointerId))
-                    return;
-
-                icon.ReleasePointer(evt.pointerId);
-                Drop(evt.position);
-                evt.StopPropagation();
-            });
-            icon.RegisterCallback<PointerCaptureOutEvent>(_ => Cancel());
         }
     }
 }

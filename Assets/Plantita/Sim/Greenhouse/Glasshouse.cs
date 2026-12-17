@@ -49,6 +49,9 @@ namespace Plantita.Sim.Greenhouse
         /// <summary>Raised after watering, so views can show it at once rather than on the next tick.</summary>
         public event Action<BenchSlot> Watered;
 
+        /// <summary>Raised when a tray on the benches moves on to a new growth stage, by growing or by potting on.</summary>
+        public event Action<Tray> TrayStageReached;
+
         public bool Contains(SlotCoord coord) => coord.X >= 0 && coord.X < Width && coord.Z >= 0 && coord.Z < Depth;
 
         public BenchSlot GetSlot(SlotCoord coord) => Contains(coord) ? slots[coord.Z * Width + coord.X] : null;
@@ -315,6 +318,7 @@ namespace Plantita.Sim.Greenhouse
         private void Place(BenchSlot slot, Tray tray)
         {
             slot.Tray = tray;
+            tray.StageChanged += t => TrayStageReached?.Invoke(t);
             tray.CountChanged += t =>
             {
                 // A tray emptied by a sale is cleared by RemovePlants, which raises its own change.
@@ -331,7 +335,11 @@ namespace Plantita.Sim.Greenhouse
             SlotContentsChanged?.Invoke(slot);
         }
 
-        private static SlotActionResult ToResult(StockPurchase purchase) =>
-            purchase == StockPurchase.NotEnoughMoney ? SlotActionResult.NotEnoughMoney : SlotActionResult.NotAvailable;
+        private static SlotActionResult ToResult(StockPurchase purchase) => purchase switch
+        {
+            StockPurchase.NotEnoughMoney => SlotActionResult.NotEnoughMoney,
+            StockPurchase.Locked => SlotActionResult.NotUnlocked,
+            _ => SlotActionResult.NotAvailable,
+        };
     }
 }

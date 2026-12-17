@@ -29,6 +29,29 @@ namespace Plantita.Game.Hud
             _ => "a mature plant",
         };
 
+        /// <summary>The label on a Buy drawer card.</summary>
+        public static string StockCardName(StockKind kind) => kind switch
+        {
+            Sim.Greenhouse.StockKind.Seed => "Seed",
+            Sim.Greenhouse.StockKind.Plug => "Young plants",
+            _ => "Mature plant",
+        };
+
+        /// <summary>Short text in place of the price on a locked Buy card.</summary>
+        public const string LockedPrice = "Grow first";
+
+        /// <summary>Why a Buy card is locked: the player must grow the species to that stage once themselves.</summary>
+        public static string UnlockTooltip(string speciesName, StockKind kind) =>
+            kind == Sim.Greenhouse.StockKind.MotherPlant
+                ? $"Grow {speciesName} to maturity once to buy mature plants"
+                : $"Grow {speciesName} to young plants once to buy them";
+
+        /// <summary>Toast when growing a species unlocks buying it at that stage.</summary>
+        public static string Unlocked(string speciesName, StockKind kind) =>
+            kind == Sim.Greenhouse.StockKind.MotherPlant
+                ? $"Mature {speciesName} plants are now in the Buy drawer"
+                : $"Young {speciesName} plants are now in the Buy drawer";
+
         public static string StarWord(int stars) => stars == 1 ? "1 star" : $"{stars} stars";
 
         /// <summary>Pence as pounds, e.g. £12.50, or £1,250 once the pence stop mattering.</summary>
@@ -60,6 +83,7 @@ namespace Plantita.Game.Hud
             SlotActionResult.NoCuttingsReady => "No cuttings ready yet",
             SlotActionResult.NoBuyerWantsIt => "No contract or buyer wants these right now",
             SlotActionResult.NotReady => "Not ready yet",
+            SlotActionResult.NotUnlocked => choice.IsNone ? "Not unlocked yet" : UnlockTooltip(choice.Species.DisplayName, choice.Kind),
             _ => null,
         };
     }

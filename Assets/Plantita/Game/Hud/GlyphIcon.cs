@@ -28,6 +28,15 @@ namespace Plantita.Game.Hud
         FallingLeaf,
         Thermometer,
         WateringCan,
+        SeedPacket,
+        BuyStock,
+        PottedPlant,
+        PlantForSale,
+        ForkAndTrowel,
+        Cart,
+        Storefront,
+        CashRegister,
+        ChevronLeft,
     }
 
     /// <summary>
@@ -341,7 +350,207 @@ namespace Plantita.Game.Hud
                     Circle(painter, P(0.88f, 0.33f), size * 0.07f);
                     painter.Fill();
                     break;
+
+                case Glyph.SeedPacket:
+                    SeedPacket(painter, P, size, 0.2f, 0.08f, 0.8f, 0.92f);
+                    break;
+
+                case Glyph.BuyStock:
+                    // A seed packet with a small trowel across its corner.
+                    SeedPacket(painter, P, size, 0.12f, 0.06f, 0.66f, 0.82f);
+                    Trowel(painter, P, size, P(0.5f, 0.92f), P(0.92f, 0.5f));
+                    break;
+
+                case Glyph.PottedPlant:
+                    PottedPlant(painter, P, size, 0.5f);
+                    break;
+
+                case Glyph.PlantForSale:
+                    // A potted plant with a big £ tag hanging from a leaf.
+                    PottedPlant(painter, P, size, 0.4f);
+                    painter.lineWidth = size * 0.04f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.52f, 0.3f));
+                    painter.LineTo(P(0.68f, 0.44f));
+                    painter.Stroke();
+                    RoundedBar(painter, P(0.6f, 0.42f), P(0.96f, 0.78f));
+                    painter.fillColor = new Color(1, 1, 1, 0.9f);
+                    painter.strokeColor = new Color(1, 1, 1, 0.9f);
+                    painter.lineWidth = size * 0.05f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.86f, 0.5f));
+                    painter.BezierCurveTo(P(0.84f, 0.45f), P(0.74f, 0.45f), P(0.74f, 0.53f));
+                    painter.LineTo(P(0.74f, 0.66f));
+                    painter.BezierCurveTo(P(0.74f, 0.7f), P(0.71f, 0.72f), P(0.69f, 0.72f));
+                    painter.LineTo(P(0.88f, 0.72f));
+                    painter.MoveTo(P(0.69f, 0.6f));
+                    painter.LineTo(P(0.82f, 0.6f));
+                    painter.Stroke();
+                    break;
+
+                case Glyph.ForkAndTrowel:
+                    Trowel(painter, P, size, P(0.2f, 0.9f), P(0.56f, 0.12f));
+                    painter.lineWidth = size * 0.07f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.8f, 0.9f));
+                    painter.LineTo(P(0.66f, 0.42f));
+                    for (var i = -1; i <= 1; i++)
+                    {
+                        painter.MoveTo(P(0.66f + i * 0.08f, 0.42f));
+                        painter.LineTo(P(0.6f + i * 0.08f, 0.1f));
+                    }
+                    painter.MoveTo(P(0.58f, 0.42f));
+                    painter.LineTo(P(0.74f, 0.42f));
+                    painter.Stroke();
+                    break;
+
+                case Glyph.Cart:
+                    painter.lineWidth = size * 0.07f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.06f, 0.18f));
+                    painter.LineTo(P(0.2f, 0.18f));
+                    painter.LineTo(P(0.3f, 0.66f));
+                    painter.LineTo(P(0.8f, 0.66f));
+                    painter.Stroke();
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.24f, 0.28f));
+                    painter.LineTo(P(0.9f, 0.28f));
+                    painter.LineTo(P(0.82f, 0.56f));
+                    painter.LineTo(P(0.3f, 0.56f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    Circle(painter, P(0.36f, 0.82f), size * 0.08f);
+                    painter.Fill();
+                    Circle(painter, P(0.74f, 0.82f), size * 0.08f);
+                    painter.Fill();
+                    break;
+
+                case Glyph.Storefront:
+                    // Scalloped awning over a shop front with a door.
+                    RoundedBar(painter, P(0.1f, 0.14f), P(0.9f, 0.3f));
+                    for (var i = 0; i < 4; i++)
+                    {
+                        Circle(painter, P(0.2f + i * 0.2f, 0.32f), size * 0.1f);
+                        painter.Fill();
+                    }
+                    painter.lineWidth = size * 0.07f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.16f, 0.44f));
+                    painter.LineTo(P(0.16f, 0.88f));
+                    painter.LineTo(P(0.84f, 0.88f));
+                    painter.LineTo(P(0.84f, 0.44f));
+                    painter.Stroke();
+                    RoundedBar(painter, P(0.42f, 0.58f), P(0.62f, 0.88f));
+                    break;
+
+                case Glyph.CashRegister:
+                    // A till with a small heart on its display: the player's own shop.
+                    RoundedBar(painter, P(0.1f, 0.5f), P(0.9f, 0.9f));
+                    RoundedBar(painter, P(0.22f, 0.36f), P(0.78f, 0.52f));
+                    RoundedBar(painter, P(0.3f, 0.08f), P(0.7f, 0.36f));
+                    painter.fillColor = new Color(1, 1, 1, 0.9f);
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.5f, 0.32f));
+                    painter.BezierCurveTo(P(0.38f, 0.24f), P(0.37f, 0.14f), P(0.44f, 0.13f));
+                    painter.BezierCurveTo(P(0.48f, 0.12f), P(0.5f, 0.16f), P(0.5f, 0.18f));
+                    painter.BezierCurveTo(P(0.5f, 0.16f), P(0.52f, 0.12f), P(0.56f, 0.13f));
+                    painter.BezierCurveTo(P(0.63f, 0.14f), P(0.62f, 0.24f), P(0.5f, 0.32f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    break;
+
+                case Glyph.ChevronLeft:
+                    painter.lineWidth = size * 0.12f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.62f, 0.2f));
+                    painter.LineTo(P(0.36f, 0.5f));
+                    painter.LineTo(P(0.62f, 0.8f));
+                    painter.Stroke();
+                    break;
             }
+        }
+
+        private delegate Vector2 Point(float x, float y);
+
+        private static void SeedPacket(Painter2D painter, Point P, float size, float left, float top, float right, float bottom)
+        {
+            // A packet with a folded top and a leaf printed on its face.
+            var color = painter.fillColor;
+            RoundedBar(painter, P(left, top + 0.1f), P(right, bottom));
+            painter.fillColor = new Color(1, 1, 1, 0.85f);
+            var cx = (left + right) / 2;
+            var cy = top + 0.1f + (bottom - top - 0.1f) * 0.55f;
+            var r = (right - left) * 0.26f;
+            painter.BeginPath();
+            painter.MoveTo(P(cx - r, cy + r));
+            painter.BezierCurveTo(P(cx - r, cy - r * 0.4f), P(cx, cy - r), P(cx + r, cy - r));
+            painter.BezierCurveTo(P(cx + r, cy), P(cx + r * 0.3f, cy + r), P(cx - r, cy + r));
+            painter.ClosePath();
+            painter.Fill();
+            painter.fillColor = color;
+            painter.lineWidth = size * 0.05f;
+            painter.strokeColor = color;
+            painter.BeginPath();
+            for (var i = 0; i < 4; i++)
+            {
+                var x = left + (right - left) * (0.12f + i * 0.25f);
+                painter.MoveTo(P(x, top + 0.08f));
+                painter.LineTo(P(x + (right - left) * 0.12f, top));
+            }
+            painter.Stroke();
+        }
+
+        private static void Trowel(Painter2D painter, Point P, float size, Vector2 handleEnd, Vector2 tip)
+        {
+            // Handle a third of the way, then a pointed blade to the tip.
+            var along = tip - handleEnd;
+            var side = new Vector2(-along.y, along.x).normalized * along.magnitude * 0.16f;
+            var neck = handleEnd + along * 0.4f;
+            painter.lineWidth = size * 0.08f;
+            painter.BeginPath();
+            painter.MoveTo(handleEnd);
+            painter.LineTo(neck);
+            painter.Stroke();
+            var bladeStart = handleEnd + along * 0.45f;
+            painter.BeginPath();
+            painter.MoveTo(bladeStart + side);
+            painter.BezierCurveTo(bladeStart + side + along * 0.3f, tip + side * 0.4f, tip);
+            painter.BezierCurveTo(tip - side * 0.4f, bladeStart - side + along * 0.3f, bladeStart - side);
+            painter.ClosePath();
+            painter.Fill();
+        }
+
+        private static void PottedPlant(Painter2D painter, Point P, float size, float centre)
+        {
+            // Three leaves over a tapered pot.
+            var color = painter.fillColor;
+            painter.BeginPath();
+            painter.MoveTo(P(centre, 0.52f));
+            painter.BezierCurveTo(P(centre - 0.3f, 0.5f), P(centre - 0.34f, 0.22f), P(centre - 0.3f, 0.14f));
+            painter.BezierCurveTo(P(centre - 0.12f, 0.2f), P(centre - 0.04f, 0.36f), P(centre, 0.52f));
+            painter.ClosePath();
+            painter.Fill();
+            painter.BeginPath();
+            painter.MoveTo(P(centre, 0.52f));
+            painter.BezierCurveTo(P(centre + 0.3f, 0.5f), P(centre + 0.34f, 0.22f), P(centre + 0.3f, 0.14f));
+            painter.BezierCurveTo(P(centre + 0.12f, 0.2f), P(centre + 0.04f, 0.36f), P(centre, 0.52f));
+            painter.ClosePath();
+            painter.Fill();
+            painter.BeginPath();
+            painter.MoveTo(P(centre, 0.5f));
+            painter.BezierCurveTo(P(centre - 0.12f, 0.34f), P(centre - 0.08f, 0.12f), P(centre, 0.04f));
+            painter.BezierCurveTo(P(centre + 0.08f, 0.12f), P(centre + 0.12f, 0.34f), P(centre, 0.5f));
+            painter.ClosePath();
+            painter.Fill();
+            painter.fillColor = color;
+            RoundedBar(painter, P(centre - 0.3f, 0.52f), P(centre + 0.3f, 0.62f));
+            painter.BeginPath();
+            painter.MoveTo(P(centre - 0.25f, 0.62f));
+            painter.LineTo(P(centre + 0.25f, 0.62f));
+            painter.LineTo(P(centre + 0.18f, 0.94f));
+            painter.LineTo(P(centre - 0.18f, 0.94f));
+            painter.ClosePath();
+            painter.Fill();
         }
 
         internal static void Circle(Painter2D painter, Vector2 centre, float radius)

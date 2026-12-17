@@ -1356,10 +1356,8 @@ MonoBehaviour:
   runner: {fileID: 1950913298}
   nurseryRunner: {fileID: 1950913304}
   interaction: {fileID: 1950913300}
-  stockPicker: {fileID: 1950913301}
   palette: {fileID: 11400000, guid: fa3ee46eb08f3ca47a40964dac904cc0, type: 2}
   contractCardTemplate: {fileID: 9197481963319205126, guid: 612e7071dc5a6b64695eb1b26370bdcc, type: 3}
-  stockButtonTemplate: {fileID: 9197481963319205126, guid: 8d564842cdbb9b14aac9a2859bcddf27, type: 3}
   wishLineTemplate: {fileID: 9197481963319205126, guid: 0b6c1f0e2d7a4c1b9b8e6f5a4d3c2b1a, type: 3}
   toastSeconds: 2.5
 --- !u!114 &960060723
@@ -2048,7 +2046,6 @@ GameObject:
   - component: {fileID: 1950913303}
   - component: {fileID: 1950913298}
   - component: {fileID: 1950913302}
-  - component: {fileID: 1950913301}
   - component: {fileID: 1950913300}
   - component: {fileID: 1950913304}
   m_Layer: 0
@@ -2083,7 +2080,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Greenhouse.SlotInteraction
   greenhouse: {fileID: 1694120832}
-  stockPicker: {fileID: 1950913301}
   viewCamera: {fileID: 1909891973}
   blockingUi:
   - {fileID: 960060723}
@@ -2092,20 +2088,6 @@ MonoBehaviour:
     m_Bits: 64
   tendAction: {fileID: -4807037509353337554, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   pointAction: {fileID: 4791533117604866356, guid: 052faaac586de48259a63d0c4782560b, type: 3}
---- !u!114 &1950913301
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1950913297}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 378ddc1b1997b884e8607b67792934f0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Greenhouse.StockPicker
-  selected: {fileID: 11400000, guid: 82e82d9de5216cf4b9923d11a10bf497, type: 2}
-  kind: 0
 --- !u!114 &1950913302
 MonoBehaviour:
   m_ObjectHideFlags: 0
