@@ -146,7 +146,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 | Plug (bought young plant) | Highest | Skips propagation; planted instantly | The only route for orchids |
 | Cutting/division from **mother stock** | Free after buying the mother | Medium | Mother plants take bench space and give N cuttings every few weeks. The cash-saving route Adam described. |
 
-**No plant inventory (proposal):** plugs, seed and cuttings go straight into an empty bench slot when bought or taken; there is no stockroom of live material.
+**No plant inventory (decided):** plugs, seed and cuttings go straight into an empty bench slot when bought or taken; there is no stockroom of live material.
 - *Why:* bench space is the core constraint, and an inventory would let players dodge it by stockpiling. It also saves an inventory UI, drag-from-inventory input and extra save state, and every purchase stays one tap-slot-pick-source action, which suits touch.
 - *Cost:* you can't bulk-buy ahead of a price change or take cuttings with no free slot. Mother stock covers the second case: when ready it **holds** its cuttings on the plant for a couple of weeks (shown as a ready icon), then they get leggy and the count drops. That gives the timing pressure without a storage system.
 - *Not chosen, an inventory:* allows bulk buys and smoother planning, but needs its own UI, decay rules for live plants (or it becomes a free buffer) and more save/migration work.
@@ -265,6 +265,7 @@ Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack
 5. **Orchid and peace lily art:** kitbash them in Blender from the CC0 House Plants set.
 6. **Time scale:** 3 seconds per game day at 1x (orchid ~27 min for 18 months).
 7. **Trays:** batches per bench slot; each species fills a slot with a different number of plants.
+8. **Inventory:** none. Plugs (instant), seed and cuttings go straight into an empty bench slot; mother stock holds ready cuttings for ~2 weeks.
 
 ## 12. Open questions
 1. **Fail state:** overdraft with a 4-week limit, or pure sandbox?
