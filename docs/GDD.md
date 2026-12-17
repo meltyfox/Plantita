@@ -56,7 +56,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 **Tuning knob:** a global `GrowthTimeScale` (default 1.0) on the economy settings scales all grow times if playtests show the slow species drag **(guess: likely to land around 0.6 to 0.8)**.
 
-**Unlocking species (guess):** a new game starts with Pothos and Succulents (fast, cheap, forgiving). The others unlock in the supplier shop as one-off purchases gated by nursery tier, so nine species arrive gradually: Snake Plant, Yucca and Cactus early; Peace Lily, ZZ Plant and Monstera mid-game; Moth Orchid last.
+**Unlocking species (decided):** a new game starts with Pothos and Succulents (fast, cheap, forgiving). The others arrive in tier groups as the nursery grows: Snake Plant, Yucca and Cactus; then Peace Lily, ZZ Plant and Monstera; then Moth Orchid. See section 7b for how tiers are earned.
 
 **Batches, not single plants:** each bench slot holds a **tray of one species**, and how many fit depends on the species and pot size: e.g. 24 Succulent or Cactus pots, 12 Pothos or Snake Plant liners, 8 Peace Lilies, Orchids or ZZ Plants, 4 finished Monsteras or Yuccas (**guess**, tuned per species). Potting on to a bigger pot can drop a slot's count, so the overflow needs a free slot. A commercial nursery grows in batches, it keeps tap counts sane, and the sim treats a tray as one growing unit with a count. 500+ plants in the stress test means ~100 trays.
 
@@ -106,7 +106,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 - Autumn: cool nights trigger orchid spikes; stock up before winter.
 - Winter: low light slows growth, heating is the biggest cost, energy prices peak. Decide what's worth keeping warm.
 
-**Goals: sandbox, no time limit.** Soft goals are nursery tiers (e.g. Hobby Grower → Market Grower → Garden Centre Supplier → Regional Supplier), each reached by lifetime sales and reputation and each unlocking new upgrades or contracts. There is no game over, which suits short mobile sessions.
+**Goals: sandbox, no time limit.** Soft goals are the four nursery tiers (Hobby Grower → Market Grower → Garden Centre Supplier → Regional Supplier), earned through reputation with buyers and suppliers plus nursery upgrades (section 7b). There is no game over, which suits short mobile sessions.
 
 **Going broke and starting from zero (same save):**
 - Purchases can't take cash below £0. Weekly bills you can't cover go on a small **overdraft** that is repaid automatically from the next sales, with modest interest.
@@ -132,7 +132,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 | Channel | Price vs. base | Speed | How it works | Unlock |
 |---|---|---|---|---|
-| **Supermarket contract** | ×1.0 (margins from the table: 6 to 22%) | Fastest: paid on delivery | Contract board: "40 Pothos, 2★+, every 2 weeks for 8 weeks". Deliveries are collected from the **stock room**. Short-delivery penalty and reputation hit. Built on the existing `Order`/`OrderBoard`. | Start |
+| **Supermarket contract** | ×1.0 (margins from the table: 6 to 22%) | Fastest: paid on delivery | Contract board: "40 Pothos, 2★+, every 2 weeks for 8 weeks". Deliveries are collected from the **stock room**. Short-delivery penalty and reputation hit. Built on the existing `Order`/`OrderBoard`. | Tier 2 (supermarkets want volume and consistency) |
 | **Independent shop buyers** | ×1.6 **(guess)** | 1 to 2 weeks | A buyer visits weekly with a wish list; you sell from the **stock room**. Pays at the visit. A van adds more local buyers. | Start (one local buyer) |
 | **Direct to customer** | ×2.5 **(guess)**, more for orchids in flower and 3★ | Slowest: a few plants a day | Your own **plant shop**: move mature plants onto its shelves and they sell gradually by daily footfall (higher at weekends, in spring and at Christmas). Unsold stock keeps costing heat and water and slowly loses quality. Web advertising raises footfall. | Unlock the shop room by saving up for it |
 
@@ -144,7 +144,12 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 **Stock ageing:** a finished tray stays "prime" for a few weeks, then becomes overgrown and loses one star per few weeks unless potted on to a larger, more valuable size. This stops hoarding for the direct channel from being free.
 
-**Reputation:** one score per channel **(guess)**. Supermarket reputation unlocks bigger contracts; independent reputation brings more buyers; direct reputation raises daily demand.
+**Reputation:** four scores, earned and lost separately **(guess at the split)**:
+- **Supermarket:** full, on-time deliveries at the contracted quality. Missed or short deliveries cost a lot. Raises contract size.
+- **Independent buyers:** filling wish lists with good-quality plants. Brings more buyers.
+- **Customers:** shop and market sales, more for 3★ and plants in flower. Raises shop footfall.
+- **Supplier (trade account):** buying plugs regularly and paying bills on time. Falls slowly while overdrawn. Real wholesale propagators only open specialist ranges to established accounts, so this one gates species.
+- Reputation can fall, but a tier once reached is never lost (Fresh Start keeps it too).
 
 ---
 
@@ -277,6 +282,26 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 
 ---
 
+## 7b. Progression: nursery tiers
+
+Tiers work like a real nursery growing up: buyers and suppliers trust you more, and your facilities can handle more demanding plants. Each tier is a checklist of **reputation** with buyers and suppliers plus **facility upgrades**; meeting all of it promotes the nursery. The tier panel always shows the next checklist, so the player has clear goals.
+
+| Tier | Reach it by (guess) | Unlocks | Real-world logic | Pace at 1x (guess) |
+|---|---|---|---|---|
+| **1. Hobby Grower** | Start | Pothos, Succulents. Weekly market, one local independent buyer. Basic upgrades (benches, heat mats, drip irrigation, insulation). | Anyone can root cuttings and sell at a market. | 0 min |
+| **2. Market Grower** | Customer rep 20, Independent rep 20, Supplier rep 10; own **insulation** and **4 benches** | Snake Plant, Yucca, Cactus. **Supermarket contracts.** Van, stock room shelving, thermal screen. | Supermarkets and propagators deal with growers who can supply steadily through winter. | ~1 season (~5 min) |
+| **3. Garden Centre Supplier** | Supermarket rep 30, Independent rep 40, Supplier rep 30; own **efficient boiler or thermal screen**, **van**, **stock room shelving** | Peace Lily, ZZ Plant, Monstera. **Plant shop** room, misting system, grow lights, potting machine, staff. | These need reliable minimum night temperatures (13 to 15 °C) and bigger pots; garden centres want regular deliveries. | ~end of year 1 (~18 min) |
+| **4. Regional Supplier** | Supermarket rep 60, Independent rep 60, Customer rep 40, Supplier rep 60; own **misting system** and **second glasshouse** (or a dedicated warm, humid zone) | Moth Orchid (from a specialist orchid propagator). Larger supermarket accounts, more event types. Stretch: variants. | Orchid plugs are sold only to growers with humid, climate-controlled houses; orchids need a cool spell, which a second zone allows. | ~mid year 2 (~30 min) |
+
+**Rules:**
+- A tier unlocks the *option* to buy a species' plugs, seed or mother stock from the supplier; the player still pays for the first stock.
+- Requirements are data: `TierDefinition` SOs with a list of `IRequirement`s (`ReputationAtLeast(track, value)`, `OwnsUpgrade(id)`, `BenchCountAtLeast(n)`, `LifetimeSalesAtLeast(amount)`). New tiers or requirements need no code, each requirement is unit-testable, and the species editor (M6) shows which tier a species belongs to.
+- Promotion is celebrated with a popup (pauses, like events) listing what's new.
+- Telemetry logs time to each tier, the clearest single balancing signal.
+- **Orchid pacing:** reaching tier 4 at ~30 min plus 27 min growing means the first orchid sells at ~1 hour of play. That's the long-term goal, deliberately.
+
+---
+
 ## 8. What happens to the M0 to M3 code
 
 | Existing code | Keep / change | Change |
@@ -296,7 +321,7 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 | `Wallet` | Keep | Add overdraft (auto-repaid), Fresh Start and a weekly ledger for the summary and telemetry |
 | (new) `Events` | New | `EventDefinition` SOs, seeded `EventDirector` in the sim core, claim/swap/decline actions, timeouts; `AlertStackView` in UI Toolkit |
 | (new) Mother stock state | New | Stressed state that pauses cuttings; can't die |
-| `Reputation` | Change | One per channel |
+| `Reputation` | Change | Four tracks (supermarket, independent, customer, supplier); new `NurseryTier` with `TierDefinition` SOs and `IRequirement` checks |
 | (new) `Climate` / `EnergyMarket` | New | Outside temperature curve, energy price walk, heating cost per zone |
 | (new) `Upgrades` | New | Upgrade SOs with modifiers applied through small interfaces (heat loss, auto-water, etc.) |
 | `Pricing`, `EconomySettings` | Change | Channel multipliers, overheads, `GrowthTimeScale` |
@@ -312,12 +337,12 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 |---|---|---|---|---|
 | M0 to M3 | Done | ~3.5 wk | Project, CI, sim clock, needs and quality, grid, wallet, orders, UI Toolkit HUD | (see v0.2) |
 | **M4** | Nursery core rework | 1.5 wk | Calendar and seasons, 3-second days, trays, temperature need, nine species retuned with new models, propagation sources (plug, cutting, seed), potting on, supermarket contracts, one independent buyer | Refactoring a live codebase under tests, data-driven content migration, asset integration |
-| **M5** | Costs and spending | 1.5 wk | Energy market and heating bill, weekly summary, overheads, weekly market, stock room, plant shop room with web advertising, events with the alert stack (~10 events), mother stock stress, stock ageing, first ~10 upgrades (irrigation, insulation, benches, heat mats, grow lights, van, stall, hand) | Systemic interaction between modules, SO-driven modifiers, UI Toolkit panels |
+| **M5** | Costs and spending | 1.75 wk | Energy market and heating bill, weekly summary, overheads, weekly market, stock room, plant shop room with web advertising, reputation tracks and nursery tiers with species unlocks, events with the alert stack (~10 events), mother stock stress, stock ageing, first ~10 upgrades (irrigation, insulation, benches, heat mats, grow lights, van, stall, hand) | Systemic interaction between modules, SO-driven modifiers, UI Toolkit panels |
 | **M6** | Save, tooling, telemetry | 1 wk | Versioned JSON save/load with autosave each week; species editor with grow-time and unit-economics preview; runtime debug panel; telemetry (weekly P&L) and chart window; CI builds | Serialization and migration, `EditorWindow`, custom inspectors, telemetry, build pipeline |
 | **M7** | Performance and polish | 1 wk | 500+ plant (~100 tray) stress scene profiled on desktop and Android; juice (tweens, particles, audio); Windows build and APK; gameplay video; README with architecture diagram | Profiling, GPU instancing, mobile builds, presentation |
 | Stretch | Extras | as time allows | Variants as an Addressables pack, pests, second glasshouse, staff sales assistant, online orders with delivery, Steamworks achievements | Addressables, content packs, Steam integration |
 
-**Remaining:** ~5 weeks **(guess)**. **Cut order if short:** stretch items, events beyond the first 6, then staff, then humidity, then shop upgrades beyond opening it and advertising. Keep save, tooling, telemetry and tests; those are what reviewers look at.
+**Remaining:** ~5.25 weeks **(guess)**. **Cut order if short:** stretch items, events beyond the first 6, then staff, then humidity, then shop upgrades beyond opening it and advertising. Keep save, tooling, telemetry and tests; those are what reviewers look at.
 
 **Out of scope:** multiplayer, procedural layout, character controller, monetization, iOS, store releases.
 
@@ -356,6 +381,7 @@ Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack
 9. **Goals and failure:** sandbox with nursery tiers and no time limit; going bust offers a Fresh Start in the same save instead of a game over.
 10. **Mother stock:** once mature enough to give cuttings it can't die; neglect makes it Stressed, which pauses cuttings until it recovers.
 11. **Events:** good and bad nursery events (free plants, swaps, discounts, price spikes) in a timed alert stack on the right; a weekly market visit gives guaranteed small sales.
+12. **Progression:** four tiers earned by reputation with buyers and suppliers plus facility upgrades; species unlock in groups (Pothos and Succulents / Snake Plant, Yucca, Cactus / Peace Lily, ZZ, Monstera / Orchid).
 
 ## 12. Open questions
 None right now.
