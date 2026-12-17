@@ -219,15 +219,18 @@ Events are a range of good and bad situations the player can take advantage of o
 - Telemetry logs events offered, claimed, missed and declined, for balancing.
 
 ### Alert stack (UI)
-- Cards stack on the right of the screen, newest on top, up to 4 visible with a "+N more" tab **(guess)**.
-- Each card shows an icon, a title, one line of detail and a ring timer for the time left.
-- **Tapping a card opens a popup and pauses the game.** The popup gives the full story and the choices (Claim / Swap / Accept order / Pay repair, and so on), with what each costs and needs, e.g. "needs 2 free bench slots".
-- **Making a choice** applies it and removes the card from the stack.
-- **Cancel** closes the popup and resumes the game without choosing; the card stays in the stack with its timer still running.
-- Warnings (price spike, frost, heatwave, contract cut) have a single "Got it" choice that confirms the player has read them.
-- Good, bad and opportunity cards have distinct colours. Warnings dismiss themselves when the event ends.
-- Phone portrait: the stack collapses to a badge with a count and opens as a drawer.
+- **Minimal cards:** the stack runs down the right edge of the screen. Each card shows **only an icon** (event type); new cards are added on top, up to ~6 visible with a "+N" tab **(guess)**.
+- **Timer ring:** a red outline around the card fills like a radial progress ring as the timeout runs down. Warnings with no timeout have no ring.
+- **Needs attention:** when only a third of the timeout is left, the card jiggles once every real-time second (independent of game speed).
+- **Tap a card:** a popup opens with the full story and the choices (Claim / Swap / Accept order / Pay repair, and so on), with what each costs and needs, e.g. "needs 2 free bench slots". **The game pauses while the popup is open.**
+- **Make a choice:** it applies, the card fills green with a tick, then fades away, and the cards above slide down to close the gap.
+- **Cancel:** closes the popup and resumes the game without choosing; the card stays with its timer running.
+- **Timeout:** the card fades away and the cards above slide down. An unanswered boiler breakdown defaults to losing heat.
+- **Warnings** (price spike, frost, heatwave, contract cut) have a single "Got it" choice that confirms the player has read them.
+- Good, bad and opportunity events use distinct icon colours.
+- Phone portrait: same stack, smaller icons; it collapses to a badge with a count if it would cover the benches **(guess)**.
 - Tray bubbles (section 3) stay for per-tray state. The alert stack is only for nursery-wide events.
+- Animations (jiggle, fill, fade, slide) are UI Toolkit transitions/USS, tuned in data, not code.
 
 ---
 
