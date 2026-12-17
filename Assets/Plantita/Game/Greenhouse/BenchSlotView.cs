@@ -86,10 +86,11 @@ namespace Plantita.Game.Greenhouse
 
             CurrentVisual = null;
 
-            // The sim only knows the interface; visuals live on the Unity-side asset. A mother plant shows as a finished plant.
+            // The sim only knows the interface; visuals live on the Unity-side asset.
             var species = (boundTray?.Species ?? boundMother?.Species) as SpeciesDefinition;
-            var stage = boundTray?.Stage ?? GrowthStage.Finished;
-            var prefab = species != null ? species.GetVisualPrefab(stage) : null;
+            GameObject prefab = null;
+            if (species != null)
+                prefab = boundTray != null ? species.GetVisualPrefab(boundTray.Stage) : species.MotherPlantVisual;
             if (prefab != null)
                 CurrentVisual = Instantiate(prefab, plantAnchor, worldPositionStays: false);
         }

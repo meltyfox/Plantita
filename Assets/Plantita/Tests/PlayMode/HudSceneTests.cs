@@ -141,6 +141,31 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator SourceTabs_SwitchWhatAnEmptySlotStarts_AndEachButtonShowsThatSourcesCost()
+        {
+            var withCuttings = nurseryRunner.Catalogue.First(s => s.CanPropagateFrom(Sim.Plants.PropagationSource.Cutting));
+            var withoutCuttings = nurseryRunner.Catalogue.First(s => !s.CanPropagateFrom(Sim.Plants.PropagationSource.Cutting));
+            stockPicker.Select(withCuttings, StockKind.Plug);
+
+            Click(hud.StockTray.TabFor(StockKind.MotherPlant));
+            yield return null;
+
+            Assert.That(stockPicker.Kind, Is.EqualTo(StockKind.MotherPlant));
+            Assert.That(stockPicker.Selected, Is.SameAs(withCuttings), "Switching source keeps the species.");
+            Assert.That(hud.StockTray.TabFor(StockKind.MotherPlant).ClassListContains("source-tab--selected"), Is.True);
+            Assert.That(hud.StockTray.ButtonFor(withCuttings).Q<Label>("cost").text, Is.EqualTo(HudText.Money(withCuttings.MotherPlantPrice)));
+            Assert.That(hud.StockTray.ButtonFor(withoutCuttings).ClassListContains("stock-button--unavailable"), Is.True);
+
+            Click(hud.StockTray.TabFor(StockKind.Plug));
+            yield return null;
+
+            Assert.That(stockPicker.Kind, Is.EqualTo(StockKind.Plug));
+            Assert.That(hud.StockTray.ButtonFor(withoutCuttings).ClassListContains("stock-button--unavailable"), Is.False);
+            Assert.That(hud.StockTray.ButtonFor(withCuttings).Q<Label>("cost").text,
+                Is.EqualTo(HudText.Money(StockTrayView.CostFor(withCuttings, StockKind.Plug))));
+        }
+
+        [UnityTest]
         public IEnumerator SupplierMotherPlantButton_SelectsAMotherPlant_AndClosesTheSupplier()
         {
             var species = nurseryRunner.Catalogue.First();
@@ -293,6 +318,106 @@ namespace Plantita.Tests.PlayMode
                 viewCamera.targetTexture = null;
                 cameraTarget.Release();
             }
+        }
+
+        private BenchSlotView TapNewPlugTray(out Sim.Plants.Tray tray)
+        {
+            var species = nurseryRunner.Catalogue.First();
+            var slot = greenhouse.Glasshouse.Slots.First(s => s.IsEmpty && s.LightFactor >= 1);
+            Assert.That(greenhouse.Glasshouse.TryPlaceFreeTray(slot.Coord, species, Sim.Plants.PropagationSource.Plug, 12), Is.True);
+            tray = slot.Tray;
+
+            // A tap on a growing tray waters it and makes it the inspected slot.
+            var view = greenhouse.GetSlotView(slot.Coord);
+            var screen = Camera.main.WorldToScreenPoint(view.transform.position + Vector3.up * 0.3f);
+            Assert.That(interaction.TryTendAt(screen), Is.True, "Tap did not hit the slot.");
+            return view;
+        }
+
+        private void GrowWateredUntil(Sim.Plants.Tray tray, System.Func<bool> done)
+        {
+            var coord = greenhouse.Glasshouse.Slots.First(s => s.Tray == tray).Coord;
+            for (var day = 0; day < 400 && !done(); day++)
+            {
+                greenhouse.Glasshouse.TryWater(coord);
+                RunDays(1);
+            }
+            Assert.That(done(), Is.True, "Tray never got there.");
+        }
+
+        private static bool IsShown(VisualElement element) => !element.ClassListContains("hidden");
+
+        [UnityTest]
+        public IEnumerator InspectorActions_FollowTheTraysStage_AndPotOnPotsItOn()
+        {
+            var view = TapNewPlugTray(out var tray);
+            yield return null;
+
+            Assert.That(hud.InspectedSlot, Is.SameAs(view));
+            Assert.That(IsShown(hud.SlotActions.Element), Is.True);
+            Assert.That(IsShown(hud.SlotActions.Water), Is.True);
+            Assert.That(IsShown(hud.SlotActions.PotOn), Is.False);
+            Assert.That(IsShown(hud.SlotActions.SellToBuyer), Is.False);
+
+            GrowWateredUntil(tray, () => tray.IsReadyToPotOn);
+            yield return null;
+
+            Assert.That(IsShown(hud.SlotActions.PotOn), Is.True);
+            Assert.That(IsShown(hud.SlotActions.Water), Is.False, "A tray waiting to be potted on isn't growing.");
+
+            Click(hud.SlotActions.PotOn);
+            yield return null;
+
+            Assert.That(tray.Stage, Is.EqualTo(Sim.Plants.GrowthStage.Finished));
+        }
+
+        [UnityTest]
+        public IEnumerator InspectorSellButtons_AreEnabledOnlyWhenSomeoneWantsTheTray()
+        {
+            var view = TapNewPlugTray(out var tray);
+            GrowWateredUntil(tray, () => tray.IsReadyToPotOn);
+            greenhouse.Glasshouse.TryPotOn(view.Slot.Coord);
+            GrowWateredUntil(tray, () => tray.IsReadyToSell);
+            yield return null;
+
+            Assert.That(IsShown(hud.SlotActions.SellToContract), Is.True);
+            Assert.That(IsShown(hud.SlotActions.SellToBuyer), Is.True);
+            Assert.That(hud.SlotActions.SellToContract.enabledSelf,
+                Is.EqualTo(nursery.Contracts.FindBestContractFor(tray.Species, tray.QualityStars) != null));
+            Assert.That(hud.SlotActions.SellToBuyer.enabledSelf,
+                Is.EqualTo(nursery.Buyer.FindLineFor(tray.Species, tray.QualityStars) != null));
+        }
+
+        [UnityTest]
+        public IEnumerator Bubble_ShowsDryOverADryTray_AndClearsOnceWatered()
+        {
+            var view = TapNewPlugTray(out var tray);
+            tray.Needs.Dry(1000);
+            yield return null;
+
+            Assert.That(hud.Bubbles.ShownAlertFor(view), Is.EqualTo(SlotAlert.Dry));
+            Assert.That(IsShown(hud.Bubbles.BubbleFor(view)), Is.True);
+            Assert.That(hud.Bubbles.BubbleFor(view).pickingMode, Is.EqualTo(PickingMode.Ignore), "Bubbles must not swallow taps.");
+
+            Click(hud.SlotActions.Water);
+            yield return null;
+
+            Assert.That(hud.Bubbles.ShownAlertFor(view), Is.Not.EqualTo(SlotAlert.Dry));
+        }
+
+        [UnityTest]
+        public IEnumerator WishList_ShowsEachOpenLineOfTheBuyersList()
+        {
+            Assert.That(nursery.Buyer.WishList.Count, Is.GreaterThan(0), "The buyer visits on the first Monday.");
+            Assert.That(hud.WishList.List.childCount, Is.EqualTo(nursery.Buyer.WishList.Count(l => !l.IsFilled)));
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator TopBar_ShowsTodaysOutsideTemperature()
+        {
+            yield return null;
+            Assert.That(Q<Label>("outside-temperature").text, Is.EqualTo(HudText.Temperature(nursery.Weather.OutsideTemperature)));
         }
 
         private static bool Contains(Rect outer, Rect inner) =>

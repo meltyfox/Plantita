@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Plantita.Editor.Import;
 using Plantita.Game.Economy;
 using Plantita.Game.Plants;
 using Plantita.Sim.Economy;
@@ -22,7 +21,10 @@ namespace Plantita.Tests.EditMode
             AssetDatabase.FindAssets("t:SpeciesDefinition", new[] { "Assets/Plantita/Content" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<SpeciesDefinition>(AssetDatabase.GUIDToAssetPath(guid)));
 
-        private static IEnumerable<string> ThirdPartyModelPaths() => SharedPaletteMaterials.FindModelPaths();
+        private const string ThirdPartyFolder = "Assets/ThirdParty";
+
+        private static IEnumerable<string> ThirdPartyModelPaths() =>
+            AssetDatabase.FindAssets("t:Model", new[] { ThirdPartyFolder }).Select(AssetDatabase.GUIDToAssetPath);
 
         [Test]
         public void EverySpecies_HasAVisualForEveryStage()
@@ -34,6 +36,13 @@ namespace Plantita.Tests.EditMode
             for (var stage = 0; stage < GrowthStages.Count; stage++)
                 Assert.That(definition.GetVisualPrefab((GrowthStage)stage), Is.Not.Null,
                     $"{definition.name} has no visual for {(GrowthStage)stage}.");
+        }
+
+        [Test]
+        public void EverySpecies_GrownFromCuttings_HasAMotherPlantVisual()
+        {
+            foreach (var definition in AllSpecies().Where(d => d.CanPropagateFrom(PropagationSource.Cutting)))
+                Assert.That(definition.MotherPlantVisual, Is.Not.Null, $"{definition.name} has no mother plant visual.");
         }
 
         [Test]
@@ -143,15 +152,15 @@ namespace Plantita.Tests.EditMode
         }
 
         [Test]
-        public void ThirdPartyModels_UseOnlySharedPaletteMaterials()
+        public void ThirdPartyModels_UseSharedMaterialAssets_NotTheirOwnEmbeddedCopies()
         {
+            // The import preset remaps each pack's materials to one shared asset, so a pack is retuned in one place.
             foreach (var path in ThirdPartyModelPaths())
             {
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 foreach (var material in model.GetComponentsInChildren<Renderer>().SelectMany(r => r.sharedMaterials))
-                    Assert.That(AssetDatabase.GetAssetPath(material), Does.StartWith(SharedPaletteMaterials.PaletteFolder),
-                        $"{path} uses {material.name}, which is not a shared palette material. " +
-                        "Run Plantita > Import > Use Shared Palette Materials For Quaternius Models.");
+                    Assert.That(AssetDatabase.GetAssetPath(material), Does.EndWith(".mat"),
+                        $"{path} uses its embedded {material.name}. Check the pack's import preset in Assets/Plantita/Editor/Import.");
             }
         }
     }

@@ -23,6 +23,9 @@ namespace Plantita.Tests.EditMode
 
         // Linear by default: satisfaction equals the level. Ignored while the matching Always flag is set.
         public bool AlwaysHappyWithWater = true;
+
+        /// <summary>With AlwaysHappyWithWater off, satisfaction rises linearly to 1 at this water level.</summary>
+        public double WaterLevelForFullSatisfaction = 1;
         public bool AlwaysHappyWithLight = true;
         public TemperatureRange TemperatureRange = new TemperatureRange(0, 10, 30, 40);
 
@@ -42,7 +45,7 @@ namespace Plantita.Tests.EditMode
         public double MinGerminationRate => MinGermination;
         public int GetPlantsPerSlot(GrowthStage stage) => PlantsPerSlot[(int)stage];
         public double WaterIntervalDays => WaterInterval;
-        public double GetWaterSatisfaction(double waterLevel) => AlwaysHappyWithWater ? 1 : waterLevel;
+        public double GetWaterSatisfaction(double waterLevel) => AlwaysHappyWithWater ? 1 : System.Math.Min(1, waterLevel / WaterLevelForFullSatisfaction);
         public double GetLightSatisfaction(double lightLevel) => AlwaysHappyWithLight ? 1 : lightLevel;
         public TemperatureRange Temperature => TemperatureRange;
         public int BasePrice => Base;

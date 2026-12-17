@@ -1,0 +1,49 @@
+namespace Plantita.Sim.Greenhouse
+{
+    /// <summary>The one thing a slot's bubble shows. Each slot shows only its most urgent alert.</summary>
+    public enum SlotAlert
+    {
+        None,
+        ReadyToSell,
+        ReadyToPotOn,
+        CuttingsReady,
+        Dry,
+        TooCold,
+        TooHot,
+        Thirsty,
+    }
+
+    public static class SlotAlerts
+    {
+        /// <summary>How far ahead a slot warns that it's about to dry out.</summary>
+        public const double ThirstyWarningDays = 1;
+
+        public static SlotAlert MostUrgent(BenchSlot slot)
+        {
+            if (slot == null || slot.IsEmpty)
+                return SlotAlert.None;
+
+            // A tray waiting to be sold or potted on has stopped growing, so its needs can't cost it anything:
+            // the waiting job is all that matters. A mother's ready cuttings go leggy, so they come first too.
+            if (slot.Tray != null && slot.Tray.IsReadyToSell)
+                return SlotAlert.ReadyToSell;
+            if (slot.Tray != null && slot.Tray.IsReadyToPotOn)
+                return SlotAlert.ReadyToPotOn;
+            if (slot.Mother != null && slot.Mother.HasCuttingsReady)
+                return SlotAlert.CuttingsReady;
+
+            // Needs that are slowing growth right now, then the warning before one does.
+            var needs = slot.Needs;
+            if (needs.IsDry)
+                return SlotAlert.Dry;
+            if (needs.IsTooCold)
+                return SlotAlert.TooCold;
+            if (needs.IsTooHot)
+                return SlotAlert.TooHot;
+            if (needs.WillBeDryWithin(ThirstyWarningDays))
+                return SlotAlert.Thirsty;
+
+            return SlotAlert.None;
+        }
+    }
+}

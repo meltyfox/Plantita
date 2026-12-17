@@ -1540,6 +1540,7 @@ MonoBehaviour:
   contractCardTemplate: {fileID: 9197481963319205126, guid: 612e7071dc5a6b64695eb1b26370bdcc, type: 3}
   stockButtonTemplate: {fileID: 9197481963319205126, guid: 8d564842cdbb9b14aac9a2859bcddf27, type: 3}
   shopItemTemplate: {fileID: 9197481963319205126, guid: 097fa0615c7705b4f94f6499a0e775fd, type: 3}
+  wishLineTemplate: {fileID: 9197481963319205126, guid: 0b6c1f0e2d7a4c1b9b8e6f5a4d3c2b1a, type: 3}
   toastSeconds: 2.5
 --- !u!114 &960060723
 MonoBehaviour:
@@ -2347,6 +2348,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Greenhouse.GreenhouseCameraFit
   focus: {fileID: 1694120833}
   framedForAspect: 1.7777778
+  narrowScreenPullBack: 0.8
+  portraitFocusHeight: 0.4
 --- !u!1 &1921989969
 GameObject:
   m_ObjectHideFlags: 0
@@ -2466,7 +2469,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 378ddc1b1997b884e8607b67792934f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Greenhouse.StockPicker
-  selected: {fileID: 11400000, guid: 4fb5f7fb08705274eb437a1c5e9adf65, type: 2}
+  selected: {fileID: 11400000, guid: 82e82d9de5216cf4b9923d11a10bf497, type: 2}
+  kind: 0
 --- !u!114 &1950913302
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2566,11 +2570,15 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: cd42aff9d7a0aa6439cc431e924d8148, type: 2}
   climate: {fileID: 11400000, guid: 2f5fa2cee91941878b52a72b76a2c69e, type: 2}
   catalogue:
-  - {fileID: 11400000, guid: 4fb5f7fb08705274eb437a1c5e9adf65, type: 2}
-  - {fileID: 11400000, guid: c071686198e18294e9555d4c9f0b3e49, type: 2}
-  - {fileID: 11400000, guid: b928bcd02795e6543a81e055eaee89b8, type: 2}
-  - {fileID: 11400000, guid: c0bad6e36faaf2b4294c13690c3fb63c, type: 2}
-  - {fileID: 11400000, guid: 9f7345322cf8bd446a5c3801bf5855e5, type: 2}
+  - {fileID: 11400000, guid: 82e82d9de5216cf4b9923d11a10bf497, type: 2}
+  - {fileID: 11400000, guid: 2df8e061460aea84e9c47b2913e538ac, type: 2}
+  - {fileID: 11400000, guid: d1bbf66026d073f4285674e395d5af37, type: 2}
+  - {fileID: 11400000, guid: 13b0ba7cbef66654d9e404b6d37ae482, type: 2}
+  - {fileID: 11400000, guid: 02711cb328a59df40851b6ba20dae047, type: 2}
+  - {fileID: 11400000, guid: e76568f6774981248b63842ed4fe8b9d, type: 2}
+  - {fileID: 11400000, guid: 01abc0ec08904194aa2884c78987b53c, type: 2}
+  - {fileID: 11400000, guid: ed7930856f0db6341b2456d81cc0da11, type: 2}
+  - {fileID: 11400000, guid: 870315c14cbbe004fae4031dba1faf65, type: 2}
   seed: 2026
 --- !u!1 &2058911066
 GameObject:

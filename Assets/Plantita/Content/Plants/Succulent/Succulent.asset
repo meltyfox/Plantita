@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26fbba5a8625f3d4892ffa22972b040f, type: 3}
+  m_Name: Succulent
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Plants.SpeciesDefinition
+  displayName: Succulents
+  tier: 1
+  stages:
+  - days: 28
+    plantsPerSlot: 24
+    visualPrefab: {fileID: 2346325193227072129, guid: 04aee46c6a35d3f439dd408f63d2b933, type: 3}
+  - days: 28
+    plantsPerSlot: 24
+    visualPrefab: {fileID: 4142918915099882829, guid: c10439c258815ea429035c7f8aafc706, type: 3}
+  - days: 35
+    plantsPerSlot: 24
+    visualPrefab: {fileID: 606551005992388371, guid: 4c492fcb20878c64aa6f9025ca7d6f40, type: 3}
+  - days: 0
+    plantsPerSlot: 24
+    visualPrefab: {fileID: 6920815524362761618, guid: a7ccb509c6a79b84782e72b33a12972f, type: 3}
+  fromPlugs: 1
+  fromSeed: 0
+  fromCuttings: 1
+  germinationDays: 21
+  minGerminationRate: 0.6
+  waterIntervalDays: 10
+  waterSatisfaction:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.2
+      inSlope: 0
+      outSlope: 5.333333
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.15
+      value: 1
+      inSlope: 5.333333
+      outSlope: 0
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: -0
+      outSlope: 0
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  lightSatisfaction:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 1.25
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.8
+      value: 1
+      inSlope: 1.25
+      outSlope: 0
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: -0
+      outSlope: 0
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  chillTemperature: 5
+  comfortTemperature: {x: 10, y: 27}
+  heatLimitTemperature: 38
+  basePrice: 250
+  plugPrice: 70
+  seedTrayPrice: 200
+  motherPlantPrice: 1200
+  pottingOnCostPerPlant: 35
+  cuttingsPerHarvest: 24
+  daysBetweenCuttings: 21
+  motherPlantVisual: {fileID: 3447664158674244984, guid: 97f0eefdb0cf1e64abc9b60ba932b3b5, type: 3}
+  icon: {fileID: 2800000, guid: 19233ea5147ee7a4daf6a9f42522055f, type: 3}
+  iconModel: {fileID: 3447664158674244984, guid: 97f0eefdb0cf1e64abc9b60ba932b3b5, type: 3}

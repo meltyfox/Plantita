@@ -18,6 +18,7 @@ namespace Plantita.Game.Hud
         private string moneyText = "";
         private string reputationText = "";
         private string dayText = "";
+        private string outsideTemperatureText = "";
         private float dayProgress;
         private string inspectorTitle = "";
         private string inspectorDetail = "";
@@ -31,6 +32,7 @@ namespace Plantita.Game.Hud
         [CreateProperty] public string MoneyText { get => moneyText; set => Set(ref moneyText, value); }
         [CreateProperty] public string ReputationText { get => reputationText; set => Set(ref reputationText, value); }
         [CreateProperty] public string DayText { get => dayText; set => Set(ref dayText, value); }
+        [CreateProperty] public string OutsideTemperatureText { get => outsideTemperatureText; set => Set(ref outsideTemperatureText, value); }
 
         /// <summary>0 to 100, for a ProgressBar.</summary>
         [CreateProperty] public float DayProgress { get => dayProgress; set => Set(ref dayProgress, value); }

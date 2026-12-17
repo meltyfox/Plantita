@@ -61,7 +61,7 @@ namespace Plantita.Game.Hud
                 Element.EnableInClassList(OfferClass, !accepted);
                 rewardLabel.text = accepted
                     ? $"{HudText.Money(Contract.PricePerPlant)} each"
-                    : $"{HudText.Money(Contract.TotalValue)} · tap to accept";
+                    : HudText.Money(Contract.TotalValue);
                 shownDelivered = -1;
                 shownDays = -1;
             }
@@ -78,7 +78,7 @@ namespace Plantita.Game.Hud
             if (shownDays != days)
             {
                 shownDays = days;
-                deadlineLabel.text = HudText.Days(days);
+                deadlineLabel.text = accepted ? HudText.Days(days) : $"tap to accept · {HudText.Days(days)}";
             }
 
             var fraction = accepted ? Mathf.Clamp01((float)days / Contract.DeliveryIntervalDays) : 1f;

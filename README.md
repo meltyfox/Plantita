@@ -19,7 +19,7 @@ Code is organised by feature, with one assembly per layer:
 | `Assets/Plantita/Tests/EditMode` | `Plantita.Tests.EditMode` | Fast tests of the sim core, run without entering Play Mode. |
 | `Assets/Plantita/Tests/PlayMode` | `Plantita.Tests.PlayMode` | Smoke tests that need the player loop. |
 | `Assets/Plantita/Content` | | Data and art per feature, such as species definitions with their stage prefabs and materials. |
-| `Assets/Plantita/Scenes` | | Scenes. `Greenhouse` is the game scene (first in the build list); `Sandbox/` holds test scenes for single systems. |
+| `Assets/Plantita/Scenes` | | Scenes. `Greenhouse` is the game scene (first in the build list). |
 | `Assets/ThirdParty` | | Imported CC0 asset packs, with a README per pack giving source and licence. |
 | `Assets/Settings` | | URP pipeline and renderer assets. |
 
@@ -27,19 +27,17 @@ Dependencies point one way: `Game` and `Editor` depend on `Sim`, never the rever
 
 ## Playing the greenhouse
 
-Open `Assets/Plantita/Scenes/Greenhouse.unity` and press Play. Pick a seed in the tray at the bottom, then click or tap a bed: an empty bed is planted (and the seed paid for), a growing plant is watered, and a grown plant is harvested with a 1 to 3 star quality. Dry (light brown) soil means the plant is thirsty and growing slower. The front row is in full sun, the middle row is part shade and the back row is shaded.
+Open `Assets/Plantita/Scenes/Greenhouse.unity` and press Play. You run a houseplant nursery: twelve bench slots under glass, front row in full sun and the back row shadier. A day lasts three seconds, weeks have seven days and seasons thirteen weeks; the top bar shows money, reputation, today's outside temperature and the date, with pause, normal and fast buttons (**Space**, **1** and **3** on a keyboard).
 
-Customers post orders on the board: a species, a quantity, a minimum star rating and a deadline. A harvest goes to the best-paying order it qualifies for automatically; anything no order wants sells at the species' price. Filled orders raise reputation, missed ones lower it, and higher reputation brings bigger orders. Bamboo and Tomato are bought in the **Shop**. The top bar shows money, reputation and the day, with pause, normal and fast buttons (**Space**, **1** and **3** on a keyboard). The HUD switches to a single-column layout on a portrait phone.
+Pick a species and a source in the tray at the bottom (**Plugs**, **Seed** or **Mother plant**; greyed-out species can't be grown that way), then click or tap an empty slot to start it. A tray grows through propagating, liner, finished and overgrown. Tapping a tray waters it; selecting it shows its needs and the actions that apply: water, pot on (when a liner tray is full, which pays for pots and thins it out), take cuttings (from a mother plant, into the nearest free slot) and sell. Bubbles over the slots flag the most urgent job: ready to sell, ready to pot on, cuttings ready, dry, too cold, too hot, or thirsty a day before it dries. Water, light and temperature each affect growth, and the weakest of them sets the pace.
 
-Tuning lives in ScriptableObjects and can be edited during Play: species in `Content/Plants/<Species>/<Species>.asset` (growth, needs, seed cost, sell price, unlock cost) and money, orders and day length in `Content/Economy/EconomySettings.asset`. Species icons are rendered from the 3D models with **Plantita > Content > Render Species Icons**.
+Finished trays sell to a supermarket contract (offers appear on the board; tap one to accept, then deliver the plants per delivery before each deadline) or to the shop buyer, who visits each Monday with a wish list of species, quantities and minimum stars. Missed deliveries cost reputation. The game starts with a pothos mother plant and a tray of its cuttings. The HUD switches to a single-column layout on a portrait phone.
+
+Tuning lives in ScriptableObjects and can be edited during Play: species in `Content/Plants/<Species>/<Species>.asset` (tier, stage lengths, plants per slot, sources, needs curves, temperature range and prices) and money, contracts, the buyer, weather and heating in `Content/Economy/EconomySettings.asset`. Species icons are rendered from the 3D models with **Plantita > Content > Render Species Icons**.
 
 ## Adding third-party models
 
-Models go under `Assets/ThirdParty/<Author>/`. Anything under `Assets/ThirdParty/Quaternius/` picks up the `Editor/Import/QuaterniusModelImport` preset on import (Preset Manager filter). Then run **Plantita > Import > Use Shared Palette Materials For Quaternius Models** so the model uses the shared colour materials in `Quaternius/Palette`. The EditMode content tests fail if either step was missed.
-
-## Trying the sim on its own
-
-Open `Assets/Plantita/Scenes/Sandbox/PlantGrowth.unity` and press Play. A basil plant grows from seed to mature in one minute of sim time. **Space** pauses, **1** is normal speed and **3** is triple speed. Edit `Content/Plants/Basil/Basil.asset` during Play and the plant picks up the new stage lengths on the next tick.
+Models go under `Assets/ThirdParty/<Author>/<Pack>/`, with a README giving the source and licence. Anything under `Assets/ThirdParty/IsaLousberg/HousePlants/` picks up the `Editor/Import/HousePlantsModelImport` preset on import (Preset Manager filter), which scales the models and points their material at the pack's shared `Palette/HousePlants.mat`. A new pack needs its own preset and Preset Manager entry the same way. The EditMode content tests fail if a model keeps its own embedded material.
 
 ## Running the tests
 

@@ -19,6 +19,10 @@ namespace Plantita.Game.Hud
         Bag,
         Clock,
         Close,
+        Snowflake,
+        Flame,
+        Pot,
+        Scissors,
     }
 
     /// <summary>
@@ -206,6 +210,62 @@ namespace Plantita.Game.Hud
                     painter.LineTo(P(0.76f, 0.76f));
                     painter.MoveTo(P(0.76f, 0.24f));
                     painter.LineTo(P(0.24f, 0.76f));
+                    painter.Stroke();
+                    break;
+
+                case Glyph.Snowflake:
+                    painter.lineWidth = size * 0.09f;
+                    for (var i = 0; i < 3; i++)
+                    {
+                        var angle = Mathf.Deg2Rad * (90 + i * 60);
+                        var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * size * 0.42f;
+                        painter.BeginPath();
+                        painter.MoveTo(P(0.5f, 0.5f) - direction);
+                        painter.LineTo(P(0.5f, 0.5f) + direction);
+                        painter.Stroke();
+                    }
+                    break;
+
+                case Glyph.Flame:
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.5f, 0.05f));
+                    painter.BezierCurveTo(P(0.6f, 0.3f), P(0.84f, 0.42f), P(0.82f, 0.66f));
+                    painter.BezierCurveTo(P(0.8f, 0.86f), P(0.66f, 0.95f), P(0.5f, 0.95f));
+                    painter.BezierCurveTo(P(0.3f, 0.95f), P(0.16f, 0.84f), P(0.18f, 0.64f));
+                    painter.BezierCurveTo(P(0.2f, 0.48f), P(0.32f, 0.42f), P(0.34f, 0.28f));
+                    painter.BezierCurveTo(P(0.42f, 0.36f), P(0.44f, 0.44f), P(0.42f, 0.52f));
+                    painter.BezierCurveTo(P(0.56f, 0.4f), P(0.56f, 0.22f), P(0.5f, 0.05f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    break;
+
+                case Glyph.Pot:
+                    RoundedBar(painter, P(0.14f, 0.32f), P(0.86f, 0.46f));
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.2f, 0.46f));
+                    painter.LineTo(P(0.8f, 0.46f));
+                    painter.LineTo(P(0.7f, 0.9f));
+                    painter.LineTo(P(0.3f, 0.9f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    painter.lineWidth = size * 0.07f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.5f, 0.3f));
+                    painter.BezierCurveTo(P(0.5f, 0.2f), P(0.6f, 0.1f), P(0.74f, 0.1f));
+                    painter.Stroke();
+                    break;
+
+                case Glyph.Scissors:
+                    painter.lineWidth = size * 0.08f;
+                    Circle(painter, P(0.28f, 0.74f), size * 0.13f);
+                    painter.Stroke();
+                    Circle(painter, P(0.72f, 0.74f), size * 0.13f);
+                    painter.Stroke();
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.36f, 0.63f));
+                    painter.LineTo(P(0.76f, 0.1f));
+                    painter.MoveTo(P(0.64f, 0.63f));
+                    painter.LineTo(P(0.24f, 0.1f));
                     painter.Stroke();
                     break;
             }

@@ -49,6 +49,10 @@
     margin: 0 0 6px 2px;
 }
 
+#hud-root .panel__title--section {
+    margin-top: 8px;
+}
+
 #hud-root .glyph {
     width: 20px;
     height: 20px;
@@ -61,6 +65,8 @@
 #hud-root .glyph--sun { --glyph-color: rgb(232, 179, 60); }
 #hud-root .glyph--drop { --glyph-color: rgb(74, 155, 209); }
 #hud-root .glyph--leaf { --glyph-color: rgb(94, 156, 90); }
+#hud-root .glyph--clock { --glyph-color: rgb(104, 124, 108); }
+#hud-root .glyph--pot { --glyph-color: rgb(212, 124, 84); }
 
 #hud-root .species-icon {
     width: 44px;
@@ -191,12 +197,16 @@
     padding: 0;
 }
 
+#hud-root .stat__value--small {
+    font-size: 16px;
+}
+
 #hud-root .stat--day {
     margin-right: 0;
 }
 
 #hud-root .day {
-    width: 120px;
+    width: 190px;
 }
 
 #hud-root .day__label {
@@ -390,6 +400,50 @@
     -unity-text-align: middle-right;
 }
 
+#hud-root .wish-list {
+    flex-direction: column;
+}
+
+/* ---------- Bubbles over slots ---------- */
+
+#hud-root .bubble-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Positioned by its bottom tip: left/top come from the slot's screen point, translate centres it above. */
+#hud-root .bubble {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    translate: -50% -100%;
+    border-radius: 17px;
+    border-width: 2px;
+    border-color: var(--paper-edge);
+    background-color: var(--paper-solid);
+    align-items: center;
+    justify-content: center;
+}
+
+#hud-root .bubble .glyph {
+    width: 20px;
+    height: 20px;
+}
+
+#hud-root .bubble--readytosell .glyph { --glyph-color: rgb(226, 169, 59); }
+#hud-root .bubble--readytopoton .glyph { --glyph-color: rgb(212, 124, 84); }
+#hud-root .bubble--cuttingsready .glyph { --glyph-color: rgb(94, 156, 90); }
+#hud-root .bubble--thirsty .glyph { --glyph-color: rgb(74, 155, 209); }
+#hud-root .bubble--dry { background-color: rgb(253, 238, 232); border-color: var(--rose); }
+#hud-root .bubble--dry .glyph { --glyph-color: rgb(217, 100, 91); }
+#hud-root .bubble--toocold { background-color: rgb(232, 242, 250); border-color: var(--water); }
+#hud-root .bubble--toocold .glyph { --glyph-color: rgb(74, 155, 209); }
+#hud-root .bubble--toohot { background-color: rgb(253, 238, 232); border-color: var(--terracotta); }
+#hud-root .bubble--toohot .glyph { --glyph-color: rgb(212, 124, 84); }
+
 /* ---------- Bottom: inspector and seed tray ---------- */
 
 #hud-root .bottom {
@@ -466,9 +520,82 @@
     display: none;
 }
 
-#hud-root .stock-tray {
+#hud-root .slot-actions {
     flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+#hud-root .action-button {
+    flex-direction: row;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px 0 7px;
+    margin: 0 5px 0 0;
+    border-radius: 8px;
+    background-color: var(--leaf-light);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+#hud-root .action-button:hover {
+    background-color: rgb(207, 228, 192);
+}
+
+#hud-root .action-button:disabled {
+    opacity: 0.45;
+}
+
+#hud-root .action-button .glyph {
+    width: 16px;
+    height: 16px;
+    margin-right: 5px;
+}
+
+#hud-root .action-button Label {
+    margin: 0;
+    padding: 0;
+}
+
+#hud-root .stock-panel {
+    flex-direction: column;
+    flex-shrink: 1;
+    min-width: 0;
     padding: 6px;
+}
+
+#hud-root .source-tabs {
+    flex-direction: row;
+    margin: 0 3px 4px 3px;
+}
+
+#hud-root .source-tab {
+    height: 26px;
+    padding: 0 12px;
+    margin-right: 4px;
+    border-radius: 13px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--ink-soft);
+}
+
+#hud-root .source-tab:hover {
+    background-color: var(--leaf-light);
+}
+
+#hud-root .source-tab--selected,
+#hud-root .source-tab--selected:hover {
+    background-color: var(--leaf);
+    color: rgb(255, 255, 255);
+}
+
+#hud-root .stock-tray {
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+#hud-root .stock-tray .unity-scroll-view__content-container {
+    flex-direction: row;
 }
 
 #hud-root .stock-button {
@@ -505,6 +632,9 @@
     -unity-font-style: bold;
     margin: 4px 0 0 0;
     padding: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 #hud-root .stock-button__cost {
@@ -526,6 +656,10 @@
 
 #hud-root .stock-button--cant-afford .stock-button__cost Label {
     color: var(--rose);
+}
+
+#hud-root .stock-button--unavailable {
+    opacity: 0.4;
 }
 
 /* ---------- Toast ---------- */
@@ -688,8 +822,33 @@
     margin-right: 8px;
 }
 
+#hud-root.portrait .stat__value {
+    font-size: 17px;
+}
+
+/* The day stat takes whatever the bar has left, so the money figure never gets pushed off the edge. */
 #hud-root.portrait .day {
-    width: 92px;
+    width: auto;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-right: 0;
+}
+
+#hud-root.portrait .day__label {
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#hud-root.portrait .stat__value--small {
+    font-size: 12px;
+}
+
+#hud-root.portrait .stat__icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
 }
 
 #hud-root.portrait .controls {
@@ -739,6 +898,18 @@
     font-size: 13px;
 }
 
+/* The buyer's lines share the contracts' two-up grid, so the board stays short enough to leave the benches clear. */
+#hud-root.portrait .wish-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+#hud-root.portrait .panel__title--section {
+    margin-top: 2px;
+    margin-bottom: 3px;
+}
+
 #hud-root.portrait .bottom {
     flex-direction: column;
     align-items: stretch;
@@ -765,17 +936,24 @@
     width: 48%;
 }
 
-#hud-root.portrait .stock-tray {
-    justify-content: space-between;
+#hud-root.portrait .stock-panel {
     padding: 4px;
 }
 
+#hud-root.portrait .source-tabs {
+    margin-bottom: 2px;
+}
+
 #hud-root.portrait .stock-button {
-    width: auto;
-    flex-grow: 1;
-    flex-basis: 0;
-    height: 84px;
+    width: 68px;
+    height: 78px;
     margin: 0 1px;
+}
+
+#hud-root.portrait .action-button {
+    height: 28px;
+    padding: 0 8px 0 6px;
+    margin-right: 4px;
 }
 
 #hud-root.portrait .stock-button__icon {
@@ -785,6 +963,18 @@
 
 #hud-root.portrait .stock-button__name {
     font-size: 12px;
+}
+
+/* Portrait beds are small; full-size bubbles would hide the tray behind them. */
+#hud-root.portrait .bubble {
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+}
+
+#hud-root.portrait .bubble .glyph {
+    width: 13px;
+    height: 13px;
 }
 
 #hud-root.portrait .toast {
