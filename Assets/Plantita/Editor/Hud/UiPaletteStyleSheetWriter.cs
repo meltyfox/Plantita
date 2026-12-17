@@ -36,7 +36,8 @@ namespace Plantita.Editor.Hud
 
             var path = AssetDatabase.GetAssetPath(palette.GeneratedStyleSheet);
             var uss = palette.ToUss();
-            if (File.Exists(path) && File.ReadAllText(path) == uss)
+            // Line endings are ignored: git may check the file out with CRLF.
+            if (File.Exists(path) && File.ReadAllText(path).Replace("\r\n", "\n") == uss)
                 return false;
 
             File.WriteAllText(path, uss);
