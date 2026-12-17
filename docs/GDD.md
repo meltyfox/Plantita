@@ -7,7 +7,7 @@
 **Working title:** Plantita
 
 **Goal:** a small, polished Unity sim built solo that shows a studio clean, data-driven Unity architecture, not just a playable toy. M0 to M3 are done (~3.5 weeks); about 4 weeks remain **(guess: part-time, ~15 to 20 h/week)**.
-**Engine target:** Unity 6.7 LTS, URP, C#, Rider. New Input System. 3D low-poly, angled top-down camera.
+**Engine target:** Unity 6.7 LTS, URP, C#, Rider. New Input System. 3D low-poly, perspective camera at a 45° yaw for an old-isometric-sim feel.
 **Art:** free CC0 assets (see section 10). No custom art beyond simple kitbashing.
 
 ### Who this is for
@@ -58,7 +58,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 **Unlocking species (decided):** a new game starts with Pothos and Succulents (fast, cheap, forgiving). The others arrive in tier groups as the nursery grows: Snake Plant, Yucca and Cactus; then Peace Lily, ZZ Plant and Monstera; then Moth Orchid. See section 7b for how tiers are earned.
 
-**Batches, not single plants:** each bench slot holds a **tray of one species**, and how many fit depends on the species and pot size: e.g. 24 Succulent or Cactus pots, 12 Pothos or Snake Plant liners, 8 Peace Lilies, Orchids or ZZ Plants, 4 finished Monsteras or Yuccas (**guess**, tuned per species). Potting on to a bigger pot can drop a slot's count, so the overflow needs a free slot. A commercial nursery grows in batches, it keeps tap counts sane, and the sim treats a tray as one growing unit with a count. 500+ plants in the stress test means ~100 trays.
+**Batches, not single plants:** each bench slot holds a **tray of one species**. A tray has two sizes: one while rooting and as young plants, and one once finished (and overgrown), because a tray only changes its count when it's potted on. The young size is twice the finished size, so potting on always fills exactly two trays: Pothos, Yucca and Monstera 8 young / 4 finished; Snake Plant, ZZ Plant, Peace Lily and Orchid 12 / 6; Succulent and Cactus 24 / 24 (potting on stays in the slot). Each stage model shows one plant per plant in a full tray, and a tray that loses plants (seed that didn't come up, a part sale) shows the gaps. A commercial nursery grows in batches, it keeps tap counts sane, and the sim treats a tray as one growing unit with a count. 500+ plants in the stress test means roughly 50 to 80 trays **(guess, depends on the species mix)**.
 
 ---
 

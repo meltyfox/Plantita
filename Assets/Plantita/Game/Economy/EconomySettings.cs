@@ -54,7 +54,7 @@ namespace Plantita.Game.Economy
         [SerializeField, Min(1)] private int maxContractDeliveries = 4;
 
         [Tooltip("Most plants per delivery at zero reputation.")]
-        [SerializeField, Min(1)] private int baseContractPlantsPerDelivery = 24;
+        [SerializeField, Min(1)] private int baseContractPlantsPerDelivery = 16;
 
         [Tooltip("Extra plants per delivery per point of reputation.")]
         [SerializeField, Min(0)] private float contractPlantsPerReputation = 1;
@@ -67,7 +67,7 @@ namespace Plantita.Game.Economy
 
         [Header("Independent buyer")]
         [SerializeField, Min(0)] private int buyerWishListLines = 2;
-        [SerializeField, Min(1)] private int buyerMaxPlantsPerLine = 12;
+        [SerializeField, Min(1)] private int buyerMaxPlantsPerLine = 8;
         [SerializeField, Min(0)] private int reputationGainPerWishListLineFilled = 1;
 
         public int StartingMoney => startingMoney;
