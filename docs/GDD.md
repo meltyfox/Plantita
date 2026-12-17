@@ -381,7 +381,7 @@ Also checked: [Alestes House Plants pack](https://alestes.itch.io/houseplantpack
 9. **Goals and failure:** sandbox with nursery tiers and no time limit; going bust offers a Fresh Start in the same save instead of a game over.
 10. **Mother stock:** once mature enough to give cuttings it can't die; neglect makes it Stressed, which pauses cuttings until it recovers.
 11. **Events:** good and bad nursery events (free plants, swaps, discounts, price spikes) in a timed alert stack on the right; a weekly market visit gives guaranteed small sales.
-12. **Progression:** four tiers earned by reputation with buyers and suppliers plus facility upgrades; species unlock in groups (Pothos and Succulents / Snake Plant, Yucca, Cactus / Peace Lily, ZZ, Monstera / Orchid).
+12. **Progression:** four tiers earned by reputation with buyers and suppliers plus facility upgrades; species unlock in groups (Pothos and Succulents / Snake Plant, Yucca, Cactus / Peace Lily, ZZ, Monstera / Orchid). Supermarket contracts unlock at tier 2 (Market Grower).
 
 ## 12. Open questions
 None right now.
