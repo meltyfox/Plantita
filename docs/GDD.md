@@ -76,14 +76,15 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 **Pacing tools so it doesn't feel like waiting:**
 - **Weekly summary** at each Monday dawn: income by channel, costs (energy, wages, supplies), profit, cash, what's ready next week, energy price forecast. Shown as a non-blocking card at 1x/3x; pauses only if the player turns that on.
-- **Auto-pause events** (each toggleable): contract offer, batch ready to sell, a tray thirsty or chilled, energy price spike, frost warning, mother stock ready for cuttings.
+- **Tray bubbles, no pause:** a small icon bubble floats above a tray when it's ready to sell, thirsty, too dry, cold, overheated, or (for mother stock) ready for cuttings. The game never pauses for these, so the player is interrupted less. Several needs on one tray show the most urgent first.
+- **Auto-pause, business events only** (each toggleable): new contract offer, energy price spike, frost warning.
 - **Calendar HUD:** "Week 12 · Tue · Spring, Year 1", outside temperature and today's energy price.
 
 ---
 
 ## 4. Core loop
 
-**Moment to moment (seconds):** tap trays to water, pot on, take cuttings or move them; check thirsty/chilled icons; drag a finished tray to a sales channel.
+**Moment to moment (seconds):** tap trays to water, pot on, take cuttings or move them; read the bubbles over trays (ready, thirsty, dry, cold, hot, cuttings ready); drag a finished tray to a sales channel.
 
 **Week to week (~21 s):**
 1. Read the weekly summary and the contract board.
