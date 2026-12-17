@@ -126,9 +126,15 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 | Channel | Price vs. base | Speed | How it works | Unlock |
 |---|---|---|---|---|
-| **Supermarket contract** | ×1.0 (margins from the table: 6 to 22%) | Fastest: paid on delivery | Contract board: "40 Pothos, 2★+, every 2 weeks for 8 weeks". Short-delivery penalty and reputation hit. Built on the existing `Order`/`OrderBoard`. | Start |
-| **Independent shop buyers** | ×1.6 **(guess)** | 1 to 2 weeks | A buyer visits weekly with a wish list; you sell from stock on the "dispatch bench". Pays at the visit. Needs a van to reach more than one buyer. | Start (one local buyer) |
-| **Direct to customer** | ×2.5 **(guess)**, more for orchids in flower and 3★ | Slowest: a few plants a day | Plants sit on a display bench and sell gradually by daily demand (higher at weekends, in spring and at Christmas). Unsold stock keeps costing heat and water and slowly loses quality. | Market stall upgrade; web shop later |
+| **Supermarket contract** | ×1.0 (margins from the table: 6 to 22%) | Fastest: paid on delivery | Contract board: "40 Pothos, 2★+, every 2 weeks for 8 weeks". Deliveries are collected from the **stock room**. Short-delivery penalty and reputation hit. Built on the existing `Order`/`OrderBoard`. | Start |
+| **Independent shop buyers** | ×1.6 **(guess)** | 1 to 2 weeks | A buyer visits weekly with a wish list; you sell from the **stock room**. Pays at the visit. A van adds more local buyers. | Start (one local buyer) |
+| **Direct to customer** | ×2.5 **(guess)**, more for orchids in flower and 3★ | Slowest: a few plants a day | Your own **plant shop**: move mature plants onto its shelves and they sell gradually by daily footfall (higher at weekends, in spring and at Christmas). Unsold stock keeps costing heat and water and slowly loses quality. Web advertising raises footfall. | Unlock the shop room by saving up for it |
+
+**Rooms (where finished plants go):**
+- **Glasshouse:** benches where everything grows. Plugs, seed and cuttings are planted straight into bench slots (no inventory).
+- **Stock room:** finished plants waiting for a supermarket collection or a shop buyer's visit. It has a fixed number of tray slots (expandable). Plants there don't grow, but still need water, so the slots are a short-term buffer, not free storage. Move a finished tray here with a drag or the tray's "Move to stock" action.
+- **Plant shop:** an empty room next to the glasshouse that the player unlocks for a one-off cost **(guess: £3,000)**. Mature plants are moved onto its shelves and sell to walk-in customers at direct prices. It starts small; shelves, a till upgrade and advertising raise capacity and footfall.
+- All three rooms are visible in one scene so the player can see stock flow from bench to stock room or shop.
 
 **Stock ageing:** a finished tray stays "prime" for a few weeks, then becomes overgrown and loses one star per few weeks unless potted on to a larger, more valuable size. This stops hoarding for the direct channel from being free.
 
@@ -182,7 +188,7 @@ Small, fiction-tied sources of free plants and cash, so a player who's short of 
 
 ### Weekly market visit
 - Every Saturday the local market lets you sell up to 6 plants **(guess)** from your benches at independent-shop prices, with no upgrade needed. It's guaranteed income for a struggling nursery.
-- The **Market stall** upgrade turns this into full direct sales: a bigger pitch, direct prices and weekend demand.
+- Once the **plant shop** is open, the market visit stays available as an extra outlet.
 - The market is also where community swaps surface (below).
 
 ### Events
@@ -242,9 +248,12 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 | | Second glasshouse | £6,000 | A second zone with its own climate (e.g. a cool orchid house) |
 | **Supply** | Propagation room | £1,800 | Cuttings root faster and fail less |
 | | Mother stock plants | per species | Free cuttings every few weeks |
-| **Sales** | Van | £2,000 | Reach more independent buyers |
-| | Market stall | £800 | Upgrades the free weekly market visit to full direct sales (weekends) |
-| | Web shop | £2,500 | Direct sales every day; packaging cost per plant |
+| **Sales** | Van | £2,000 | Adds more local independent buyers |
+| | Stock room shelving | £400 | +tray slots in the stock room |
+| | Open the plant shop | £3,000 | Unlocks the empty shop room for direct sales |
+| | Shop shelves | £500 | +plants on display in the shop |
+| | Web advertising | £300/season | Raises shop footfall (more direct sales per day) |
+| | Local press and signage | £600 | Permanent small footfall boost |
 | | Supermarket account tier | reputation | Bigger, longer contracts |
 | **Staff** | Nursery hand | £/week | Waters and pots on one zone automatically |
 | | Sales assistant | £/week | Auto-sells to the best channel by your rules |
@@ -290,12 +299,12 @@ All upgrades are ScriptableObject definitions with costs and effect modifiers, s
 |---|---|---|---|---|
 | M0 to M3 | Done | ~3.5 wk | Project, CI, sim clock, needs and quality, grid, wallet, orders, UI Toolkit HUD | (see v0.2) |
 | **M4** | Nursery core rework | 1.25 wk | Calendar and seasons, 3-second days, trays, temperature need, five species retuned with new models, propagation sources (plug, cutting, seed), potting on, supermarket contracts, one independent buyer | Refactoring a live codebase under tests, data-driven content migration, asset integration |
-| **M5** | Costs and spending | 1.5 wk | Energy market and heating bill, weekly summary, overheads, weekly market and direct sales (market stall), events with the alert stack (~10 events), mother stock stress, stock ageing, first ~10 upgrades (irrigation, insulation, benches, heat mats, grow lights, van, stall, hand) | Systemic interaction between modules, SO-driven modifiers, UI Toolkit panels |
+| **M5** | Costs and spending | 1.5 wk | Energy market and heating bill, weekly summary, overheads, weekly market, stock room, plant shop room with web advertising, events with the alert stack (~10 events), mother stock stress, stock ageing, first ~10 upgrades (irrigation, insulation, benches, heat mats, grow lights, van, stall, hand) | Systemic interaction between modules, SO-driven modifiers, UI Toolkit panels |
 | **M6** | Save, tooling, telemetry | 1 wk | Versioned JSON save/load with autosave each week; species editor with grow-time and unit-economics preview; runtime debug panel; telemetry (weekly P&L) and chart window; CI builds | Serialization and migration, `EditorWindow`, custom inspectors, telemetry, build pipeline |
 | **M7** | Performance and polish | 1 wk | 500+ plant (~100 tray) stress scene profiled on desktop and Android; juice (tweens, particles, audio); Windows build and APK; gameplay video; README with architecture diagram | Profiling, GPU instancing, mobile builds, presentation |
-| Stretch | Extras | as time allows | Variants as an Addressables pack, pests, second glasshouse, staff sales assistant, web shop, Steamworks achievements | Addressables, content packs, Steam integration |
+| Stretch | Extras | as time allows | Variants as an Addressables pack, pests, second glasshouse, staff sales assistant, online orders with delivery, Steamworks achievements | Addressables, content packs, Steam integration |
 
-**Remaining:** ~4.75 weeks **(guess)**. **Cut order if short:** stretch items, events beyond the first 6, then staff, then humidity, then the web shop, then the third sales channel's extras. Keep save, tooling, telemetry and tests; those are what reviewers look at.
+**Remaining:** ~4.75 weeks **(guess)**. **Cut order if short:** stretch items, events beyond the first 6, then staff, then humidity, then shop upgrades beyond opening it and advertising. Keep save, tooling, telemetry and tests; those are what reviewers look at.
 
 **Out of scope:** multiplayer, procedural layout, character controller, monetization, iOS, store releases.
 
@@ -308,7 +317,7 @@ The Quaternius crop models don't fit houseplants. Research found one strong CC0 
 | Source | Licence | Covers | Use |
 |---|---|---|---|
 | **[House Plants set](https://poly.pizza/bundle/House-Plants-set-Kpj32c7VmF)** by Isa Lousberg on Poly Pizza (113 models) | CC0 | **Pothos** (small/medium/large + vines), **Monstera** (small/large), **Sansevieria / snake plant** (small/plant), plus ZZ plant, Yucca, cacti, succulents, **pots S/M/L in four styles, saucers, stacked pots, watering can, hand shovel** | Main style. Small/medium/large map straight onto Liner/Finished/Overgrown. Pots double as the pot-on visual. |
-| [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0 | Tables, shelves, crates | Benches and dispatch area (already planned) |
+| [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0 | Tables, shelves, crates | Benches, stock room racks and shop shelves |
 | Primitives in Unity | — | Glasshouse shell, heat mats, drip lines, misting pipes | Upgrade visuals |
 
 **Gap: Moth Orchid and Peace Lily.** Searches turned up only paid models (CGTrader, Blender Market) or individual Sketchfab uploads with mixed licences and styles. Options:
