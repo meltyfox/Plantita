@@ -208,8 +208,8 @@ namespace Plantita.Game.Hud.PlantStatus
             var viewport = viewCamera.WorldToViewportPoint(Slot.transform.position + AnchorOffset);
             var anchor = new Vector2(viewport.x * panelSize.x, (1 - viewport.y) * panelSize.y);
 
-            // Beside the tray, on whichever side has room, so the popup never covers the tray it describes.
-            var opensRight = anchor.x + SideGap + size.x <= panelSize.x;
+            // Beside the tray, so the popup never covers the tray it describes: on the left, unless there's no room there.
+            var opensRight = anchor.x - SideGap - size.x < 0;
             var left = opensRight ? anchor.x + SideGap : anchor.x - SideGap - size.x;
             var top = Mathf.Clamp(anchor.y - size.y / 2, 0, Mathf.Max(0, panelSize.y - size.y));
 

@@ -15,8 +15,11 @@ namespace Plantita.Sim.Greenhouse
 
     public static class SlotAlerts
     {
-        /// <summary>How far ahead a slot warns that it's about to dry out.</summary>
-        public const double ThirstyWarningDays = 1;
+        /// <summary>
+        /// The slot warns it's about to dry out once less than this share of its water reserve is left. A share of each
+        /// species' own cycle rather than a fixed number of days, so a thirsty species isn't flagged straight after watering.
+        /// </summary>
+        public const double ThirstyBelowReserve = 0.25;
 
         public static SlotAlert MostUrgent(BenchSlot slot)
         {
@@ -40,7 +43,7 @@ namespace Plantita.Sim.Greenhouse
                 return SlotAlert.TooCold;
             if (needs.IsTooHot)
                 return SlotAlert.TooHot;
-            if (needs.WillBeDryWithin(ThirstyWarningDays))
+            if (needs.WaterReserve < ThirstyBelowReserve)
                 return SlotAlert.Thirsty;
 
             return SlotAlert.None;

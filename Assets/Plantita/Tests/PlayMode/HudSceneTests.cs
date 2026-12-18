@@ -249,7 +249,15 @@ namespace Plantita.Tests.PlayMode
 
             Assert.That(rects["drawer-buttons"].xMin, Is.LessThan(panelRect.width * 0.25f), "Drawer buttons sit at the bottom left.");
             Assert.That(rects["drawer-buttons"].yMax, Is.GreaterThan(panelRect.height * 0.75f), "Drawer buttons sit at the bottom left.");
-            Assert.That(rects["sell-drawer"].xMin, Is.LessThan(panelRect.width * 0.1f), "Drawers open from the left.");
+            Assert.That(rects["sell-drawer"].xMin, Is.GreaterThanOrEqualTo(rects["drawer-buttons"].xMax), "Drawers open beside the buttons.");
+            Assert.That(rects["sell-drawer"].xMin, Is.LessThan(panelRect.width * 0.25f), "Drawers open from the left.");
+            Assert.That(rects["sell-drawer"].yMax, Is.GreaterThan(rects["drawer-buttons"].yMax - 1), "Drawers run down to the bottom.");
+            if (width > height)
+                Assert.That(rects["sell-drawer"].yMin, Is.LessThan(panelRect.height * 0.05f), "Landscape drawers run the full height.");
+            else
+                Assert.That(rects["sell-drawer"].yMin, Is.GreaterThanOrEqualTo(rects["nursery-status"].yMax), "Portrait drawers start below the status bar.");
+            if (width > height)
+                Assert.That(rects["nursery-status"].xMax, Is.GreaterThan(panelRect.width * 0.95f), "The status bar sits top right.");
         }
 
         [UnityTest]
@@ -355,6 +363,8 @@ namespace Plantita.Tests.PlayMode
             Assert.That(popup.Title, Is.EqualTo($"{tray.Species.DisplayName} ×{tray.Count}"));
             Assert.That(popup.StatusLine, Is.EqualTo("Young plants"));
             Assert.That(popup.Element.worldBound.Contains(PanelPointOf(view)), Is.False, "The popup must not cover its tray.");
+            if (PanelPointOf(view).x > popup.Element.worldBound.width + 40)
+                Assert.That(popup.Element.worldBound.xMax, Is.LessThan(PanelPointOf(view).x), "With room on the left, the popup opens left of the tray.");
 
             interaction.TryTapAt(ScreenPointOf(EmptySlotView()));
             yield return null;
@@ -422,8 +432,14 @@ namespace Plantita.Tests.PlayMode
             Assert.That(DragActionOnto(TrayAction.Water, EmptySlotView()), Is.Null);
             Assert.That(tray.Needs.IsDry, Is.True, "Letting go over an empty slot cancels.");
 
+            Assert.That(hud.PlantStatus.IsOpen, Is.True, "A cancelled drag puts the popup back.");
+
             Assert.That(DragActionOnto(TrayAction.Water, view), Is.EqualTo(SlotActionResult.Watered));
             Assert.That(tray.Needs.IsDry, Is.False);
+            Assert.That(hud.PlantStatus.IsOpen, Is.False, "After a drop that worked, the popup stays shut until the next tap.");
+
+            yield return null;
+            Assert.That(hud.Bubbles.ShownAlertFor(view), Is.EqualTo(SlotAlert.None), "A freshly watered tray has nothing to warn about.");
         }
 
         [UnityTest]
