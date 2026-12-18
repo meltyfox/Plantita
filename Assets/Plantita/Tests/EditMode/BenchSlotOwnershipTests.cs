@@ -58,7 +58,7 @@ namespace Plantita.Tests.EditMode
             Assert.That(nursery.NextBenchSlotPrice, Is.EqualTo(6500));
 
             Assert.That(nursery.TryBuyBenchSlot(new SlotCoord(2, 0)), Is.EqualTo(SlotActionResult.SlotBought));
-            Assert.That(nursery.NextBenchSlotPrice, Is.EqualTo(8450));
+            Assert.That(nursery.NextBenchSlotPrice, Is.EqualTo(8500), "£84.50 rounds to £85.");
             Assert.That(bought, Is.EqualTo(new[] { new SlotCoord(3, 2), new SlotCoord(2, 0) }));
 
             Assert.That(Glasshouse.TryStartTray(new SlotCoord(3, 2), pothos, PropagationSource.Seed), Is.EqualTo(SlotActionResult.TrayStarted));

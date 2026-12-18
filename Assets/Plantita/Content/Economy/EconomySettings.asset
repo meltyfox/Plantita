@@ -27,18 +27,10 @@ MonoBehaviour:
   - 1
   - 1.6
   - 2.5
-  maxContractOffers: 2
-  maxActiveContracts: 2
-  daysBetweenContractOffers: 14
-  contractOfferLifetimeDays: 21
-  contractDeliveryIntervalDays: 14
-  minContractDeliveries: 2
-  maxContractDeliveries: 4
-  baseContractPlantsPerDelivery: 16
-  contractPlantsPerReputation: 1
-  shortDeliveryFineFraction: 0.5
-  reputationGainPerFullDelivery: 2
-  reputationLossPerShortDelivery: 3
-  buyerWishListLines: 2
-  buyerMaxPlantsPerLine: 8
-  reputationGainPerWishListLineFilled: 1
+  maxSupermarketOrders: 3
+  maxLocalShopOrders: 3
+  baseSupermarketOrderPlants: 16
+  supermarketOrderPlantsPerReputation: 1
+  maxLocalShopOrderPlants: 8
+  reputationGainPerSupermarketOrder: 2
+  reputationGainPerLocalShopOrder: 1

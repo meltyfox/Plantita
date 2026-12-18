@@ -86,24 +86,27 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 - **Alert stack, no pause:** nursery-wide events (contract offers, price spikes, free-plant opportunities, swaps) appear as cards in a stack on the right of the screen, many with a timeout. See section 6b. Only frost warnings can optionally pause (toggle, off by default).
 - **Nursery status (top right; across the top on a portrait phone):** pause, play and fast-forward, then a season icon (🌸 ☀️ 🍂 ❄️), "Wk 12 · Yr 1" over a seven-segment week bar that fills one segment a day, money beside a large £ icon, and the outside temperature.
 - **Plant status:** tapping a tray or mature plant opens a small popup to the left of it, or to the right when there is no room on the left (springs in with an ease-out-back). It shows the name and count, a status line (Rooting, Young plants, Ready for potting, Growing to maturity, Ready to sell, Overgrown) and stars; an age leaf that fills through the growth stages under four stage dots; a water droplet that fills with the water left before the plant gets thirsty, scaled per species, with a terracotta outline once it is dry; four light lozenges (shade, dim, indirect, bright) with a heart over the band the plant needs; and a 10–30 °C thermometer (bulb on the left) with ticks at the plant's ideal range. Its actions are textless icons (watering can, pot, shears): hold one, drag it onto a tray and let go to do it; the popup then stays closed until the next tap, and comes back only if the drag was cancelled. The tray under the drag is outlined eucalyptus green where the action works and terracotta where it doesn't; letting go anywhere else cancels.
-- **Buy and Sell drawers (bottom left):** two large buttons stacked in the bottom-left corner, Buy (a seed packet and trowel in tender-shoot green) over Sell (a potted plant with a £ tag in eucalyptus). Each opens a full-height drawer beside the buttons (below the status bar in portrait), with its tabs in a strip down the drawer's right edge; while it's open its button shows a quiet "<" chevron. Tapping the button again, the greenhouse or anything outside the drawer closes it, and opening one drawer closes the other and the plant status popup. Everything in a drawer is dragged onto a tray: hold a card for a moment, then drag; the drawer steps aside while you drag, closes when the drop does something and comes back if you let go somewhere that doesn't work. The tray under the drag gets the same green or terracotta outline as plant status actions.
+- **Buy and Sell drawers (bottom left):** two large buttons stacked in the bottom-left corner, Buy (a seed packet and trowel in tender-shoot green) over Sell (a potted plant with a £ tag in eucalyptus). Each opens a full-height drawer beside the buttons (below the status bar in portrait), with its tabs in a strip down the drawer's right edge; while it's open its button shows a quiet "<" chevron. Tapping the button again, the greenhouse or anything outside the drawer closes it, and opening one drawer closes the other and the plant status popup. Everything in the Buy drawer is dragged onto a tray: hold a card for a moment, then drag; the drawer steps aside while you drag, closes when the drop does something and comes back if you let go somewhere that doesn't work. The tray under the drag gets the same green or terracotta outline as plant status actions.
   - **Buy → Plants:** one row per species, sorted by unlock tier and then cheapest first, with a card for each way to buy it: Seed, Young plants, Mature plant. Drag a card onto an empty tray to buy it there. Cards you can't afford show their price in terracotta; locked cards show a padlock and "Grow first" (see the unlock rule in section 6).
   - **Buy → Equipment:** the **Bench space** card. Drag it onto an empty space on the bench to buy that slot; while dragging, every space that can be bought gets a faint outline. Once the whole bench is owned it shows "Nothing to buy yet" until upgrades arrive (section 7). Single-placement equipment will grey out once bought.
-  - **Sell → Supermarkets:** contract offers and accepted contracts as cards. Tap an offer to accept it; drag an accepted contract onto a ready tray to deliver to it.
-  - **Sell → Local shops:** this week's wish list from the independent shops. Drag a wish onto a ready tray to sell to it.
+  - **Sell → Supermarkets:** the supermarket order board. Each card shows the plant, how many, the minimum stars and the price in whole pounds, with a green **Ready** once the ready trays hold enough, or "8 more needed". **Sell** lights up only when it can be filled and fills it in one go from the ready trays, lowest qualifying stars first (an order pays the same whatever the stars), then the smallest trays to free their slots. No partial deliveries. **×** bins an order. Nothing is accepted in advance, so the player can never commit to an order they can't fill.
+  - **Sell → Local shops:** the same board for local shops: smaller orders that pay more.
   - **Sell → My shop:** locked until the plant shop opens (M5).
+  - **Orders (decided):** every order is a one-off with no deadline. Each board tops up to its limit (3 to start) at the start of every week, and an order stays until it's filled or binned. Filling one raises reputation with that channel. The Sell button carries a badge while any order is ready.
+  - **Order board outside (decided):** a noticeboard on the grass at the front right of the glasshouse, on screen from the start without covering a tray. Tapping it opens the Sell drawer, and a coin bubble floats over it while an order is ready. The Sell button stays as the shortcut on small screens.
+  - **Whole pounds (decided):** every price the player sees or pays is whole pounds: stock, potting on, bench space and orders. Per-plant rates keep their pence underneath and only totals are rounded, never below £1. The wallet keeps pence.
 
 ---
 
 ## 4. Core loop
 
-**Moment to moment (seconds):** tap a tray to see its status, then drag its watering can, pot or shears onto a tray to water, pot on or take cuttings; read the bubbles over trays (ready, thirsty, dry, cold, hot, cuttings ready); drag a contract or a shop's wish from the Sell drawer onto a finished tray to sell it.
+**Moment to moment (seconds):** tap a tray to see its status, then drag its watering can, pot or shears onto a tray to water, pot on or take cuttings; read the bubbles over trays (ready, thirsty, dry, cold, hot, cuttings ready); tap Sell on a ready order in the Sell drawer.
 
 **Week to week (~21 s):**
-1. Read the weekly summary and the supermarket contracts in the Sell drawer.
+1. Read the weekly summary and the new orders on the board.
 2. Start new batches: drag seed, young plants or a mature plant from the Buy drawer onto an empty bench slot, or take cuttings from mother stock.
 3. Pot on trays that reached liner size (needs pots and compost, frees nothing, takes more space).
-4. Allocate finished stock: supermarket contract, independent buyer, or the direct-sale display.
+4. Allocate finished stock: supermarket orders, local shop orders, or the direct-sale display.
 5. Adjust heating targets per zone as the season turns; respond to price spikes.
 6. Spend profit on upgrades.
 
@@ -139,8 +142,8 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 | Channel | Price vs. base | Speed | How it works | Unlock |
 |---|---|---|---|---|
-| **Supermarket contract** | ×1.0 (margins from the table: 6 to 22%) | Fastest: paid on delivery | Contract board: "40 Pothos, 2★+, every 2 weeks for 8 weeks". Deliveries are collected from the **stock room**. Short-delivery penalty and reputation hit. Built on the existing `Order`/`OrderBoard`. | Tier 2 (supermarkets want volume and consistency) |
-| **Independent shop buyers** | ×1.6 **(guess)** | 1 to 2 weeks | A buyer visits weekly with a wish list; you sell from the **stock room**. Pays at the visit. A van adds more local buyers. | Start (one local buyer) |
+| **Supermarket contract** | ×1.0 (margins from the table: 6 to 22%) | Fastest: paid on delivery | Order board: "40 Pothos, 2★+, £90". One-off orders, filled in one go. Deliveries are collected from the **stock room**. | Tier 2 (supermarkets want volume and consistency) |
+| **Independent shop buyers** | ×1.6 **(guess)** | 1 to 2 weeks | Smaller one-off orders on the same board, filled from the **stock room**. Paid on filling. A van adds more local buyers. | Start (one local buyer) |
 | **Direct to customer** | ×2.5 **(guess)**, more for orchids in flower and 3★ | Slowest: a few plants a day | Your own **plant shop**: move mature plants onto its shelves and they sell gradually by daily footfall (higher at weekends, in spring and at Christmas). Unsold stock keeps costing heat and water and slowly loses quality. Web advertising raises footfall. | Unlock the shop room by saving up for it |
 
 **Rooms (where finished plants go):**
@@ -152,8 +155,8 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 **Stock ageing:** a finished tray stays "prime" for a few weeks, then becomes overgrown and loses one star per few weeks unless potted on to a larger, more valuable size. This stops hoarding for the direct channel from being free.
 
 **Reputation:** four scores, earned and lost separately **(guess at the split)**:
-- **Supermarket:** full, on-time deliveries at the contracted quality. Missed or short deliveries cost a lot. Raises contract size.
-- **Independent buyers:** filling wish lists with good-quality plants. Brings more buyers.
+- **Supermarket:** filled orders. Raises order size.
+- **Independent buyers:** filled local shop orders. Brings more buyers.
 - **Customers:** shop and market sales, more for 3★ and plants in flower. Raises shop footfall.
 - **Supplier (trade account):** buying plugs regularly and paying bills on time. Falls slowly while overdrawn. Real wholesale propagators only open specialist ranges to established accounts, so this one gates species.
 - Reputation can fall, but a tier once reached is never lost (Fresh Start keeps it too).

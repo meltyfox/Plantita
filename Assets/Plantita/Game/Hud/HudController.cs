@@ -3,8 +3,10 @@ using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Hud.Drag;
 using Plantita.Game.Hud.Drawers;
+using Plantita.Game.Hud.Orders;
 using Plantita.Game.Hud.PlantStatus;
 using Plantita.Game.Plants;
+using Plantita.Game.Sales;
 using Plantita.Game.Timing;
 using Plantita.Sim;
 using Plantita.Sim.Economy;
@@ -18,9 +20,9 @@ using UnityEngine.UIElements;
 namespace Plantita.Game.Hud
 {
     /// <summary>
-    /// Connects the sim to the HUD document. Status bar text reaches the UI through HudModel data binding; contract and
-    /// wish cards are built from UXML templates because they come and go; the plant status popup opens beside whichever
-    /// tray or mature plant was tapped; the Buy and Sell drawers open from their buttons at the bottom left.
+    /// Connects the sim to the HUD document. Status bar text reaches the UI through HudModel data binding; the plant status
+    /// popup opens beside whichever tray or mature plant was tapped; the Buy and Sell drawers open from their buttons at
+    /// the bottom left, and the Sell drawer also from the order board outside the glasshouse.
     /// Everything done to a slot is a drag from the HUD onto it, through one TrayDrag.
     /// The sim never sees any of this: the HUD listens to sim events and reads sim state.
     /// </summary>
@@ -36,20 +38,17 @@ namespace Plantita.Game.Hud
         [SerializeField] private UiPalette palette;
 
         [Header("Templates")]
-        [SerializeField] private VisualTreeAsset contractCardTemplate;
-        [SerializeField] private VisualTreeAsset wishLineTemplate;
+        [Tooltip("The board on the grass: tapping it opens the Sell drawer, and the ready bubble floats over it.")]
+        [SerializeField] private OrderBoardProp orderBoardProp;
 
         [Tooltip("Real seconds a message stays up.")]
         [SerializeField, Min(0.5f)] private float toastSeconds = 2.5f;
 
         private readonly HudModel model = new HudModel();
-        private readonly Dictionary<Contract, ContractCardView> contractCards = new Dictionary<Contract, ContractCardView>();
 
         private Nursery nursery;
         private VisualElement root;
         private VisualElement safeArea;
-        private VisualElement contractList;
-        private VisualElement contractEmpty;
         private GlyphIcon seasonIcon;
         private WeekBar weekBar;
         private Label toast;
@@ -58,7 +57,10 @@ namespace Plantita.Game.Hud
         private Button fastButton;
         private SlotActionsView slotActions;
         private SlotBubblesView bubbles;
-        private WishListView wishList;
+        private OrderBoardView supermarketOrders;
+        private OrderBoardView localShopOrders;
+        private VisualElement sellBadge;
+        private VisualElement boardBubble;
         private PlantStatusView plantStatus;
         private ActionDragController actionDrag;
         private TrayDrag trayDrag;
@@ -78,7 +80,12 @@ namespace Plantita.Game.Hud
         public VisualElement Root => root;
         public SlotActionsView SlotActions => slotActions;
         public SlotBubblesView Bubbles => bubbles;
-        public WishListView WishList => wishList;
+        public OrderBoardView SupermarketOrders => supermarketOrders;
+        public OrderBoardView LocalShopOrders => localShopOrders;
+
+        /// <summary>Whether the Sell button's badge and the board's bubble say an order can be filled.</summary>
+        public bool ShowsOrderReady => !sellBadge.ClassListContains("hidden");
+        public VisualElement OrderBoardBubble => boardBubble;
         public UiPalette Palette => palette;
         public PlantStatusView PlantStatus => plantStatus;
         public ActionDragController ActionDrag => actionDrag;
@@ -100,8 +107,6 @@ namespace Plantita.Game.Hud
             root.dataSource = model;
 
             safeArea = root.Q("safe-area");
-            contractList = root.Q("contract-list");
-            contractEmpty = root.Q("contract-empty");
             seasonIcon = root.Q<GlyphIcon>("season-icon");
             weekBar = new WeekBar(root.Q("week-bar"));
             toast = root.Q<Label>("toast");
@@ -133,22 +138,19 @@ namespace Plantita.Game.Hud
             sellDrawer.AddTab(root.Q<Button>("sell-tab-supermarkets"), root.Q("sell-supermarkets"), "Supermarkets");
             sellDrawer.AddTab(root.Q<Button>("sell-tab-local"), root.Q("sell-local"), "Local shops");
             sellDrawer.AddTab(root.Q<Button>("sell-tab-my-shop"), root.Q("sell-my-shop"), "My shop");
-            wishList = new WishListView(root.Q("sell-local"), wishLineTemplate, nursery.Buyer,
-                (element, line) => trayDrag.RegisterSource(element, () => line.IsFilled ? null : new BuyerSaleDrop(line, nursery)));
+            supermarketOrders = new OrderBoardView(root.Q("sell-supermarkets"), SalesChannel.Supermarket, nursery, SellOrder);
+            localShopOrders = new OrderBoardView(root.Q("sell-local"), SalesChannel.IndependentBuyer, nursery, SellOrder);
+            sellBadge = root.Q("sell-badge");
+            boardBubble = BuildOrderBoardBubble(root.Q("bubble-layer"));
 
             buyDrawer.Opened += OnDrawerOpened;
             sellDrawer.Opened += OnDrawerOpened;
             // A press anywhere else on the HUD closes an open drawer; presses on the greenhouse arrive as slot taps.
             root.RegisterCallback<PointerDownEvent>(OnHudPointerDown, TrickleDown.TrickleDown);
 
-            foreach (var contract in nursery.Contracts.Active)
-                AddContractCard(contract);
-            foreach (var offer in nursery.Contracts.Offers)
-                AddContractCard(offer);
-
             Subscribe();
             RefreshMoney(nursery.Wallet.Money);
-            RefreshContractEmptyState();
+            RefreshOrdersReady();
         }
 
         private void OnDestroy() => Unsubscribe();
@@ -156,14 +158,10 @@ namespace Plantita.Game.Hud
         private void Subscribe()
         {
             nursery.Wallet.MoneyChanged += RefreshMoney;
-            nursery.Contracts.OfferPosted += AddContractCard;
-            nursery.Contracts.OfferWithdrawn += RemoveContractCard;
-            nursery.Contracts.Finished += OnContractFinished;
-            nursery.ShortDeliveryFined += OnShortDeliveryFined;
-            nursery.TraySold += OnTraySold;
+            nursery.OrderFilled += OnOrderFilled;
             nursery.Unlocks.Grown += OnStockGrown;
-            nursery.Buyer.WishListChanged += wishList.Rebuild;
             interaction.SlotTapped += OnSlotTapped;
+            interaction.OrderBoardTapped += OpenSellDrawer;
         }
 
         private void Unsubscribe()
@@ -171,17 +169,15 @@ namespace Plantita.Game.Hud
             if (nursery != null)
             {
                 nursery.Wallet.MoneyChanged -= RefreshMoney;
-                nursery.Contracts.OfferPosted -= AddContractCard;
-                nursery.Contracts.OfferWithdrawn -= RemoveContractCard;
-                nursery.Contracts.Finished -= OnContractFinished;
-                nursery.ShortDeliveryFined -= OnShortDeliveryFined;
-                nursery.TraySold -= OnTraySold;
+                nursery.OrderFilled -= OnOrderFilled;
+                supermarketOrders.Unsubscribe();
+                localShopOrders.Unsubscribe();
                 nursery.Unlocks.Grown -= OnStockGrown;
-                nursery.Buyer.WishListChanged -= wishList.Rebuild;
             }
             if (interaction != null)
             {
                 interaction.SlotTapped -= OnSlotTapped;
+                interaction.OrderBoardTapped -= OpenSellDrawer;
             }
         }
 
@@ -192,8 +188,7 @@ namespace Plantita.Game.Hud
 
             RefreshDay();
             RefreshSpeedButtons();
-            foreach (var card in contractCards.Values)
-                card.Refresh();
+            RefreshOrdersReady();
             slotActions.Show(plantStatus.Slot != null ? plantStatus.Slot.Slot : null);
             plantStatus.Refresh();
             if (buyDrawer.IsOpen)
@@ -290,46 +285,66 @@ namespace Plantita.Game.Hud
 
         private void SetSpeed(SimSpeed speed) => runner.Simulation.Clock.Speed = speed;
 
-        // ---- Contracts ----
+        // ---- Orders ----
 
-        private void AddContractCard(Contract contract)
+        private void SellOrder(Order order)
         {
-            if (contractCards.ContainsKey(contract))
+            if (!nursery.TryFillOrder(order))
+                ShowToast($"Not enough ready {order.Species.DisplayName} yet");
+        }
+
+        private void OnOrderFilled(Order order)
+        {
+            var to = order.Channel == SalesChannel.Supermarket ? "the supermarket" : "a local shop";
+            ShowToast($"Sold {order.Quantity} {order.Species.DisplayName} to {to} for {HudText.Price(order.Price)}");
+        }
+
+        private void OpenSellDrawer()
+        {
+            if (!sellDrawer.IsOpen)
+                sellDrawer.Open();
+        }
+
+        private static VisualElement BuildOrderBoardBubble(VisualElement layer)
+        {
+            var bubble = new VisualElement { name = "order-board-bubble", pickingMode = PickingMode.Ignore };
+            bubble.AddToClassList(SlotBubblesView.BubbleClass);
+            bubble.AddToClassList("bubble--order-ready");
+            bubble.AddToClassList("hidden");
+            var circle = new VisualElement { pickingMode = PickingMode.Ignore };
+            circle.AddToClassList("bubble__circle");
+            circle.Add(new GlyphIcon { Glyph = Glyph.Coin, pickingMode = PickingMode.Ignore });
+            bubble.Add(circle);
+            bubble.Add(new BubbleTail());
+            layer.Add(bubble);
+            return bubble;
+        }
+
+        /// <summary>
+        /// Lights the Sell button's badge and the board's bubble while any order can be filled. Polled, because trays
+        /// becoming ready to sell changes it as much as orders arriving.
+        /// </summary>
+        private void RefreshOrdersReady()
+        {
+            supermarketOrders.Refresh();
+            localShopOrders.Refresh();
+            var ready = supermarketOrders.AnyReady || localShopOrders.AnyReady;
+            sellBadge.EnableInClassList("hidden", !ready);
+
+            var showBubble = ready && orderBoardProp != null;
+            boardBubble.EnableInClassList("hidden", !showBubble);
+            if (!showBubble)
                 return;
 
-            var element = contractCardTemplate.Instantiate().Q("contract-card");
-            contractCards.Add(contract, new ContractCardView(element, contract, OnOfferTapped));
-            trayDrag.RegisterSource(element, () => contract.IsAccepted && !contract.IsFinished ? new ContractSaleDrop(contract, nursery) : null);
-            contractList.Add(element);
-            RefreshContractEmptyState();
+            var screen = interaction.ViewCamera.WorldToScreenPoint(orderBoardProp.BubblePosition);
+            var visible = screen.z > 0 && boardBubble.panel != null;
+            boardBubble.EnableInClassList("hidden", !visible);
+            if (!visible)
+                return;
+            var panelPoint = UiHitTest.ScreenToPanel(boardBubble.panel, screen);
+            boardBubble.style.left = panelPoint.x;
+            boardBubble.style.top = panelPoint.y;
         }
-
-        private void RemoveContractCard(Contract contract)
-        {
-            if (contractCards.Remove(contract, out var card))
-                card.Element.RemoveFromHierarchy();
-            RefreshContractEmptyState();
-        }
-
-        private void OnOfferTapped(Contract offer)
-        {
-            if (nursery.Contracts.TryAccept(offer))
-                ShowToast($"Contract accepted: {offer.Species.DisplayName} ×{offer.PlantsPerDelivery} every {HudText.Days(offer.DeliveryIntervalDays)}");
-            else
-                ShowToast("Too many contracts running already");
-        }
-
-        private void OnContractFinished(Contract contract)
-        {
-            RemoveContractCard(contract);
-            ShowToast($"Contract complete: {contract.Species.DisplayName}");
-        }
-
-        private void OnShortDeliveryFined(DeliveryDue due, int fine) =>
-            ShowToast($"Short delivery of {due.Contract.Species.DisplayName}: {due.Shortfall} missing, fined {HudText.Money(fine)}");
-
-        private void RefreshContractEmptyState() =>
-            contractEmpty.style.display = contractCards.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
 
         // ---- Drawers and drags ----
 
@@ -417,16 +432,6 @@ namespace Plantita.Game.Hud
             var message = HudText.Failure(result, stock);
             if (message != null)
                 ShowToast(message);
-        }
-
-        private void OnTraySold(TraySale sale)
-        {
-            // A sale to the buyer changes how many each line still wants.
-            if (sale.Channel == SalesChannel.IndependentBuyer)
-                wishList.Rebuild();
-
-            var to = sale.Channel == SalesChannel.Supermarket ? "the supermarket" : "the garden shop";
-            ShowToast($"Sold {sale.Count} {sale.Species.DisplayName} ({HudText.StarWord(sale.Stars)}) to {to} for {HudText.Money(sale.MoneyEarned)}");
         }
 
         private void ShowToast(string message)

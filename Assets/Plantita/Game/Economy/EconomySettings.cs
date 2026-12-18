@@ -50,36 +50,22 @@ namespace Plantita.Game.Economy
         [Tooltip("Price multiplier on the base price for Supermarket, Independent buyer and Direct sales.")]
         [SerializeField] private float[] channelPriceMultipliers = { 1f, 1.6f, 2.5f };
 
-        [Header("Supermarket contracts")]
-        [SerializeField, Min(0)] private int maxContractOffers = 2;
-        [SerializeField, Min(0)] private int maxActiveContracts = 2;
+        [Header("Orders")]
+        [Tooltip("Orders each board holds. Both top up to this at the start of every week.")]
+        [SerializeField, Min(0)] private int maxSupermarketOrders = 3;
+        [SerializeField, Min(0)] private int maxLocalShopOrders = 3;
 
-        [Tooltip("Days between new offers while the board has room.")]
-        [SerializeField, Min(1)] private int daysBetweenContractOffers = 14;
+        [Tooltip("Most plants a supermarket order asks for at zero reputation. Each asks for at least half this.")]
+        [SerializeField, Min(1)] private int baseSupermarketOrderPlants = 16;
 
-        [Tooltip("Days an offer waits to be accepted.")]
-        [SerializeField, Min(1)] private int contractOfferLifetimeDays = 21;
+        [Tooltip("Extra plants a supermarket order may ask for per point of reputation.")]
+        [SerializeField, Min(0)] private float supermarketOrderPlantsPerReputation = 1;
 
-        [SerializeField, Min(1)] private int contractDeliveryIntervalDays = 14;
-        [SerializeField, Min(1)] private int minContractDeliveries = 2;
-        [SerializeField, Min(1)] private int maxContractDeliveries = 4;
+        [Tooltip("Most plants a local shop order asks for.")]
+        [SerializeField, Min(1)] private int maxLocalShopOrderPlants = 8;
 
-        [Tooltip("Most plants per delivery at zero reputation.")]
-        [SerializeField, Min(1)] private int baseContractPlantsPerDelivery = 16;
-
-        [Tooltip("Extra plants per delivery per point of reputation.")]
-        [SerializeField, Min(0)] private float contractPlantsPerReputation = 1;
-
-        [Tooltip("Fine for a short delivery, as a fraction of what the missing plants would have paid.")]
-        [SerializeField, Range(0, 2)] private float shortDeliveryFineFraction = 0.5f;
-
-        [SerializeField, Min(0)] private int reputationGainPerFullDelivery = 2;
-        [SerializeField, Min(0)] private int reputationLossPerShortDelivery = 3;
-
-        [Header("Independent buyer")]
-        [SerializeField, Min(0)] private int buyerWishListLines = 2;
-        [SerializeField, Min(1)] private int buyerMaxPlantsPerLine = 8;
-        [SerializeField, Min(0)] private int reputationGainPerWishListLineFilled = 1;
+        [SerializeField, Min(0)] private int reputationGainPerSupermarketOrder = 2;
+        [SerializeField, Min(0)] private int reputationGainPerLocalShopOrder = 1;
 
         public int StartingMoney => startingMoney;
         public double DayLengthSeconds => dayLengthSeconds;
@@ -100,21 +86,13 @@ namespace Plantita.Game.Economy
         public double GetChannelPriceMultiplier(SalesChannel channel) =>
             channelPriceMultipliers[Mathf.Clamp((int)channel, 0, channelPriceMultipliers.Length - 1)];
 
-        public int MaxContractOffers => maxContractOffers;
-        public int MaxActiveContracts => maxActiveContracts;
-        public int DaysBetweenContractOffers => daysBetweenContractOffers;
-        public int ContractOfferLifetimeDays => contractOfferLifetimeDays;
-        public int ContractDeliveryIntervalDays => contractDeliveryIntervalDays;
-        public int MinContractDeliveries => minContractDeliveries;
-        public int MaxContractDeliveries => Mathf.Max(minContractDeliveries, maxContractDeliveries);
-        public int BaseContractPlantsPerDelivery => baseContractPlantsPerDelivery;
-        public double ContractPlantsPerReputation => contractPlantsPerReputation;
-        public double ShortDeliveryFineFraction => shortDeliveryFineFraction;
-        public int ReputationGainPerFullDelivery => reputationGainPerFullDelivery;
-        public int ReputationLossPerShortDelivery => reputationLossPerShortDelivery;
-        public int BuyerWishListLines => buyerWishListLines;
-        public int BuyerMaxPlantsPerLine => buyerMaxPlantsPerLine;
-        public int ReputationGainPerWishListLineFilled => reputationGainPerWishListLineFilled;
+        public int MaxSupermarketOrders => maxSupermarketOrders;
+        public int MaxLocalShopOrders => maxLocalShopOrders;
+        public int BaseSupermarketOrderPlants => baseSupermarketOrderPlants;
+        public double SupermarketOrderPlantsPerReputation => supermarketOrderPlantsPerReputation;
+        public int MaxLocalShopOrderPlants => maxLocalShopOrderPlants;
+        public int ReputationGainPerSupermarketOrder => reputationGainPerSupermarketOrder;
+        public int ReputationGainPerLocalShopOrder => reputationGainPerLocalShopOrder;
 
         // Both arrays are indexed by an enum or star count, so keep exactly one entry each even if resized in the Inspector.
         private void OnValidate()

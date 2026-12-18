@@ -2,7 +2,7 @@ using System;
 
 namespace Plantita.Sim.Economy
 {
-    /// <summary>How much buyers trust the nursery. Grows with full deliveries and filled wish lists, shrinks with short deliveries, never below zero.</summary>
+    /// <summary>How much buyers trust the nursery. Grows with every filled order, never below zero.</summary>
     public sealed class Reputation
     {
         public int Value { get; private set; }

@@ -9,34 +9,9 @@ using Plantita.Sim.Timing;
 
 namespace Plantita.Sim
 {
-    /// <summary>Plants sold from one tray in one go.</summary>
-    public readonly struct TraySale
-    {
-        public TraySale(ISpeciesDefinition species, int count, int stars, SalesChannel channel, int moneyEarned, Contract contract)
-        {
-            Species = species;
-            Count = count;
-            Stars = stars;
-            Channel = channel;
-            MoneyEarned = moneyEarned;
-            Contract = contract;
-        }
-
-        public ISpeciesDefinition Species { get; }
-        public int Count { get; }
-        public int Stars { get; }
-        public SalesChannel Channel { get; }
-
-        /// <summary>Pence paid for these plants.</summary>
-        public int MoneyEarned { get; }
-
-        /// <summary>The supermarket contract delivered to, or null.</summary>
-        public Contract Contract { get; }
-    }
-
     /// <summary>
-    /// The nursery business wired to the glasshouse: money, reputation, the calendar and weather, the supplier,
-    /// supermarket contracts and the independent buyer. Grows the benches each tick and runs sales and contracts each day.
+    /// The nursery business wired to the glasshouse: money, reputation, the calendar and weather, the supplier and the
+    /// order board. Grows the benches each tick, tops the order board up each week and fills orders from ready trays.
     /// </summary>
     public sealed class Nursery
     {
@@ -70,21 +45,16 @@ namespace Plantita.Sim
             var zone = new Zone(MainZoneName, settings.StartingHeatTarget, climateSettings.SolarGainAtFullSun);
             Glasshouse = new Glasshouse(benchWidth, benchDepth, zone, settings, seeds.Next()) { Supplier = Supplier };
 
-            Contracts = new ContractBoard(settings, new ContractGenerator(settings, seeds.Next()),
-                () => Supplier.Catalogue, () => Reputation.Value);
-            Buyer = new IndependentBuyer(settings, seeds.Next());
+            Orders = new OrderBoard(settings, seeds.Next(), () => Supplier.Catalogue, () => Reputation.Value);
 
             Glasshouse.TrayStageReached += tray => Unlocks.RecordGrown(tray.Species, tray.Stage);
-            Contracts.DeliveryFellDue += OnDeliveryFellDue;
-            Buyer.LineFilled += _ => Reputation.Change(settings.ReputationGainPerWishListLineFilled);
             Calendar.DayStarted += OnDayStarted;
             simulation.Clock.Ticked += OnTicked;
 
             Glasshouse.KeepOwnedBlock(settings.StartingBenchWidth, settings.StartingBenchDepth);
             startingSlots = Glasshouse.CountOwnedSlots();
             PlaceStarterKit();
-            Buyer.PostNewWishList(Supplier.Catalogue);
-            Contracts.StartDay();
+            Orders.TopUp();
         }
 
         public Wallet Wallet { get; }
@@ -95,21 +65,15 @@ namespace Plantita.Sim
         public Calendar Calendar { get; }
         public Weather Weather { get; }
         public Glasshouse Glasshouse { get; }
-        public ContractBoard Contracts { get; }
-        public IndependentBuyer Buyer { get; }
+        public OrderBoard Orders { get; }
 
-        /// <summary>Raised after every sale, to any channel.</summary>
-        public event Action<TraySale> TraySold;
+        /// <summary>Raised after an order is filled and paid for.</summary>
+        public event Action<Order> OrderFilled;
 
-        /// <summary>Raised when a short contract delivery is fined, with the pence actually taken.</summary>
-        public event Action<DeliveryDue, int> ShortDeliveryFined;
-
-        /// <summary>Delivers as much of a ready tray as one particular contract still wants this period.</summary>
         /// <summary>What the next bench slot beyond the starting block costs, in pence.</summary>
         public int NextBenchSlotPrice =>
-            (int)Math.Round(settings.FirstExtraBenchSlotPrice *
-                            Math.Pow(settings.ExtraBenchSlotPriceGrowth, Glasshouse.CountOwnedSlots() - startingSlots),
-                MidpointRounding.AwayFromZero);
+            Pricing.RoundToPounds(settings.FirstExtraBenchSlotPrice *
+                                  Math.Pow(settings.ExtraBenchSlotPriceGrowth, Glasshouse.CountOwnedSlots() - startingSlots));
 
         /// <summary>Whether any bench slot is still left to buy.</summary>
         public bool HasBenchSlotsToBuy => Glasshouse.CountOwnedSlots() < Glasshouse.Slots.Count;
@@ -129,55 +93,57 @@ namespace Plantita.Sim
             return SlotActionResult.SlotBought;
         }
 
-        public SlotActionResult TrySellToContract(SlotCoord coord, Contract contract)
+        /// <summary>Plants on ready trays that an order would take.</summary>
+        public int CountPlantsFor(Order order)
         {
-            if (!TryGetSellableTray(coord, out var slot, out var failure))
-                return failure;
-
-            var tray = slot.Tray;
-            if (contract == null || !contract.Accepts(tray.Species, tray.QualityStars))
-                return SlotActionResult.NoBuyerWantsIt;
-
-            var delivered = Contracts.Deliver(contract, tray.Species, tray.QualityStars, tray.Count);
-            CompleteSale(slot, delivered, SalesChannel.Supermarket, contract.PricePerPlant, contract);
-            return SlotActionResult.Sold;
+            var count = 0;
+            foreach (var slot in Glasshouse.Slots)
+                if (IsSellableFor(slot, order))
+                    count += slot.Tray.Count;
+            return count;
         }
 
-        /// <summary>Sells as much of a ready tray as the independent buyer's wish list still wants.</summary>
-        public SlotActionResult TrySellToBuyer(SlotCoord coord)
+        public bool CanFill(Order order) => order != null && CountPlantsFor(order) >= order.Quantity;
+
+        /// <summary>
+        /// Fills a whole order from ready trays and pays for it. The order pays the same whatever the plants' stars,
+        /// so the lowest qualifying stars go first and the best plants are kept for orders that need them; within that,
+        /// the smallest trays go first to free their slots.
+        /// </summary>
+        public bool TryFillOrder(Order order)
         {
-            if (!TryGetSellableTray(coord, out var slot, out var failure))
-                return failure;
+            if (order == null || !CanFill(order) || !Orders.Contains(order))
+                return false;
 
-            var tray = slot.Tray;
-            var price = Buyer.PricePerPlant(tray.Species, tray.QualityStars);
-            var bought = Buyer.Buy(tray.Species, tray.QualityStars, tray.Count);
-            if (bought == 0)
-                return SlotActionResult.NoBuyerWantsIt;
+            var sources = new List<BenchSlot>();
+            foreach (var slot in Glasshouse.Slots)
+                if (IsSellableFor(slot, order))
+                    sources.Add(slot);
+            sources.Sort((a, b) => a.Tray.QualityStars != b.Tray.QualityStars
+                ? a.Tray.QualityStars.CompareTo(b.Tray.QualityStars)
+                : a.Tray.Count.CompareTo(b.Tray.Count));
 
-            CompleteSale(slot, bought, SalesChannel.IndependentBuyer, price, null);
-            return SlotActionResult.Sold;
+            var stillWanted = order.Quantity;
+            foreach (var slot in sources)
+            {
+                var taken = Math.Min(stillWanted, slot.Tray.Count);
+                Glasshouse.RemovePlants(slot, taken);
+                stillWanted -= taken;
+                if (stillWanted == 0)
+                    break;
+            }
+
+            Wallet.Earn(order.Price);
+            Reputation.Change(order.Channel == SalesChannel.Supermarket
+                ? settings.ReputationGainPerSupermarketOrder
+                : settings.ReputationGainPerLocalShopOrder);
+            Orders.Remove(order);
+            OrderFilled?.Invoke(order);
+            return true;
         }
 
-        private bool TryGetSellableTray(SlotCoord coord, out BenchSlot slot, out SlotActionResult failure)
-        {
-            slot = Glasshouse.GetSlot(coord);
-            failure = slot == null ? SlotActionResult.OutOfBounds
-                : slot.IsEmpty ? SlotActionResult.SlotEmpty
-                : slot.Tray == null ? SlotActionResult.NotAvailable
-                : !slot.Tray.IsReadyToSell ? SlotActionResult.NotReady
-                : SlotActionResult.Sold;
-            return failure == SlotActionResult.Sold;
-        }
-
-        private void CompleteSale(BenchSlot slot, int count, SalesChannel channel, int pricePerPlant, Contract contract)
-        {
-            var tray = slot.Tray;
-            var sale = new TraySale(tray.Species, count, tray.QualityStars, channel, count * pricePerPlant, contract);
-            Glasshouse.RemovePlants(slot, count);
-            Wallet.Earn(sale.MoneyEarned);
-            TraySold?.Invoke(sale);
-        }
+        private static bool IsSellableFor(BenchSlot slot, Order order) =>
+            slot.Tray != null && slot.Tray.IsReadyToSell && order.Takes(slot.Tray.Species, slot.Tray.QualityStars);
 
         private void OnTicked(long tick)
         {
@@ -194,26 +160,7 @@ namespace Plantita.Sim
         private void OnDayStarted()
         {
             if (Calendar.Weekday == Weekday.Monday)
-                Buyer.PostNewWishList(Supplier.Catalogue);
-
-            Contracts.StartDay();
-        }
-
-        private void OnDeliveryFellDue(DeliveryDue due)
-        {
-            if (due.Shortfall <= 0)
-            {
-                Reputation.Change(settings.ReputationGainPerFullDelivery);
-                return;
-            }
-
-            Reputation.Change(-settings.ReputationLossPerShortDelivery);
-
-            // Capped at the current balance because the wallet never goes below zero.
-            var fine = Pricing.RoundMoney(due.Shortfall * due.Contract.PricePerPlant * settings.ShortDeliveryFineFraction);
-            var taken = Math.Min(Math.Max(0, fine), Wallet.Money);
-            Wallet.TrySpend(taken);
-            ShortDeliveryFined?.Invoke(due, taken);
+                Orders.TopUp();
         }
 
         /// <summary>A free mother plant in the front-left slot and a free tray of its cuttings next to it.</summary>

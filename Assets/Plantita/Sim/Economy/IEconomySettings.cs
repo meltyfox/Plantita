@@ -26,38 +26,21 @@ namespace Plantita.Sim.Economy
         /// <summary>Price multiplier on the species' base (supermarket) price for each sales channel.</summary>
         double GetChannelPriceMultiplier(SalesChannel channel);
 
-        int MaxContractOffers { get; }
-        int MaxActiveContracts { get; }
+        /// <summary>Orders each board holds. Both top up to this at the start of every week.</summary>
+        int MaxSupermarketOrders { get; }
+        int MaxLocalShopOrders { get; }
 
-        /// <summary>Days between new offers while the board has room. The first offer arrives on the first morning.</summary>
-        int DaysBetweenContractOffers { get; }
+        /// <summary>Most plants a supermarket order asks for at zero reputation. Each asks for at least half this.</summary>
+        int BaseSupermarketOrderPlants { get; }
 
-        /// <summary>Days an offer waits to be accepted before it's withdrawn.</summary>
-        int ContractOfferLifetimeDays { get; }
+        /// <summary>Extra plants a supermarket order may ask for per point of reputation.</summary>
+        double SupermarketOrderPlantsPerReputation { get; }
 
-        int ContractDeliveryIntervalDays { get; }
-        int MinContractDeliveries { get; }
-        int MaxContractDeliveries { get; }
+        /// <summary>Most plants a local shop order asks for.</summary>
+        int MaxLocalShopOrderPlants { get; }
 
-        /// <summary>Most plants per delivery a contract asks for at zero reputation.</summary>
-        int BaseContractPlantsPerDelivery { get; }
-
-        /// <summary>Extra plants per delivery a contract may ask for per point of reputation.</summary>
-        double ContractPlantsPerReputation { get; }
-
-        /// <summary>Fine for a short delivery, as a fraction of what the missing plants would have been paid.</summary>
-        double ShortDeliveryFineFraction { get; }
-
-        int ReputationGainPerFullDelivery { get; }
-        int ReputationLossPerShortDelivery { get; }
-
-        /// <summary>Species lines on the independent buyer's weekly wish list.</summary>
-        int BuyerWishListLines { get; }
-
-        /// <summary>Most plants the buyer wants on one line.</summary>
-        int BuyerMaxPlantsPerLine { get; }
-
-        int ReputationGainPerWishListLineFilled { get; }
+        int ReputationGainPerSupermarketOrder { get; }
+        int ReputationGainPerLocalShopOrder { get; }
 
         /// <summary>Width and depth of the block of bench slots, from the front-left corner, a new nursery owns.</summary>
         int StartingBenchWidth { get; }

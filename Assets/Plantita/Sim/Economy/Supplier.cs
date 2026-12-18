@@ -41,7 +41,7 @@ namespace Plantita.Sim.Economy
         public StockPurchase TryBuyMotherPlant(ISpeciesDefinition species) =>
             !IsAvailable(species) ? StockPurchase.NotAvailable
             : !IsUnlocked(species, StockKind.MotherPlant) ? StockPurchase.Locked
-            : Pay(species.MotherPlantPrice);
+            : Pay(Pricing.MotherPlantCost(species));
 
         public bool IsUnlocked(ISpeciesDefinition species, StockKind kind) => unlocks == null || unlocks.IsUnlocked(species, kind);
 

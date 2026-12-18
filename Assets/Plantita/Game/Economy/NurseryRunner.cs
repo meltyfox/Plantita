@@ -20,7 +20,7 @@ namespace Plantita.Game.Economy
         [Tooltip("Every species the supplier sells, in stock tray order.")]
         [SerializeField] private SpeciesDefinition[] catalogue;
 
-        [Tooltip("Seeds every random stream (weather, contracts, buyer, germination), so a seed gives a repeatable game.")]
+        [Tooltip("Seeds every random stream (weather, orders, germination), so a seed gives a repeatable game.")]
         [SerializeField] private int seed = 2026;
 
         public Nursery Nursery { get; private set; }

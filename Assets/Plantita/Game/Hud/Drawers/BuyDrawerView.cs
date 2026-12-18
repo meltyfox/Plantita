@@ -103,7 +103,7 @@ namespace Plantita.Game.Hud.Drawers
                     card.ShownLocked = locked;
                     card.Element.EnableInClassList(LockedClass, locked);
                     card.Icon.Glyph = locked ? Glyph.Lock : StockDrop.GlyphFor(card.Kind);
-                    card.Price.text = locked ? HudText.LockedPrice : HudText.Money(card.Cost);
+                    card.Price.text = locked ? HudText.LockedPrice : HudText.Price(card.Cost);
                     card.Element.tooltip = locked
                         ? HudText.UnlockTooltip(card.Species.DisplayName, card.Kind)
                         : $"Hold and drag onto an empty tray to buy {HudText.StockKind(card.Kind)}";
@@ -130,7 +130,7 @@ namespace Plantita.Game.Hud.Drawers
             var label = new Label(HudText.StockCardName(kind)) { pickingMode = PickingMode.Ignore };
             label.AddToClassList("buy-card__kind");
             element.Add(label);
-            var price = new Label(HudText.Money(cost)) { pickingMode = PickingMode.Ignore };
+            var price = new Label(HudText.Price(cost)) { pickingMode = PickingMode.Ignore };
             price.AddToClassList("buy-card__price");
             element.Add(price);
             return new Card { Species = species, Kind = kind, Cost = cost, Element = element, Icon = icon, Price = price };

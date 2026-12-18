@@ -97,7 +97,7 @@ namespace Plantita.Game.Plants
         [SerializeField] private GameObject motherPlantVisual;
 
         [Header("UI")]
-        [Tooltip("Shown on stock buttons, contracts and the inspector. Made by Plantita > Content > Render Species Icons.")]
+        [Tooltip("Shown on stock buttons, order cards and the plant status popup. Made by Plantita > Content > Render Species Icons.")]
         [SerializeField] private Texture2D icon;
 
         [Tooltip("What the icon renderer photographs. Leave empty to use the Finished stage.")]
