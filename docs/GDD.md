@@ -82,15 +82,16 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 **Pacing tools so it doesn't feel like waiting:**
 - **Weekly summary** at each Monday dawn: income by channel, costs (energy, wages, supplies), profit, cash, what's ready next week, energy price forecast. Shown as a non-blocking card at 1x/3x; pauses only if the player turns that on.
-- **Tray bubbles, no pause:** a small icon bubble floats above a tray when it's ready to sell, thirsty, too dry, cold, overheated, or (for mother stock) ready for cuttings. The game never pauses for these, so the player is interrupted less. Several needs on one tray show the most urgent first.
+- **Tray bubbles, no pause:** a small icon bubble with a terracotta ring and a tail pointing at its tray springs in (ease-out-elastic) above a tray when it's ready to sell, thirsty, too dry, cold, overheated, or (for mother stock) ready for cuttings. The game never pauses for these, so the player is interrupted less. Bubbles can't be tapped; one goes as soon as its need is met. Several needs on one tray show the most urgent first.
 - **Alert stack, no pause:** nursery-wide events (contract offers, price spikes, free-plant opportunities, swaps) appear as cards in a stack on the right of the screen, many with a timeout. See section 6b. Only frost warnings can optionally pause (toggle, off by default).
-- **Calendar HUD:** "Week 12 · Tue · Spring, Year 1", outside temperature and today's energy price.
+- **Nursery status (top left):** pause, play and fast-forward, then a season icon (🌸 ☀️ 🍂 ❄️), "Wk 12 · Yr 1" over a seven-segment week bar that fills one segment a day, money beside a large £ icon, and the outside temperature.
+- **Plant status:** tapping a tray or mature plant opens a small popup beside it (springs in with an ease-out-back). It shows the name and count, a status line (Rooting, Young plants, Ready for potting, Growing to maturity, Ready to sell, Overgrown) and stars; an age leaf that fills through the growth stages under four stage dots; a water droplet that fills with the water left before the plant gets thirsty, scaled per species, with a terracotta outline once it is dry; four light lozenges (shade, dim, indirect, bright) with a heart over the band the plant needs; and a 10–30 °C temperature bar with ticks at the plant's ideal range. Its actions are textless icons (watering can, pot, shears): hold one, drag it onto a tray and let go to do it. The tray under the drag is outlined eucalyptus green where the action works and terracotta where it doesn't; letting go anywhere else cancels.
 
 ---
 
 ## 4. Core loop
 
-**Moment to moment (seconds):** tap trays to water, pot on, take cuttings or move them; read the bubbles over trays (ready, thirsty, dry, cold, hot, cuttings ready); drag a finished tray to a sales channel.
+**Moment to moment (seconds):** tap a tray to see its status, then drag its watering can, pot or shears onto a tray to water, pot on or take cuttings; read the bubbles over trays (ready, thirsty, dry, cold, hot, cuttings ready); drag a finished tray to a sales channel.
 
 **Week to week (~21 s):**
 1. Read the weekly summary and the contract board.
@@ -179,7 +180,7 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 **Seasonal effects on growth (emergent, no season scalar):** seasons change the *conditions*, and the existing needs model turns those into growth. There is no per-season growth multiplier.
 - A `ClimateSettings` SO holds yearly curves: daylight (light level), outside temperature and drying rate. Winter lowers light and temperature, summer raises temperature and drying.
 - Temperature becomes a third need alongside water and light, and the weakest need still sets growth, as it does now.
-- Why not a scalar: it would slow plants in winter even under grow lights on a heated bench, so climate upgrades would stop mattering. Emergent growth keeps every upgrade meaningful and lets players see *why* a tray is slow from its bubble or inspector.
+- Why not a scalar: it would slow plants in winter even under grow lights on a heated bench, so climate upgrades would stop mattering. Emergent growth keeps every upgrade meaningful and lets players see *why* a tray is slow from its bubble or plant status.
 - Control: designers tune the curves, not a hidden multiplier, plus the global `GrowthTimeScale`. The species editor (M6) previews grow time per season with and without heating and grow lights, so balance stays predictable.
 - Humidity is a bonus multiplier for Monstera and Orchid, not a full need **(cut-able)**.
 - **Optional, not planned: winter dormancy.** A small per-species growth penalty in short-day months (e.g. −10 to 20% for Monstera and Snake Plant, none for Pothos) that heat and grow lights can't fully remove. Add it as a per-species curve only if playtests show winter is too easy.

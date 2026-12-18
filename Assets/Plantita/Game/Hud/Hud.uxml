@@ -1,4 +1,4 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:hud="Plantita.Game.Hud" editor-extension-mode="False">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:hud="Plantita.Game.Hud" xmlns:status="Plantita.Game.Hud.PlantStatus" editor-extension-mode="False">
     <Style src="project://database/Assets/Plantita/Game/Hud/Palette.uss" />
     <Style src="project://database/Assets/Plantita/Game/Hud/Hud.uss" />
     <ui:VisualElement name="hud-root" class="hud landscape" picking-mode="Ignore">
@@ -6,59 +6,41 @@
         <ui:VisualElement name="safe-area" class="safe-area" picking-mode="Ignore">
 
             <ui:VisualElement name="top-bar" class="top-bar">
-                <ui:VisualElement class="stat-group panel">
+                <ui:VisualElement name="nursery-status" class="nursery-status panel">
+                    <ui:VisualElement class="controls">
+                        <ui:Button name="speed-pause" focusable="false" class="speed-button" tooltip="Pause (Space)"><hud:GlyphIcon glyph="Pause" /></ui:Button>
+                        <ui:Button name="speed-normal" focusable="false" class="speed-button" tooltip="Normal speed (1)"><hud:GlyphIcon glyph="Play" /></ui:Button>
+                        <ui:Button name="speed-fast" focusable="false" class="speed-button" tooltip="Fast (3)"><hud:GlyphIcon glyph="Fast" /></ui:Button>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="calendar">
+                        <hud:GlyphIcon name="season-icon" glyph="Blossom" class="calendar__season season--spring" />
+                        <ui:VisualElement class="calendar__week">
+                            <ui:Label name="week" class="stat__value calendar__label">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="WeekText" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                            <ui:VisualElement name="week-bar" class="week-bar" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                     <ui:VisualElement class="stat" tooltip="Money">
-                        <hud:GlyphIcon glyph="Coin" class="stat__icon glyph--coin" />
+                        <hud:GlyphIcon glyph="Pound" class="stat__icon glyph--money" />
                         <ui:Label name="money" class="stat__value">
                             <Bindings>
                                 <ui:DataBinding property="text" data-source-path="MoneyText" binding-mode="ToTarget" />
                             </Bindings>
                         </ui:Label>
                     </ui:VisualElement>
-                    <ui:VisualElement class="stat" tooltip="Reputation">
-                        <hud:GlyphIcon glyph="Heart" class="stat__icon glyph--heart" />
-                        <ui:Label name="reputation" class="stat__value">
-                            <Bindings>
-                                <ui:DataBinding property="text" data-source-path="ReputationText" binding-mode="ToTarget" />
-                            </Bindings>
-                        </ui:Label>
-                    </ui:VisualElement>
                     <ui:VisualElement class="stat stat--weather" tooltip="Outside temperature">
-                        <hud:GlyphIcon glyph="Sun" class="stat__icon glyph--sun" />
+                        <hud:GlyphIcon glyph="Thermometer" class="stat__icon glyph--thermometer" />
                         <ui:Label name="outside-temperature" class="stat__value stat__value--small">
                             <Bindings>
                                 <ui:DataBinding property="text" data-source-path="OutsideTemperatureText" binding-mode="ToTarget" />
                             </Bindings>
                         </ui:Label>
                     </ui:VisualElement>
-                    <ui:VisualElement class="stat stat--day">
-                        <hud:GlyphIcon glyph="Clock" class="stat__icon glyph--clock" />
-                        <ui:VisualElement class="day">
-                            <ui:Label name="day" class="stat__value day__label">
-                                <Bindings>
-                                    <ui:DataBinding property="text" data-source-path="DayText" binding-mode="ToTarget" />
-                                </Bindings>
-                            </ui:Label>
-                            <ui:ProgressBar name="day-progress" low-value="0" high-value="100" class="bar bar--day">
-                                <Bindings>
-                                    <ui:DataBinding property="value" data-source-path="DayProgress" binding-mode="ToTarget" />
-                                </Bindings>
-                            </ui:ProgressBar>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
                 </ui:VisualElement>
-
                 <ui:VisualElement class="top-bar__spacer" picking-mode="Ignore" />
-
-                <ui:VisualElement class="controls panel">
-                    <ui:Button name="speed-pause" focusable="false" class="speed-button" tooltip="Pause (Space)"><hud:GlyphIcon glyph="Pause" /></ui:Button>
-                    <ui:Button name="speed-normal" focusable="false" class="speed-button" tooltip="Normal speed (1)"><hud:GlyphIcon glyph="Play" /></ui:Button>
-                    <ui:Button name="speed-fast" focusable="false" class="speed-button" tooltip="Fast (3)"><hud:GlyphIcon glyph="Fast" /></ui:Button>
-                    <ui:Button name="shop-button" focusable="false" class="shop-button">
-                        <hud:GlyphIcon glyph="Bag" />
-                        <ui:Label text="Shop" picking-mode="Ignore" />
-                    </ui:Button>
-                </ui:VisualElement>
             </ui:VisualElement>
 
             <ui:VisualElement name="middle" class="middle" picking-mode="Ignore">
@@ -74,67 +56,12 @@
             </ui:VisualElement>
 
             <ui:VisualElement name="bottom" class="bottom" picking-mode="Ignore">
-                <ui:VisualElement name="inspector" class="inspector panel">
-                    <ui:VisualElement class="inspector__header">
-                        <ui:VisualElement name="inspector-icon" class="species-icon species-icon--large" />
-                        <ui:VisualElement class="inspector__titles">
-                            <ui:Label name="inspector-title" class="inspector__title">
-                                <Bindings>
-                                    <ui:DataBinding property="text" data-source-path="InspectorTitle" binding-mode="ToTarget" />
-                                </Bindings>
-                            </ui:Label>
-                            <ui:Label name="inspector-detail" class="inspector__detail">
-                                <Bindings>
-                                    <ui:DataBinding property="text" data-source-path="InspectorDetail" binding-mode="ToTarget" />
-                                </Bindings>
-                            </ui:Label>
-                        </ui:VisualElement>
-                        <ui:VisualElement name="inspector-stars" class="stars inspector__stars">
-                            <hud:GlyphIcon glyph="Star" class="star" />
-                            <hud:GlyphIcon glyph="Star" class="star" />
-                            <hud:GlyphIcon glyph="Star" class="star" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="inspector__bars">
-                        <ui:VisualElement class="need need--growth">
-                            <hud:GlyphIcon glyph="Leaf" class="need__icon glyph--leaf" />
-                            <ui:ProgressBar low-value="0" high-value="100" class="bar bar--growth">
-                                <Bindings><ui:DataBinding property="value" data-source-path="Growth" binding-mode="ToTarget" /></Bindings>
-                            </ui:ProgressBar>
-                        </ui:VisualElement>
-                        <ui:VisualElement class="need need--water">
-                            <hud:GlyphIcon glyph="Drop" class="need__icon glyph--drop" />
-                            <ui:ProgressBar low-value="0" high-value="100" class="bar bar--water">
-                                <Bindings><ui:DataBinding property="value" data-source-path="Water" binding-mode="ToTarget" /></Bindings>
-                            </ui:ProgressBar>
-                        </ui:VisualElement>
-                        <ui:VisualElement class="need need--light">
-                            <hud:GlyphIcon glyph="Sun" class="need__icon glyph--sun" />
-                            <ui:ProgressBar low-value="0" high-value="100" class="bar bar--light">
-                                <Bindings><ui:DataBinding property="value" data-source-path="Light" binding-mode="ToTarget" /></Bindings>
-                            </ui:ProgressBar>
-                        </ui:VisualElement>
-                        <ui:VisualElement class="need need--happiness">
-                            <hud:GlyphIcon glyph="Heart" class="need__icon glyph--heart" />
-                            <ui:ProgressBar low-value="0" high-value="100" class="bar bar--happiness">
-                                <Bindings><ui:DataBinding property="value" data-source-path="Happiness" binding-mode="ToTarget" /></Bindings>
-                            </ui:ProgressBar>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement name="slot-actions" class="slot-actions">
-                        <ui:Button name="action-water" focusable="false" class="action-button" tooltip="Water"><hud:GlyphIcon glyph="Drop" class="glyph--drop" /><ui:Label text="Water" picking-mode="Ignore" /></ui:Button>
-                        <ui:Button name="action-pot-on" focusable="false" class="action-button" tooltip="Pot on into finished pots"><hud:GlyphIcon glyph="Pot" class="glyph--pot" /><ui:Label name="label" text="Pot on" picking-mode="Ignore" /></ui:Button>
-                        <ui:Button name="action-cuttings" focusable="false" class="action-button" tooltip="Take cuttings into the nearest free slot"><hud:GlyphIcon glyph="Scissors" class="glyph--leaf" /><ui:Label text="Cuttings" picking-mode="Ignore" /></ui:Button>
-                        <ui:Button name="action-sell-contract" focusable="false" class="action-button action-button--sell" tooltip="Deliver to a supermarket contract"><hud:GlyphIcon glyph="Coin" class="glyph--coin" /><ui:Label name="label" text="Contract" picking-mode="Ignore" /></ui:Button>
-                        <ui:Button name="action-sell-buyer" focusable="false" class="action-button action-button--sell" tooltip="Sell to the shop buyer"><hud:GlyphIcon glyph="Bag" class="glyph--coin" /><ui:Label name="label" text="Buyer" picking-mode="Ignore" /></ui:Button>
-                    </ui:VisualElement>
-                </ui:VisualElement>
                 <ui:VisualElement class="bottom__spacer" picking-mode="Ignore" />
                 <ui:VisualElement name="stock-panel" class="stock-panel panel">
                     <ui:VisualElement name="source-tabs" class="source-tabs">
-                        <ui:Button name="source-plug" text="Plugs" focusable="false" class="source-tab" />
+                        <ui:Button name="source-plug" text="Young plants" focusable="false" class="source-tab" />
                         <ui:Button name="source-seed" text="Seed" focusable="false" class="source-tab" />
-                        <ui:Button name="source-mother" text="Mother plant" focusable="false" class="source-tab" />
+                        <ui:Button name="source-mother" text="Mature plant" focusable="false" class="source-tab" />
                     </ui:VisualElement>
                     <ui:ScrollView name="stock-tray" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="stock-tray" />
                 </ui:VisualElement>
@@ -144,17 +71,38 @@
             <ui:Label name="toast" class="toast" picking-mode="Ignore" />
         </ui:VisualElement>
 
-        <ui:VisualElement name="shop" class="shop-overlay hidden">
-            <ui:VisualElement class="shop panel">
-                <ui:VisualElement class="shop__header">
-                    <hud:GlyphIcon glyph="Bag" class="shop__icon" />
-                    <ui:Label text="Supplier" class="panel__title shop__title" />
-                    <ui:Button name="shop-close" focusable="false" class="close-button" tooltip="Close"><hud:GlyphIcon glyph="Close" /></ui:Button>
+        <ui:VisualElement name="plant-status" class="plant-status panel hidden">
+            <ui:VisualElement class="plant-status__header">
+                <ui:VisualElement class="plant-status__titles">
+                    <ui:Label name="plant-status-title" class="plant-status__title" />
+                    <ui:Label name="plant-status-line" class="plant-status__line" />
                 </ui:VisualElement>
-                <ui:ScrollView name="shop-scroll" class="shop__scroll">
-                    <ui:VisualElement name="shop-list" class="shop__list" />
-                </ui:ScrollView>
+                <ui:VisualElement name="plant-status-stars" class="stars plant-status__stars">
+                    <hud:GlyphIcon glyph="Star" class="star" />
+                    <hud:GlyphIcon glyph="Star" class="star" />
+                    <hud:GlyphIcon glyph="Star" class="star" />
+                </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement class="plant-status__readings">
+                <status:AgeLeafIcon name="age-icon" class="plant-status__reading" />
+                <status:WaterDropIcon name="water-icon" class="plant-status__reading" />
+            </ui:VisualElement>
+            <ui:VisualElement class="plant-status__light">
+                <hud:GlyphIcon glyph="Sun" class="glyph--sun plant-status__sun" />
+                <status:LightLozenges name="light-lozenges" class="plant-status__lozenges" />
+            </ui:VisualElement>
+            <status:TemperatureTrack name="temperature-track" class="plant-status__temperature" />
+            <ui:VisualElement name="slot-actions" class="slot-actions">
+                <ui:VisualElement name="action-water" class="action-icon" tooltip="Hold and drag onto the tray to water"><hud:GlyphIcon glyph="WateringCan" class="glyph--water" /></ui:VisualElement>
+                <ui:VisualElement name="action-pot-on" class="action-icon" tooltip="Hold and drag onto the tray to pot on"><hud:GlyphIcon glyph="Pot" class="glyph--pot" /></ui:VisualElement>
+                <ui:VisualElement name="action-cuttings" class="action-icon" tooltip="Hold and drag onto an empty tray to take cuttings"><hud:GlyphIcon glyph="Scissors" class="glyph--leaf" /></ui:VisualElement>
+                <ui:Button name="action-sell-contract" focusable="false" class="action-button action-button--sell" tooltip="Deliver to a supermarket contract"><hud:GlyphIcon glyph="Coin" class="glyph--coin" /><ui:Label name="label" text="Contract" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="action-sell-buyer" focusable="false" class="action-button action-button--sell" tooltip="Sell to the shop buyer"><hud:GlyphIcon glyph="Bag" class="glyph--coin" /><ui:Label name="label" text="Buyer" picking-mode="Ignore" /></ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="drag-layer" class="drag-layer" picking-mode="Ignore">
+            <hud:GlyphIcon name="drag-ghost" class="drag-ghost hidden" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

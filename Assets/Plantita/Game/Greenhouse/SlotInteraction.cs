@@ -8,7 +8,8 @@ using UnityEngine.UIElements;
 namespace Plantita.Game.Greenhouse
 {
     /// <summary>
-    /// Turns a click or tap into a Tend on the bench slot under the pointer, and tracks which slot is hovered.
+    /// Turns a click or tap on the greenhouse into the right response: an empty slot is tended (stock is started in it),
+    /// a slot with plants is reported as tapped so the HUD can show its status, and a tap on neither closes that.
     /// Bound to Pointer controls, which the Input System implements for mouse, pen and touchscreen alike,
     /// so there is no separate touch code path.
     /// </summary>
@@ -26,7 +27,7 @@ namespace Plantita.Game.Greenhouse
         [Tooltip("Only colliders on these layers count as bench slots.")]
         [SerializeField] private LayerMask slotLayers = ~0;
 
-        [Tooltip("Button: pressing on a slot tends it.")]
+        [Tooltip("Button: pressing on a slot taps it.")]
         [SerializeField] private InputActionReference tendAction;
 
         [Tooltip("Value (Vector2): screen position used for hover.")]
@@ -39,6 +40,9 @@ namespace Plantita.Game.Greenhouse
 
         /// <summary>Raised after every tend attempt that hit a slot, successful or not.</summary>
         public event Action<BenchSlotView, SlotActionResult> Tended;
+
+        /// <summary>Raised for a tap on a slot holding plants, or with null for a tap that hit no slot.</summary>
+        public event Action<BenchSlotView> SlotTapped;
 
         private void OnEnable()
         {
@@ -59,23 +63,30 @@ namespace Plantita.Game.Greenhouse
             // buttons without the inspector switching to whatever slot is behind the panel.
             var position = pointAction.action.ReadValue<Vector2>();
             if (!IsOverBlockingUi(position))
-                HoveredSlot = FindSlotAt(position);
+                HoveredSlot = SlotAt(position);
         }
 
-        /// <summary>Tends the slot at a screen position. Public so tests and other UI can drive the same path as a tap.</summary>
-        public bool TryTendAt(Vector2 screenPosition)
+        /// <summary>
+        /// Taps the greenhouse at a screen position. Public so tests and other UI can drive the same path as a press.
+        /// Returns false when the position is over the HUD, which handles its own taps.
+        /// </summary>
+        public bool TryTapAt(Vector2 screenPosition)
         {
             if (IsOverBlockingUi(screenPosition))
                 return false;
 
-            var slotView = FindSlotAt(screenPosition);
-            if (slotView == null)
-                return false;
+            var slotView = SlotAt(screenPosition);
+            if (slotView == null || !slotView.Slot.IsEmpty)
+            {
+                SlotTapped?.Invoke(slotView);
+                return slotView != null;
+            }
 
             var result = greenhouse.Nursery.Tend(slotView.Slot.Coord, stockPicker != null ? stockPicker.Choice : StockChoice.None);
             HoveredSlot = slotView;
             LastResult = result;
             Tended?.Invoke(slotView, result);
+            SlotTapped?.Invoke(null);
             return true;
         }
 
@@ -87,7 +98,7 @@ namespace Plantita.Game.Greenhouse
                 ? pointer.position.ReadValue()
                 : pointAction.action.ReadValue<Vector2>();
 
-            TryTendAt(position);
+            TryTapAt(position);
         }
 
         public bool IsOverBlockingUi(Vector2 screenPosition)
@@ -102,7 +113,8 @@ namespace Plantita.Game.Greenhouse
             return false;
         }
 
-        private BenchSlotView FindSlotAt(Vector2 screenPosition)
+        /// <summary>The bench slot under a screen position, or null.</summary>
+        public BenchSlotView SlotAt(Vector2 screenPosition)
         {
             if (viewCamera == null)
                 return null;

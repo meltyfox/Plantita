@@ -7,6 +7,7 @@ using NUnit.Framework;
 using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Hud;
+using Plantita.Game.Hud.PlantStatus;
 using Plantita.Game.Plants;
 using Plantita.Sim;
 using Plantita.Sim.Greenhouse;
@@ -101,28 +102,50 @@ namespace Plantita.Tests.PlayMode
         [UnityTest]
         public IEnumerator Hud_ShowsTheWalletsMoneyInPounds_AndFollowsItThroughBuyingStock()
         {
-            Assert.That(Q<Label>("money").text, Is.EqualTo(HudText.Money(nursery.Wallet.Money)));
+            Assert.That(Q<Label>("money").text, Is.EqualTo(HudText.MoneyAmount(nursery.Wallet.Money)));
 
             var coord = greenhouse.Glasshouse.Slots.First(s => s.IsEmpty).Coord;
             Assert.That(greenhouse.Glasshouse.TryStartTray(coord, stockPicker.Selected, Sim.Plants.PropagationSource.Plug),
                 Is.EqualTo(SlotActionResult.TrayStarted));
             yield return null;
 
-            Assert.That(Q<Label>("money").text, Is.EqualTo(HudText.Money(nursery.Wallet.Money)), "After paying for plugs.");
-            Assert.That(Q<Label>("money").text, Does.StartWith("£"));
+            Assert.That(Q<Label>("money").text, Is.EqualTo(HudText.MoneyAmount(nursery.Wallet.Money)), "After paying for plugs.");
+            Assert.That(Q<Label>("money").text, Does.Not.Contain("£"), "The £ is the icon beside the figure.");
         }
 
         [UnityTest]
-        public IEnumerator DayLabel_ShowsTheCalendar()
+        public IEnumerator WeekLabel_ShowsTheWeekAndYear_AndTheWeekBarFillsADaySegmentAtATime()
         {
-            Assert.That(Q<Label>("day").text, Is.EqualTo("Wk 1 · Mon · Spring, Yr 1"));
+            yield return null;
+            Assert.That(Q<Label>("week").text, Is.EqualTo("Wk 1 · Yr 1"));
+            Assert.That(hud.WeekBar.SegmentCount, Is.EqualTo(7));
 
-            RunDays(8);
+            // Into the middle of the second week's Wednesday.
+            Runner.Simulation.Clock.RunTicks(9 * 12 + 6);
             // One frame for the HUD to read the sim, one for data binding to update the label.
             yield return null;
             yield return null;
 
-            Assert.That(Q<Label>("day").text, Is.EqualTo("Wk 2 · Tue · Spring, Yr 1"));
+            Assert.That(Q<Label>("week").text, Is.EqualTo("Wk 2 · Yr 1"));
+            Assert.That(hud.WeekBar.FillOf(0), Is.EqualTo(1));
+            Assert.That(hud.WeekBar.FillOf(1), Is.EqualTo(1));
+            Assert.That(hud.WeekBar.FillOf(2), Is.InRange(0.01f, 0.99f), "Today fills as the day passes.");
+            Assert.That(hud.WeekBar.FillOf(3), Is.EqualTo(0));
+            Assert.That(hud.WeekBar.FillOf(6), Is.EqualTo(0));
+        }
+
+        [UnityTest]
+        public IEnumerator SeasonIcon_FollowsTheCalendar()
+        {
+            yield return null;
+            Assert.That(hud.ShownSeason, Is.EqualTo(Sim.Timing.Season.Spring));
+            Assert.That(Q<GlyphIcon>("season-icon").Glyph, Is.EqualTo(Glyph.Blossom));
+
+            RunDays(Sim.Timing.Calendar.DaysPerSeason);
+            yield return null;
+
+            Assert.That(hud.ShownSeason, Is.EqualTo(Sim.Timing.Season.Summer));
+            Assert.That(Q<GlyphIcon>("season-icon").Glyph, Is.EqualTo(Glyph.Sun));
         }
 
         [UnityTest]
@@ -166,22 +189,6 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator SupplierMotherPlantButton_SelectsAMotherPlant_AndClosesTheSupplier()
-        {
-            var species = nurseryRunner.Catalogue.First();
-            hud.Shop.Open();
-            nursery.Wallet.Earn(species.MotherPlantPrice);
-            yield return null;
-
-            Click(hud.Shop.BuyMotherButtonFor(species));
-            yield return null;
-
-            Assert.That(stockPicker.Selected, Is.SameAs(species));
-            Assert.That(stockPicker.Kind, Is.EqualTo(StockKind.MotherPlant));
-            Assert.That(hud.Shop.IsOpen, Is.False);
-        }
-
-        [UnityTest]
         public IEnumerator ContractOffers_AppearOnTheBoard_TappingOneAcceptsIt_AndFinishedOnesLeave()
         {
             var list = Q<VisualElement>("contract-list");
@@ -211,7 +218,7 @@ namespace Plantita.Tests.PlayMode
             var overTray = UiHitTest.PanelToScreen(tray.panel, tray.worldBound.center);
 
             Assert.That(interaction.IsOverBlockingUi(overTray), Is.True);
-            Assert.That(interaction.TryTendAt(overTray), Is.False);
+            Assert.That(interaction.TryTapAt(overTray), Is.False);
             yield break;
         }
 
@@ -262,7 +269,7 @@ namespace Plantita.Tests.PlayMode
             Assume.That(Q<VisualElement>("contract-list").childCount, Is.GreaterThanOrEqualTo(3));
 
             var panelRect = hud.Root.panel.visualTree.worldBound;
-            var names = new[] { "top-bar", "contract-board", "inspector", "stock-tray" };
+            var names = new[] { "nursery-status", "contract-board", "stock-tray" };
             var rects = names.ToDictionary(n => n, n => Q<VisualElement>(n).worldBound);
 
             foreach (var pair in rects)
@@ -279,9 +286,8 @@ namespace Plantita.Tests.PlayMode
             if (height > width)
             {
                 // Portrait stacks everything in one column: the board sits under the top bar and the tray spans the screen.
-                Assert.That(rects["contract-board"].yMin, Is.GreaterThanOrEqualTo(rects["top-bar"].yMax), "Board should sit under the top bar.");
+                Assert.That(rects["contract-board"].yMin, Is.GreaterThanOrEqualTo(rects["nursery-status"].yMax), "Board should sit under the top bar.");
                 Assert.That(rects["stock-tray"].width, Is.GreaterThan(panelRect.width * 0.85f), "Tray should span the screen.");
-                Assert.That(rects["inspector"].yMax, Is.LessThanOrEqualTo(rects["stock-tray"].yMin + 0.5f), "Inspector should sit above the tray.");
             }
         }
 
@@ -327,11 +333,29 @@ namespace Plantita.Tests.PlayMode
             Assert.That(greenhouse.Glasshouse.TryPlaceFreeTray(slot.Coord, species, Sim.Plants.PropagationSource.Plug, 12), Is.True);
             tray = slot.Tray;
 
-            // A tap on a growing tray waters it and makes it the inspected slot.
             var view = greenhouse.GetSlotView(slot.Coord);
-            var screen = Camera.main.WorldToScreenPoint(view.transform.position + Vector3.up * 0.3f);
-            Assert.That(interaction.TryTendAt(screen), Is.True, "Tap did not hit the slot.");
+            Assert.That(interaction.TryTapAt(ScreenPointOf(view)), Is.True, "Tap did not hit the slot.");
             return view;
+        }
+
+        private static Vector2 ScreenPointOf(BenchSlotView view) =>
+            Camera.main.WorldToScreenPoint(view.transform.position + Vector3.up * 0.3f);
+
+        private Vector2 PanelPointOf(BenchSlotView view) => UiHitTest.ScreenToPanel(hud.Root.panel, ScreenPointOf(view));
+
+        /// <summary>An empty slot that no HUD panel or popup covers, so a tap or drop can reach it.</summary>
+        private BenchSlotView EmptySlotView() => greenhouse.Glasshouse.Slots
+            .Where(s => s.IsEmpty)
+            .Select(s => greenhouse.GetSlotView(s.Coord))
+            .First(v => !interaction.IsOverBlockingUi(ScreenPointOf(v)));
+
+        /// <summary>Drags one of the popup's actions from its icon onto a slot and lets go, as a press-hold-release would.</summary>
+        private SlotActionResult DragActionOnto(TrayAction action, BenchSlotView target)
+        {
+            var drag = hud.ActionDrag;
+            drag.Begin(action, hud.PlantStatus.Element.worldBound.center);
+            drag.MoveTo(PanelPointOf(target));
+            return drag.Drop(PanelPointOf(target));
         }
 
         private void GrowWateredUntil(Sim.Plants.Tray tray, System.Func<bool> done)
@@ -348,31 +372,113 @@ namespace Plantita.Tests.PlayMode
         private static bool IsShown(VisualElement element) => !element.ClassListContains("hidden");
 
         [UnityTest]
-        public IEnumerator InspectorActions_FollowTheTraysStage_AndPotOnPotsItOn()
+        public IEnumerator TappingATray_OpensItsPlantStatus_BesideTheTray_AndTappingAnEmptySlotClosesIt()
+        {
+            var view = TapNewPlugTray(out var tray);
+            yield return null;
+            yield return null;
+
+            var popup = hud.PlantStatus;
+            Assert.That(popup.Slot, Is.SameAs(view));
+            Assert.That(IsShown(popup.Element), Is.True);
+            Assert.That(popup.Title, Is.EqualTo($"{tray.Species.DisplayName} ×{tray.Count}"));
+            Assert.That(popup.StatusLine, Is.EqualTo("Young plants"));
+            Assert.That(popup.Element.worldBound.Contains(PanelPointOf(view)), Is.False, "The popup must not cover its tray.");
+
+            interaction.TryTapAt(ScreenPointOf(EmptySlotView()));
+            yield return null;
+
+            Assert.That(popup.IsOpen, Is.False);
+            Assert.That(IsShown(popup.Element), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator PlantStatus_ShowsWaterAndLight_ForTheTraysSpecies()
         {
             var view = TapNewPlugTray(out var tray);
             yield return null;
 
-            Assert.That(hud.InspectedSlot, Is.SameAs(view));
-            Assert.That(IsShown(hud.SlotActions.Element), Is.True);
+            var popup = hud.PlantStatus;
+            Assert.That(popup.Water.Fill, Is.EqualTo((float)tray.Needs.WaterReserve).Within(0.01f));
+            Assert.That(popup.Light.Preferred, Is.EqualTo(LightBands.PreferredBand(tray.Species)));
+            Assert.That(popup.Light.Filled, Is.EqualTo(LightBands.FilledFor(tray.Needs.Conditions.Light)));
+            Assert.That(popup.Temperature.IdealMin, Is.EqualTo((float)tray.Species.Temperature.ComfortMin));
+            Assert.That(popup.Age.StagesReached, Is.EqualTo(2), "Young plants are the second stage.");
+
+            tray.Needs.Dry(1000);
+            yield return null;
+
+            Assert.That(popup.Water.Fill, Is.EqualTo(0));
+            Assert.That(popup.Water.OutlineColor, Is.EqualTo(hud.Palette.Terracotta), "A dry plant's droplet outline turns terracotta.");
+        }
+
+        [UnityTest]
+        public IEnumerator DraggingWater_OutlinesTheTrayUnderIt_GreenOverATray_TerracottaOverAnEmptySlot()
+        {
+            var view = TapNewPlugTray(out _);
+            yield return null;
+            yield return null;
+            var palette = hud.Palette;
+            var drag = hud.ActionDrag;
+
+            drag.Begin(TrayAction.Water, hud.PlantStatus.Element.worldBound.center);
+            Assert.That(hud.PlantStatus.IsHiddenForDrag, Is.True, "The popup steps aside while dragging.");
+
+            drag.MoveTo(PanelPointOf(view));
+            Assert.That(drag.Outlined, Is.SameAs(view));
+            Assert.That(view.ShowsDropOutline, Is.True);
+            Assert.That(view.DropOutlineColor, Is.EqualTo(palette.EucalyptusGreen));
+
+            var empty = EmptySlotView();
+            drag.MoveTo(PanelPointOf(empty));
+            Assert.That(view.ShowsDropOutline, Is.False, "Only the slot under the drag is outlined.");
+            Assert.That(empty.DropOutlineColor, Is.EqualTo(palette.Terracotta));
+
+            drag.Cancel();
+            Assert.That(empty.ShowsDropOutline, Is.False);
+            Assert.That(hud.PlantStatus.IsHiddenForDrag, Is.False);
+            Assert.That(hud.PlantStatus.Slot, Is.SameAs(view), "Cancelling brings the popup back.");
+        }
+
+        [UnityTest]
+        public IEnumerator DroppingWaterOnTheTray_WatersIt_AndDroppingItElsewhereDoesNothing()
+        {
+            var view = TapNewPlugTray(out var tray);
+            tray.Needs.Dry(1000);
+            yield return null;
+            yield return null;
+
+            Assert.That(DragActionOnto(TrayAction.Water, EmptySlotView()), Is.EqualTo(SlotActionResult.NotAvailable));
+            Assert.That(tray.Needs.IsDry, Is.True, "Letting go over an empty slot cancels.");
+
+            Assert.That(DragActionOnto(TrayAction.Water, view), Is.EqualTo(SlotActionResult.Watered));
+            Assert.That(tray.Needs.IsDry, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator PlantStatusActions_FollowTheTraysStage_AndDraggingPotOnPotsItOn()
+        {
+            var view = TapNewPlugTray(out var tray);
+            yield return null;
+
             Assert.That(IsShown(hud.SlotActions.Water), Is.True);
             Assert.That(IsShown(hud.SlotActions.PotOn), Is.False);
+            Assert.That(IsShown(hud.SlotActions.Cuttings), Is.False, "Only a mature plant gives cuttings.");
             Assert.That(IsShown(hud.SlotActions.SellToBuyer), Is.False);
 
             GrowWateredUntil(tray, () => tray.IsReadyToPotOn);
             yield return null;
 
+            Assert.That(hud.PlantStatus.StatusLine, Is.EqualTo("Ready for potting"));
             Assert.That(IsShown(hud.SlotActions.PotOn), Is.True);
             Assert.That(IsShown(hud.SlotActions.Water), Is.False, "A tray waiting to be potted on isn't growing.");
 
-            Click(hud.SlotActions.PotOn);
-            yield return null;
-
+            Assert.That(DragActionOnto(TrayAction.PotOn, view), Is.EqualTo(SlotActionResult.PottedOn));
             Assert.That(tray.Stage, Is.EqualTo(Sim.Plants.GrowthStage.Finished));
         }
 
         [UnityTest]
-        public IEnumerator InspectorSellButtons_AreEnabledOnlyWhenSomeoneWantsTheTray()
+        public IEnumerator PlantStatusSellButtons_AreEnabledOnlyWhenSomeoneWantsTheTray()
         {
             var view = TapNewPlugTray(out var tray);
             GrowWateredUntil(tray, () => tray.IsReadyToPotOn);
@@ -389,17 +495,21 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Bubble_ShowsDryOverADryTray_AndClearsOnceWatered()
+        public IEnumerator Bubble_ShowsDryOverADryTray_WithATail_AndClearsOnceWatered()
         {
             var view = TapNewPlugTray(out var tray);
             tray.Needs.Dry(1000);
             yield return null;
 
+            var bubble = hud.Bubbles.BubbleFor(view);
             Assert.That(hud.Bubbles.ShownAlertFor(view), Is.EqualTo(SlotAlert.Dry));
-            Assert.That(IsShown(hud.Bubbles.BubbleFor(view)), Is.True);
-            Assert.That(hud.Bubbles.BubbleFor(view).pickingMode, Is.EqualTo(PickingMode.Ignore), "Bubbles must not swallow taps.");
+            Assert.That(IsShown(bubble), Is.True);
+            Assert.That(bubble.pickingMode, Is.EqualTo(PickingMode.Ignore), "Bubbles must not swallow taps.");
+            Assert.That(bubble.Q<BubbleTail>(), Is.Not.Null);
+            Assert.That(bubble.Query<VisualElement>().Where(e => e.pickingMode != PickingMode.Ignore).ToList(), Is.Empty,
+                "No part of a bubble takes taps.");
 
-            Click(hud.SlotActions.Water);
+            greenhouse.Glasshouse.TryWater(view.Slot.Coord);
             yield return null;
 
             Assert.That(hud.Bubbles.ShownAlertFor(view), Is.Not.EqualTo(SlotAlert.Dry));

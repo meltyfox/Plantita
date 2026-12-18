@@ -23,6 +23,11 @@ namespace Plantita.Game.Hud
         Flame,
         Pot,
         Scissors,
+        Pound,
+        Blossom,
+        FallingLeaf,
+        Thermometer,
+        WateringCan,
     }
 
     /// <summary>
@@ -268,10 +273,78 @@ namespace Plantita.Game.Hud
                     painter.LineTo(P(0.24f, 0.1f));
                     painter.Stroke();
                     break;
+
+                case Glyph.Pound:
+                    painter.lineWidth = size * 0.11f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.7f, 0.26f));
+                    painter.BezierCurveTo(P(0.66f, 0.12f), P(0.38f, 0.1f), P(0.38f, 0.32f));
+                    painter.LineTo(P(0.38f, 0.66f));
+                    painter.BezierCurveTo(P(0.38f, 0.76f), P(0.32f, 0.84f), P(0.24f, 0.86f));
+                    painter.LineTo(P(0.76f, 0.86f));
+                    painter.MoveTo(P(0.24f, 0.52f));
+                    painter.LineTo(P(0.6f, 0.52f));
+                    painter.Stroke();
+                    break;
+
+                case Glyph.Blossom:
+                    for (var i = 0; i < 5; i++)
+                    {
+                        var angle = Mathf.Deg2Rad * (-90 + i * 72);
+                        Circle(painter, P(0.5f, 0.5f) + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * size * 0.24f, size * 0.17f);
+                        painter.Fill();
+                    }
+                    painter.fillColor = new Color(1, 1, 1, 0.6f);
+                    Circle(painter, P(0.5f, 0.5f), size * 0.1f);
+                    painter.Fill();
+                    break;
+
+                case Glyph.FallingLeaf:
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.18f, 0.6f));
+                    painter.BezierCurveTo(P(0.24f, 0.26f), P(0.56f, 0.1f), P(0.86f, 0.18f));
+                    painter.BezierCurveTo(P(0.84f, 0.52f), P(0.56f, 0.74f), P(0.18f, 0.6f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    painter.lineWidth = size * 0.07f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.3f, 0.52f));
+                    painter.LineTo(P(0.12f, 0.88f));
+                    painter.Stroke();
+                    break;
+
+                case Glyph.Thermometer:
+                    painter.lineWidth = size * 0.08f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.4f, 0.62f));
+                    painter.LineTo(P(0.4f, 0.18f));
+                    painter.Arc(P(0.5f, 0.18f), size * 0.1f, Angle.Degrees(180), Angle.Degrees(360));
+                    painter.LineTo(P(0.6f, 0.62f));
+                    painter.Stroke();
+                    Circle(painter, P(0.5f, 0.76f), size * 0.16f);
+                    painter.Fill();
+                    RoundedBar(painter, P(0.46f, 0.36f), P(0.54f, 0.7f));
+                    break;
+
+                case Glyph.WateringCan:
+                    RoundedBar(painter, P(0.22f, 0.4f), P(0.66f, 0.86f));
+                    painter.lineWidth = size * 0.08f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.3f, 0.42f));
+                    painter.BezierCurveTo(P(0.3f, 0.2f), P(0.58f, 0.2f), P(0.58f, 0.42f));
+                    painter.Stroke();
+                    painter.lineWidth = size * 0.09f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.64f, 0.66f));
+                    painter.LineTo(P(0.86f, 0.36f));
+                    painter.Stroke();
+                    Circle(painter, P(0.88f, 0.33f), size * 0.07f);
+                    painter.Fill();
+                    break;
             }
         }
 
-        private static void Circle(Painter2D painter, Vector2 centre, float radius)
+        internal static void Circle(Painter2D painter, Vector2 centre, float radius)
         {
             painter.BeginPath();
             painter.Arc(centre, radius, Angle.Degrees(0), Angle.Degrees(360));
@@ -288,7 +361,7 @@ namespace Plantita.Game.Hud
             painter.Fill();
         }
 
-        private static void RoundedBar(Painter2D painter, Vector2 topLeft, Vector2 bottomRight)
+        internal static void RoundedBar(Painter2D painter, Vector2 topLeft, Vector2 bottomRight)
         {
             var radius = Mathf.Min(bottomRight.x - topLeft.x, bottomRight.y - topLeft.y) * 0.25f;
             painter.BeginPath();

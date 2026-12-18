@@ -23,6 +23,9 @@ namespace Plantita.Game.Greenhouse
         [Tooltip("Plant models are spawned as children of this point on the compost surface.")]
         [SerializeField] private Transform plantAnchor;
 
+        [Tooltip("Loop around the tray's base, shown while something is dragged over the slot to say if it can be dropped.")]
+        [SerializeField] private LineRenderer dropOutline;
+
         private Tray boundTray;
         private MotherPlant boundMother;
 
@@ -30,6 +33,8 @@ namespace Plantita.Game.Greenhouse
         public BenchSlot Slot { get; private set; }
         public GameObject CurrentVisual { get; private set; }
         public bool ShowsDrySoil { get; private set; }
+        public bool ShowsDropOutline => dropOutline != null && dropOutline.enabled;
+        public Color DropOutlineColor => dropOutline != null ? dropOutline.startColor : Color.clear;
 
         public void Bind(BenchSlot slot)
         {
@@ -70,6 +75,24 @@ namespace Plantita.Game.Greenhouse
             // Swapping between two shared materials rather than tinting with a MaterialPropertyBlock keeps the compost
             // compatible with the SRP Batcher.
             soilRenderer.sharedMaterial = wanted;
+        }
+
+        /// <summary>Outlines the tray base in a colour that says whether the dragged action or item can be dropped here.</summary>
+        public void ShowDropOutline(Color color)
+        {
+            if (dropOutline == null)
+                return;
+
+            // The outline material uses vertex colour, so tinting is a property change, not a new material.
+            dropOutline.startColor = color;
+            dropOutline.endColor = color;
+            dropOutline.enabled = true;
+        }
+
+        public void HideDropOutline()
+        {
+            if (dropOutline != null)
+                dropOutline.enabled = false;
         }
 
         /// <summary>

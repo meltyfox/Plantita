@@ -6,13 +6,14 @@ using UnityEngine.UIElements;
 namespace Plantita.Game.Hud
 {
     /// <summary>
-    /// The inspector's action buttons for the slot it shows. A tap on a slot already does the most likely job; these
-    /// cover the rest, such as choosing between a contract and the shop buyer, or watering a tray that could be potted on.
-    /// Buttons that can't apply are hidden; ones that apply but have no taker right now are disabled.
+    /// The plant status popup's actions for the slot it shows. Water, pot on and cuttings are icons the player drags
+    /// onto a tray (see ActionDragController); icons that can't apply are hidden, and cuttings are disabled until ready.
+    /// The two sell buttons send a ready tray to a supermarket contract or to the shop buyer.
     /// </summary>
     public sealed class SlotActionsView
     {
         private const string HiddenClass = "hidden";
+        private const string DisabledClass = "action-icon--disabled";
 
         private readonly Nursery nursery;
         private readonly Action<SlotActionResult> onResult;
@@ -28,37 +29,40 @@ namespace Plantita.Game.Hud
             this.onResult = onResult;
             Element = root;
 
-            Water = Bind("action-water", coord => nursery.Glasshouse.TryWater(coord));
-            PotOn = Bind("action-pot-on", coord => nursery.Glasshouse.TryPotOn(coord));
-            Cuttings = Bind("action-cuttings", coord => nursery.Glasshouse.TryTakeCuttingsToNearestFreeSlot(coord));
-            SellToContract = Bind("action-sell-contract", nursery.TrySellToContract);
-            SellToBuyer = Bind("action-sell-buyer", nursery.TrySellToBuyer);
+            Water = root.Q("action-water");
+            PotOn = root.Q("action-pot-on");
+            Cuttings = root.Q("action-cuttings");
+            SellToContract = BindSell("action-sell-contract", nursery.TrySellToContract);
+            SellToBuyer = BindSell("action-sell-buyer", nursery.TrySellToBuyer);
             contractLabel = SellToContract.Q<Label>("label");
             buyerLabel = SellToBuyer.Q<Label>("label");
         }
 
         public VisualElement Element { get; }
-        public Button Water { get; }
-        public Button PotOn { get; }
-        public Button Cuttings { get; }
+        public VisualElement Water { get; }
+        public VisualElement PotOn { get; }
+        public VisualElement Cuttings { get; }
         public Button SellToContract { get; }
         public Button SellToBuyer { get; }
 
-        /// <summary>Called every frame with the slot the inspector shows, or null.</summary>
+        /// <summary>True for an icon that is shown and not greyed out, so dragging it can do something.</summary>
+        public static bool IsUsable(VisualElement icon) =>
+            !icon.ClassListContains(HiddenClass) && !icon.ClassListContains(DisabledClass);
+
+        /// <summary>Called every frame with the slot the popup shows, or null.</summary>
         public void Show(BenchSlot shown)
         {
             slot = shown;
-            var tray = slot?.Tray;
-            var mother = slot?.Mother;
-            Element.EnableInClassList(HiddenClass, slot == null || slot.IsEmpty);
             if (slot == null || slot.IsEmpty)
                 return;
 
+            var tray = slot.Tray;
+            var mother = slot.Mother;
             var readyToSell = tray != null && tray.IsReadyToSell;
             SetVisible(Water, mother != null || (tray != null && tray.IsGrowing));
             SetVisible(PotOn, tray != null && tray.IsReadyToPotOn);
             SetVisible(Cuttings, mother != null);
-            Cuttings.SetEnabled(mother != null && mother.HasCuttingsReady);
+            Cuttings.EnableInClassList(DisabledClass, mother == null || !mother.HasCuttingsReady);
             SetVisible(SellToContract, readyToSell);
             SetVisible(SellToBuyer, readyToSell);
             if (!readyToSell)
@@ -73,13 +77,13 @@ namespace Plantita.Game.Hud
             ShowPrice(buyerLabel, "Buyer", buyerWants ? nursery.Buyer.PricePerPlant(tray.Species, tray.QualityStars) : 0, ref shownBuyerPrice);
         }
 
-        private Button Bind(string name, Func<SlotCoord, SlotActionResult> action)
+        private Button BindSell(string name, Func<SlotCoord, SlotActionResult> sell)
         {
             var button = Element.Q<Button>(name);
             button.clicked += () =>
             {
                 if (slot != null)
-                    onResult(action(slot.Coord));
+                    onResult(sell(slot.Coord));
             };
             return button;
         }

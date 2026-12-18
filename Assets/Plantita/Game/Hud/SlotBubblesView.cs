@@ -7,8 +7,9 @@ using UnityEngine.UIElements;
 namespace Plantita.Game.Hud
 {
     /// <summary>
-    /// A small icon bubble over each slot that needs something, showing only its most urgent alert. Bubbles never pause
-    /// the game and never take taps: they sit under the HUD panels and ignore picking, so a tap still reaches the slot.
+    /// A small icon bubble over each slot that needs something, showing only its most urgent alert, with a tail pointing
+    /// down at the tray. It springs in when an alert appears and goes when the need is met. Bubbles never pause the game
+    /// and never take taps: they sit under the HUD panels and ignore picking, so a tap still reaches the slot.
     /// </summary>
     public sealed class SlotBubblesView
     {
@@ -17,6 +18,8 @@ namespace Plantita.Game.Hud
 
         // Above the tallest finished plants, so the bubble doesn't hide the tray it's about.
         private static readonly Vector3 BubbleOffset = new Vector3(0, 1.05f, 0);
+
+        private const float AppearSeconds = 0.6f;
 
         private readonly Camera viewCamera;
         private readonly List<Bubble> bubbles = new List<Bubble>();
@@ -37,8 +40,12 @@ namespace Plantita.Game.Hud
             {
                 var element = new VisualElement { name = $"bubble-{slot.Slot.Coord.X}-{slot.Slot.Coord.Z}", pickingMode = PickingMode.Ignore };
                 element.AddToClassList(BubbleClass);
+                var circle = new VisualElement { pickingMode = PickingMode.Ignore };
+                circle.AddToClassList("bubble__circle");
                 var icon = new GlyphIcon();
-                element.Add(icon);
+                circle.Add(icon);
+                element.Add(circle);
+                element.Add(new BubbleTail());
                 layer.Add(element);
                 bubbles.Add(new Bubble { Slot = slot, Element = element, Icon = icon });
             }
@@ -61,12 +68,16 @@ namespace Plantita.Game.Hud
                 var alert = SlotAlerts.MostUrgent(bubble.Slot.Slot);
                 if (alert != bubble.Shown)
                 {
+                    // Only a bubble popping up springs in; one that swaps to a more urgent alert just changes icon.
+                    var appeared = bubble.Shown <= SlotAlert.None;
                     if (bubble.Shown >= 0)
                         bubble.Element.RemoveFromClassList(ClassFor(bubble.Shown));
                     bubble.Shown = alert;
                     bubble.Element.AddToClassList(ClassFor(alert));
                     bubble.Element.EnableInClassList(HiddenClass, alert == SlotAlert.None);
                     bubble.Icon.Glyph = GlyphFor(alert);
+                    if (alert != SlotAlert.None && appeared)
+                        ScaleIn.Play(bubble.Element, AppearSeconds, Easing.OutElastic);
                 }
 
                 if (alert == SlotAlert.None || viewCamera == null || bubble.Element.panel == null)

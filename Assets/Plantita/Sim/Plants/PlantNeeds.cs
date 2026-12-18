@@ -28,6 +28,36 @@ namespace Plantita.Sim.Plants
         /// <summary>0 to 1: the weakest of the three needs.</summary>
         public double Satisfaction => Math.Min(WaterSatisfaction, Math.Min(LightSatisfaction, TemperatureSatisfaction));
 
+        /// <summary>
+        /// 0 to 1: water left before thirst starts holding growth back, as a share of this species' comfortable range.
+        /// Scaled per species so half means half the time to thirst is left whether the plant drinks daily or fortnightly.
+        /// </summary>
+        public double WaterReserve
+        {
+            get
+            {
+                if (IsDry)
+                    return 0;
+
+                var thirstLevel = ThirstLevel(species);
+                return thirstLevel >= 1 ? 1 : Clamp01((WaterLevel - thirstLevel) / (1 - thirstLevel));
+            }
+        }
+
+        /// <summary>The lowest water level that still fully satisfies a species: below it the plant is thirsty.</summary>
+        public static double ThirstLevel(ISpeciesDefinition species)
+        {
+            // Sampled because satisfaction is an authored curve with no inverse; 1% steps are finer than the HUD can show.
+            const int steps = 100;
+            for (var i = 0; i <= steps; i++)
+            {
+                var level = (double)i / steps;
+                if (species.GetWaterSatisfaction(level) >= 1)
+                    return level;
+            }
+            return 1;
+        }
+
         /// <summary>Dry enough that thirst is holding growth back, so watering now helps.</summary>
         public bool IsDry => WaterSatisfaction < 1;
 
