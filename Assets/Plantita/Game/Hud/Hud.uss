@@ -126,8 +126,12 @@
 
 /* ---------- Top bar: nursery status ---------- */
 
+/* Landscape: floats in the top right, out of the drawers' way, so they can run the full height of the screen. */
 #hud-root .top-bar {
-    flex-shrink: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     flex-direction: row;
     align-items: flex-start;
     margin: 12px 12px 0 12px;
@@ -252,48 +256,51 @@
 
 /* ---------- Drawers ---------- */
 
-/* Shrinks to the room left between the status bar and the drawer buttons, so a long list scrolls instead of pushing them off screen. */
+/* The drawer buttons, then whichever drawer is open, side by side down the left edge at full height. */
 #hud-root .middle {
     flex-grow: 1;
     flex-shrink: 1;
     min-height: 0;
     flex-direction: row;
     align-items: stretch;
-    margin: 10px 12px 8px 12px;
+    margin: 12px;
 }
 
+/* Its body on the left, the tab strip down its right edge. */
 #hud-root .drawer {
-    width: 360px;
+    flex-direction: row;
+    width: 380px;
     min-height: 0;
-    padding: 10px 10px 6px 10px;
+    margin-left: 8px;
+    padding: 10px 6px 6px 10px;
+}
+
+#hud-root .drawer__body {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
 }
 
 #hud-root .drawer--dragging {
     visibility: hidden;
 }
 
-#hud-root .drawer__header {
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: 8px;
-}
-
 #hud-root .drawer__title {
-    flex-grow: 1;
     font-size: 18px;
     -unity-font-style: bold;
-    margin: 0 0 0 4px;
+    margin: 0 0 8px 4px;
     padding: 0;
 }
 
 #hud-root .drawer__tabs {
-    flex-direction: row;
+    flex-direction: column;
+    margin-left: 6px;
 }
 
 #hud-root .drawer-tab {
     width: 46px;
-    height: 40px;
-    margin-left: 4px;
+    height: 46px;
+    margin-bottom: 6px;
     border-radius: 10px;
     align-items: center;
     justify-content: center;
@@ -590,18 +597,13 @@
 #hud-root .bubble--toocold .glyph { --glyph-color: var(--palette-soft-slate-blue); }
 #hud-root .bubble--toohot .glyph { --glyph-color: rgb(212, 124, 84); }
 
-/* ---------- Bottom: drawer buttons ---------- */
-
-#hud-root .bottom {
-    flex-shrink: 0;
-    flex-direction: row;
-    align-items: flex-end;
-    margin: 0 12px 12px 12px;
-}
+/* ---------- Drawer buttons ---------- */
 
 /* Stacked in the bottom left, big enough for a thumb. */
 #hud-root .drawer-buttons {
+    flex-shrink: 0;
     flex-direction: column;
+    justify-content: flex-end;
 }
 
 #hud-root .drawer-button {
@@ -816,7 +818,10 @@
 /* ---------- Portrait (phones held upright) ---------- */
 /* The panel scales by height, so portrait gives a narrow ~405 x 720 canvas: stack everything in one column. */
 
+/* Portrait: the status bar spans the top, so the drawers start below it. */
 #hud-root.portrait .top-bar {
+    position: relative;
+    flex-shrink: 0;
     margin: 8px 8px 0 8px;
 }
 
@@ -878,16 +883,20 @@
 }
 
 #hud-root.portrait .middle {
-    margin: 6px 8px 6px 8px;
+    margin: 6px 8px 8px 8px;
 }
 
 #hud-root.portrait .drawer {
-    width: 100%;
-    padding: 8px 8px 4px 8px;
+    width: auto;
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: 6px;
+    padding: 8px 4px 4px 8px;
 }
 
-#hud-root.portrait .bottom {
-    margin: 0 8px 8px 8px;
+#hud-root.portrait .drawer-tab {
+    width: 40px;
+    height: 40px;
 }
 
 #hud-root.portrait .drawer-button {

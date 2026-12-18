@@ -43,15 +43,15 @@ namespace Plantita.Tests.EditMode
         }
 
         [Test]
-        public void Tray_WarnsThirstyADayBeforeItDries_ThenShowsDry()
+        public void Tray_WarnsThirstyInTheLastQuarterOfItsReserve_ThenShowsDry()
         {
             glasshouse.TryPlaceFreeTray(Origin, species, PropagationSource.Seed, 10);
 
-            // Level 1 -> 0.5 takes 5 days at 0.1 a day. At 3.75 days it is 1.25 days from dry: no warning yet.
-            Grow(3.75);
+            // Level 1 -> 0.5 takes 5 days at 0.1 a day. At 3.5 days 30% of the reserve is left: no warning yet.
+            Grow(3.5);
             Assert.That(SlotAlerts.MostUrgent(Slot), Is.EqualTo(SlotAlert.None));
 
-            Grow(0.5);
+            Grow(0.75);
             Assert.That(SlotAlerts.MostUrgent(Slot), Is.EqualTo(SlotAlert.Thirsty));
 
             Grow(1);
@@ -105,16 +105,6 @@ namespace Plantita.Tests.EditMode
 
             Assert.That(Slot.Mother.HasCuttingsReady, Is.True);
             Assert.That(SlotAlerts.MostUrgent(Slot), Is.EqualTo(SlotAlert.CuttingsReady));
-        }
-
-        [Test]
-        public void WillBeDryWithin_IsFalse_OnceAlreadyDry()
-        {
-            var needs = new PlantNeeds(species) { Conditions = new GrowingConditions(1, 20, 1) };
-            needs.Dry(6);
-
-            Assert.That(needs.IsDry, Is.True);
-            Assert.That(needs.WillBeDryWithin(1), Is.False);
         }
     }
 }

@@ -79,15 +79,21 @@ namespace Plantita.Game.Hud.PlantStatus
             var painter = context.painter2D;
             var trackTop = rect.yMin + rect.height * 0.25f;
             var trackBottom = rect.yMax - rect.height * 0.25f;
-            var filledTo = rect.xMin + TrackFraction(temperature) * rect.width;
+
+            // A thermometer: a bulb as tall as the element on the left, the scale running from its centre along the tube.
+            var bulbRadius = rect.height * 0.5f;
+            var bulbCentre = new Vector2(rect.xMin + bulbRadius, rect.center.y);
+            var scaleLeft = bulbCentre.x;
+            var scaleWidth = rect.xMax - scaleLeft;
+            var filledTo = scaleLeft + TrackFraction(temperature) * scaleWidth;
 
             painter.fillColor = trackColor;
-            Rectangle(painter, rect.xMin, trackTop, rect.xMax, trackBottom);
+            Rectangle(painter, scaleLeft, trackTop, rect.xMax, trackBottom);
 
-            var sliceWidth = rect.width / GradientSlices;
+            var sliceWidth = scaleWidth / GradientSlices;
             for (var i = 0; i < GradientSlices; i++)
             {
-                var left = rect.xMin + i * sliceWidth;
+                var left = scaleLeft + i * sliceWidth;
                 if (left >= filledTo)
                     break;
 
@@ -96,10 +102,16 @@ namespace Plantita.Game.Hud.PlantStatus
                 Rectangle(painter, left, trackTop, Mathf.Min(left + sliceWidth + 0.5f, filledTo), trackBottom);
             }
 
+            // The bulb always holds liquid, in the colour of the bottom of the scale.
+            painter.fillColor = coldColor;
+            painter.BeginPath();
+            painter.Arc(bulbCentre, bulbRadius, 0, 360);
+            painter.Fill();
+
             painter.fillColor = tickColor;
             foreach (var ideal in new[] { idealMin, idealMax })
             {
-                var x = rect.xMin + TrackFraction(ideal) * rect.width;
+                var x = scaleLeft + TrackFraction(ideal) * scaleWidth;
                 Rectangle(painter, x - 1, rect.yMin, x + 1, rect.yMax);
             }
         }

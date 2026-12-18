@@ -40,13 +40,17 @@ namespace Plantita.Game.Hud.PlantStatus
                 if (payload is ActionDrop)
                     popup.HideForDrag();
             };
-            drag.Ended += (payload, target, _) =>
+            drag.Ended += (payload, target, result) =>
             {
                 if (payload is not ActionDrop action)
                     return;
 
-                var reopenOn = target != null && !target.Slot.IsEmpty ? target : viewAt(action.Source.Coord);
-                popup.ReopenAfterDrag(reopenOn);
+                // A drop that did something ends the job, so the popup stays shut until the next tap; a cancelled
+                // drag puts it back on its tray to try again.
+                if (result.HasValue)
+                    popup.Close();
+                else
+                    popup.ReopenAfterDrag(viewAt(action.Source.Coord));
             };
         }
 

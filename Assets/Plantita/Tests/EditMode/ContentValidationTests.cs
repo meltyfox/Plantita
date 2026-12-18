@@ -59,6 +59,26 @@ namespace Plantita.Tests.EditMode
         }
 
         [Test]
+        public void EverySpecies_StaysClearOfTheThirstyWarning_HalfADayAfterWatering_InTheDriestWeather()
+        {
+            // Half a day is 1.5 real seconds: a fresh watering has to buy the player at least that long before nagging again.
+            foreach (var definition in AllSpecies())
+            {
+                var needs = new PlantNeeds(definition) { Conditions = new GrowingConditions(1, 20, DriestRate()) };
+                needs.Water();
+                needs.Dry(0.5);
+                Assert.That(needs.WaterReserve, Is.GreaterThanOrEqualTo(Sim.Greenhouse.SlotAlerts.ThirstyBelowReserve), definition.name);
+            }
+        }
+
+        /// <summary>The fastest drying rate the climate reaches through the year.</summary>
+        private static double DriestRate()
+        {
+            var climate = AssetDatabase.LoadAssetAtPath<Plantita.Game.Climate.ClimateSettings>("Assets/Plantita/Content/Climate/ClimateSettings.asset");
+            return Enumerable.Range(0, 101).Max(i => climate.GetDryingRate(i / 100.0));
+        }
+
+        [Test]
         public void EverySpecies_HasAnIcon()
         {
             foreach (var definition in AllSpecies())
