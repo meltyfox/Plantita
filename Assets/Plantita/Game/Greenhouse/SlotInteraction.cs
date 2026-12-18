@@ -1,5 +1,6 @@
 using System;
 using Plantita.Game.Hud;
+using Plantita.Game.Sales;
 using Plantita.Sim.Greenhouse;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -38,6 +39,9 @@ namespace Plantita.Game.Greenhouse
         /// <summary>Raised for every tap on the greenhouse, with the slot it hit or null.</summary>
         public event Action<BenchSlotView> SlotTapped;
 
+        /// <summary>Raised when a tap lands on the order board outside the glasshouse.</summary>
+        public event Action OrderBoardTapped;
+
         private void OnEnable()
         {
             tendAction.action.performed += OnTendPerformed;
@@ -68,7 +72,15 @@ namespace Plantita.Game.Greenhouse
             if (IsOverBlockingUi(screenPosition))
                 return false;
 
-            var slotView = SlotAt(screenPosition);
+            var hit = ColliderAt(screenPosition);
+            if (hit != null && hit.GetComponentInParent<OrderBoardProp>() != null)
+            {
+                SlotTapped?.Invoke(null);
+                OrderBoardTapped?.Invoke();
+                return true;
+            }
+
+            var slotView = hit != null ? hit.GetComponentInParent<BenchSlotView>() : null;
             SlotTapped?.Invoke(slotView);
             return slotView != null;
         }
@@ -99,14 +111,19 @@ namespace Plantita.Game.Greenhouse
         /// <summary>The bench slot under a screen position, or null.</summary>
         public BenchSlotView SlotAt(Vector2 screenPosition)
         {
+            var hit = ColliderAt(screenPosition);
+            return hit != null ? hit.GetComponentInParent<BenchSlotView>() : null;
+        }
+
+        private Collider ColliderAt(Vector2 screenPosition)
+        {
             if (viewCamera == null)
                 return null;
 
             var ray = viewCamera.ScreenPointToRay(screenPosition);
-            if (!Physics.Raycast(ray, out var hit, MaxRayDistance, slotLayers, QueryTriggerInteraction.Ignore))
-                return null;
-
-            return hit.collider.GetComponentInParent<BenchSlotView>();
+            return Physics.Raycast(ray, out var hit, MaxRayDistance, slotLayers, QueryTriggerInteraction.Ignore)
+                ? hit.collider
+                : null;
         }
     }
 }

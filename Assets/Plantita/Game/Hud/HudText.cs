@@ -54,7 +54,10 @@ namespace Plantita.Game.Hud
 
         public static string StarWord(int stars) => stars == 1 ? "1 star" : $"{stars} stars";
 
-        /// <summary>Pence as pounds, e.g. £12.50, or £1,250 once the pence stop mattering.</summary>
+        /// <summary>A price, which is always whole pounds: "£7", or "£1,250".</summary>
+        public static string Price(int pence) => $"£{pence / 100:N0}";
+
+        /// <summary>The wallet balance: pence as pounds, e.g. £12.50, or £1,250 once the pence stop mattering.</summary>
         public static string Money(int pence)
         {
             var sign = pence < 0 ? "-" : "";
@@ -81,7 +84,6 @@ namespace Plantita.Game.Hud
             SlotActionResult.NothingSelected => "Pick a plant first",
             SlotActionResult.NoFreeSlot => "Needs a free slot",
             SlotActionResult.NoCuttingsReady => "No cuttings ready yet",
-            SlotActionResult.NoBuyerWantsIt => "No contract or buyer wants these right now",
             SlotActionResult.NotReady => "Not ready yet",
             SlotActionResult.SlotNotOwned => "Buy this bench space first, from Buy > Equipment",
             SlotActionResult.NotUnlocked => choice.IsNone ? "Not unlocked yet" : UnlockTooltip(choice.Species.DisplayName, choice.Kind),

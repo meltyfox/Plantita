@@ -46,7 +46,7 @@
             <ui:VisualElement name="middle" class="middle" picking-mode="Ignore">
                 <ui:VisualElement name="drawer-buttons" class="drawer-buttons" picking-mode="Ignore">
                     <ui:Button name="buy-button" focusable="false" class="drawer-button drawer-button--buy" tooltip="Buy"><hud:GlyphIcon glyph="BuyStock" /></ui:Button>
-                    <ui:Button name="sell-button" focusable="false" class="drawer-button drawer-button--sell" tooltip="Sell"><hud:GlyphIcon glyph="PlantForSale" /></ui:Button>
+                    <ui:Button name="sell-button" focusable="false" class="drawer-button drawer-button--sell" tooltip="Sell"><hud:GlyphIcon glyph="PlantForSale" /><ui:VisualElement name="sell-badge" class="badge hidden" picking-mode="Ignore" /></ui:Button>
                 </ui:VisualElement>
                 <ui:VisualElement name="buy-drawer" class="drawer panel hidden">
                     <ui:VisualElement class="drawer__body">
@@ -65,14 +65,12 @@
                     <ui:VisualElement class="drawer__body">
                         <ui:Label name="sell-title" class="drawer__title" />
                         <ui:ScrollView name="sell-supermarkets" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
-                            <ui:VisualElement name="contract-list" class="contract-list" />
-                            <ui:Label name="contract-empty" text="Waiting for supermarkets to get in touch…" class="drawer__empty" />
-                            <ui:Label text="Tap an offer to accept it, then drag a contract onto a ready tray." class="drawer__hint" />
+                            <ui:VisualElement class="order-list" />
+                            <ui:Label text="New orders arrive on Monday" class="drawer__empty" />
                         </ui:ScrollView>
                         <ui:ScrollView name="sell-local" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
-                            <ui:VisualElement name="wish-list" class="wish-list" />
-                            <ui:Label name="wish-empty" text="Back on Monday with a new list" class="drawer__empty" />
-                            <ui:Label text="Drag a shop's wish onto a ready tray to sell it." class="drawer__hint" />
+                            <ui:VisualElement class="order-list" />
+                            <ui:Label text="New orders arrive on Monday" class="drawer__empty" />
                         </ui:ScrollView>
                         <ui:VisualElement name="sell-my-shop" class="drawer__page drawer__page--locked">
                             <hud:GlyphIcon glyph="Lock" class="drawer__lock" />

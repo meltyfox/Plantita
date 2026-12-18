@@ -11,7 +11,6 @@ namespace Plantita.Sim.Greenhouse
         Watered,
         PottedOn,
         CuttingsTaken,
-        Sold,
         SlotBought,
 
         OutOfBounds,
@@ -29,7 +28,6 @@ namespace Plantita.Sim.Greenhouse
         NoFreeSlot,
 
         NoCuttingsReady,
-        NoBuyerWantsIt,
 
         /// <summary>The supplier sells this only after the player has grown the species to that stage.</summary>
         NotUnlocked,

@@ -55,7 +55,7 @@ namespace Plantita.Game.Hud.Drawers
             if (next != shownPrice)
             {
                 shownPrice = next;
-                price.text = HudText.Money(next);
+                price.text = HudText.Price(next);
             }
             BenchSpaceCard.EnableInClassList(CantAffordClass, nursery.Wallet.Money < next);
         }

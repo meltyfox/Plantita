@@ -34,7 +34,7 @@ namespace Plantita.Game.Hud.Drawers
         /// </summary>
         public static int CostFor(ISpeciesDefinition species, StockKind kind) => kind switch
         {
-            StockKind.MotherPlant => species.CanPropagateFrom(PropagationSource.Cutting) ? species.MotherPlantPrice : -1,
+            StockKind.MotherPlant => species.CanPropagateFrom(PropagationSource.Cutting) ? Pricing.MotherPlantCost(species) : -1,
             StockKind.Seed => species.CanPropagateFrom(PropagationSource.Seed)
                 ? Pricing.TrayStockCost(species, PropagationSource.Seed, species.GetPlantsPerSlot(GrowthStage.Propagating))
                 : -1,
