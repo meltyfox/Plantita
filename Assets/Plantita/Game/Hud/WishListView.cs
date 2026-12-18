@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 namespace Plantita.Game.Hud
 {
     /// <summary>
-    /// The shop buyer's wish list on the contract board: what they want this week, the minimum quality, what they pay
-    /// per plant and how many are still wanted. Rebuilt whenever the list or a line changes, which is a few times a week.
+    /// The local shop's wish list in the Sell drawer: what they want this week, the minimum quality, what they pay per
+    /// plant and how many are still wanted. Rebuilt whenever the list or a line changes, which is a few times a week.
     /// </summary>
     public sealed class WishListView
     {
@@ -14,9 +14,13 @@ namespace Plantita.Game.Hud
         private readonly VisualElement empty;
         private readonly VisualTreeAsset lineTemplate;
         private readonly IndependentBuyer buyer;
+        private readonly System.Action<VisualElement, WishListLine> bindLine;
 
-        public WishListView(VisualElement board, VisualTreeAsset lineTemplate, IndependentBuyer buyer)
+        /// <param name="bindLine">Called for each line's card as it's built, e.g. to make it draggable.</param>
+        public WishListView(VisualElement board, VisualTreeAsset lineTemplate, IndependentBuyer buyer,
+            System.Action<VisualElement, WishListLine> bindLine = null)
         {
+            this.bindLine = bindLine;
             list = board.Q("wish-list");
             empty = board.Q("wish-empty");
             this.lineTemplate = lineTemplate;
@@ -42,6 +46,7 @@ namespace Plantita.Game.Hud
                 element.Q<Label>("progress").text = $"{line.StillWanted} wanted";
                 element.Q<Label>("price").text = $"{HudText.Money(buyer.PricePerPlant(line.Species, line.MinStars))}+";
                 StarRow.Show(element.Q("stars"), line.MinStars);
+                bindLine?.Invoke(element, line);
                 list.Add(element);
             }
 

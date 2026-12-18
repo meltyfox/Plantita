@@ -127,6 +127,7 @@
 /* ---------- Top bar: nursery status ---------- */
 
 #hud-root .top-bar {
+    flex-shrink: 0;
     flex-direction: row;
     align-items: flex-start;
     margin: 12px 12px 0 12px;
@@ -249,33 +250,190 @@
     background-color: var(--sun);
 }
 
-/* ---------- Order board ---------- */
+/* ---------- Drawers ---------- */
 
+/* Shrinks to the room left between the status bar and the drawer buttons, so a long list scrolls instead of pushing them off screen. */
 #hud-root .middle {
     flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
     flex-direction: row;
-    align-items: flex-start;
-    margin: 12px 12px 0 12px;
+    align-items: stretch;
+    margin: 10px 12px 8px 12px;
 }
 
-#hud-root .middle__spacer {
+#hud-root .drawer {
+    width: 360px;
+    min-height: 0;
+    padding: 10px 10px 6px 10px;
+}
+
+#hud-root .drawer--dragging {
+    visibility: hidden;
+}
+
+#hud-root .drawer__header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+#hud-root .drawer__title {
     flex-grow: 1;
+    font-size: 18px;
+    -unity-font-style: bold;
+    margin: 0 0 0 4px;
+    padding: 0;
 }
 
-#hud-root .contract-board {
-    width: 290px;
-    padding: 10px;
+#hud-root .drawer__tabs {
+    flex-direction: row;
+}
+
+#hud-root .drawer-tab {
+    width: 46px;
+    height: 40px;
+    margin-left: 4px;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+}
+
+#hud-root .drawer-tab .glyph {
+    width: 26px;
+    height: 26px;
+    --glyph-color: var(--ink-soft);
+}
+
+#hud-root .drawer-tab:hover {
+    background-color: var(--leaf-light);
+}
+
+#hud-root .drawer-tab--selected,
+#hud-root .drawer-tab--selected:hover {
+    background-color: var(--palette-eucalyptus-green);
+}
+
+#hud-root .drawer-tab--selected .glyph {
+    --glyph-color: rgb(255, 255, 255);
+}
+
+#hud-root .drawer__page {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+#hud-root .drawer__page--locked {
+    align-items: center;
+    justify-content: center;
+}
+
+#hud-root .drawer__lock {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+    --glyph-color: var(--palette-muted-lavender-grey);
+}
+
+#hud-root .drawer__empty {
+    color: var(--ink-soft);
+    font-size: 14px;
+    -unity-font-style: italic;
+    margin: 2px 2px 6px 2px;
+    white-space: normal;
+}
+
+#hud-root .drawer__hint {
+    color: var(--ink-soft);
+    font-size: 12px;
+    margin: 4px 2px;
+    white-space: normal;
 }
 
 #hud-root .contract-list {
     flex-direction: column;
 }
 
-#hud-root .contract-empty {
-    color: var(--ink-soft);
-    font-size: 14px;
+#hud-root .buy-row {
+    background-color: var(--paper-solid);
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: var(--paper-edge);
+    padding: 6px 8px 8px 8px;
+    margin-bottom: 6px;
+}
+
+#hud-root .buy-row__header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+#hud-root .buy-row__header .species-icon {
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+}
+
+#hud-root .buy-row__name {
+    font-size: 15px;
+    -unity-font-style: bold;
+    margin: 0;
+    padding: 0;
+}
+
+/* The cards' side margins overhang by half a gap so the outer cards line up with the header. */
+#hud-root .buy-row__cards {
+    flex-direction: row;
+    margin: 0 -3px;
+}
+
+#hud-root .buy-card {
+    flex-grow: 1;
+    flex-basis: 0;
+    align-items: center;
+    margin: 0 3px;
+    padding: 6px 4px;
+    border-radius: 8px;
+    background-color: var(--leaf-light);
+}
+
+#hud-root .buy-card__icon {
+    width: 26px;
+    height: 26px;
+    --glyph-color: var(--palette-eucalyptus-green);
+}
+
+#hud-root .buy-card__kind {
+    font-size: 12px;
+    margin: 2px 0 0 0;
+    padding: 0;
+}
+
+#hud-root .buy-card__price {
+    font-size: 13px;
+    -unity-font-style: bold;
+    margin: 0;
+    padding: 0;
+}
+
+#hud-root .buy-card--cant-afford .buy-card__price {
+    color: var(--palette-terracotta);
+}
+
+#hud-root .buy-card--locked {
+    background-color: var(--track);
+}
+
+#hud-root .buy-card--locked .buy-card__icon {
+    --glyph-color: var(--palette-muted-lavender-grey);
+}
+
+#hud-root .buy-card--locked .buy-card__price {
     -unity-font-style: italic;
-    margin: 2px 2px 4px 2px;
+    font-size: 11px;
+    color: var(--ink-soft);
 }
 
 #hud-root .contract-card {
@@ -432,128 +590,54 @@
 #hud-root .bubble--toocold .glyph { --glyph-color: var(--palette-soft-slate-blue); }
 #hud-root .bubble--toohot .glyph { --glyph-color: rgb(212, 124, 84); }
 
-/* ---------- Bottom: stock tray ---------- */
+/* ---------- Bottom: drawer buttons ---------- */
 
 #hud-root .bottom {
+    flex-shrink: 0;
     flex-direction: row;
     align-items: flex-end;
     margin: 0 12px 12px 12px;
 }
 
-#hud-root .bottom__spacer {
-    flex-grow: 1;
-}
-
-#hud-root .stock-panel {
+/* Stacked in the bottom left, big enough for a thumb. */
+#hud-root .drawer-buttons {
     flex-direction: column;
-    flex-shrink: 1;
-    min-width: 0;
-    padding: 6px;
 }
 
-#hud-root .source-tabs {
-    flex-direction: row;
-    margin: 0 3px 4px 3px;
-}
-
-#hud-root .source-tab {
-    height: 26px;
-    padding: 0 12px;
-    margin-right: 4px;
-    border-radius: 13px;
-    font-size: 13px;
-    -unity-font-style: bold;
-    color: var(--ink-soft);
-}
-
-#hud-root .source-tab:hover {
-    background-color: var(--leaf-light);
-}
-
-#hud-root .source-tab--selected,
-#hud-root .source-tab--selected:hover {
-    background-color: var(--leaf);
-    color: rgb(255, 255, 255);
-}
-
-#hud-root .stock-tray {
-    flex-shrink: 1;
-    min-width: 0;
-}
-
-#hud-root .stock-tray .unity-scroll-view__content-container {
-    flex-direction: row;
-}
-
-#hud-root .stock-button {
-    width: 84px;
-    height: 100px;
-    border-radius: 12px;
-    margin: 0 3px;
+#hud-root .drawer-button {
+    width: 72px;
+    height: 72px;
+    margin-top: 8px;
+    border-radius: 18px;
+    border-width: 1px;
+    border-color: var(--paper-edge);
+    background-color: var(--paper);
     align-items: center;
     justify-content: center;
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
 }
 
-#hud-root .stock-button:hover {
-    background-color: var(--leaf-light);
-}
-
-#hud-root .stock-button--selected,
-#hud-root .stock-button--selected:hover {
-    background-color: var(--leaf-light);
-    border-color: var(--leaf);
-}
-
-#hud-root .stock-button__icon {
+#hud-root .drawer-button .glyph {
     width: 48px;
     height: 48px;
-    border-radius: 24px;
-    align-items: center;
-    justify-content: center;
 }
 
-#hud-root .stock-button__name {
-    font-size: 14px;
-    -unity-font-style: bold;
-    margin: 4px 0 0 0;
-    padding: 0;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
+#hud-root .drawer-button--buy .glyph { --glyph-color: var(--palette-tender-spring-shoot); }
+#hud-root .drawer-button--sell .glyph { --glyph-color: var(--palette-eucalyptus-green); }
+
+/* Open: a quiet close chevron rather than the drawer's own icon. */
+#hud-root .drawer-button--open .glyph {
+    width: 30px;
+    height: 30px;
+    --glyph-color: var(--ink-soft);
 }
 
-#hud-root .stock-button__cost {
-    flex-direction: row;
-    align-items: center;
-}
-
-#hud-root .stock-button__cost Label {
-    font-size: 13px;
-    margin: 0;
-    padding: 0;
-}
-
-#hud-root .stock-button__coin {
-    width: 13px;
-    height: 13px;
-    margin-right: 3px;
-}
-
-#hud-root .stock-button--cant-afford .stock-button__cost Label {
-    color: var(--rose);
-}
-
-#hud-root .stock-button--unavailable {
-    opacity: 0.4;
-}
+#hud-root .glyph--sell { --glyph-color: var(--palette-eucalyptus-green); }
 
 /* ---------- Toast ---------- */
 
 #hud-root .toast {
     position: absolute;
-    bottom: 140px;
+    bottom: 40px;
     align-self: center;
     background-color: rgba(47, 74, 58, 0.92);
     color: rgb(255, 255, 255);
@@ -794,90 +878,33 @@
 }
 
 #hud-root.portrait .middle {
-    flex-direction: column;
-    align-items: stretch;
-    margin: 6px 8px 0 8px;
+    margin: 6px 8px 6px 8px;
 }
 
-#hud-root.portrait .middle__spacer {
-    display: none;
-}
-
-#hud-root.portrait .contract-board {
-    width: auto;
-    padding: 8px;
-}
-
-#hud-root.portrait .contract-list {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-}
-
-#hud-root.portrait .contract-card {
-    width: 49%;
-    padding: 5px 6px 5px 5px;
-    margin-bottom: 4px;
-}
-
-#hud-root.portrait .contract-card .species-icon {
-    width: 34px;
-    height: 34px;
-    margin-right: 6px;
-}
-
-#hud-root.portrait .contract-card__title {
-    font-size: 13px;
-}
-
-/* The buyer's lines share the contracts' two-up grid, so the board stays short enough to leave the benches clear. */
-#hud-root.portrait .wish-list {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-}
-
-#hud-root.portrait .panel__title--section {
-    margin-top: 2px;
-    margin-bottom: 3px;
+#hud-root.portrait .drawer {
+    width: 100%;
+    padding: 8px 8px 4px 8px;
 }
 
 #hud-root.portrait .bottom {
-    flex-direction: column;
-    align-items: stretch;
     margin: 0 8px 8px 8px;
 }
 
-#hud-root.portrait .bottom__spacer {
-    display: none;
+#hud-root.portrait .drawer-button {
+    width: 60px;
+    height: 60px;
+    margin-top: 6px;
+    border-radius: 15px;
 }
 
-#hud-root.portrait .stock-panel {
-    padding: 4px;
-}
-
-#hud-root.portrait .source-tabs {
-    margin-bottom: 2px;
-}
-
-#hud-root.portrait .stock-button {
-    width: 68px;
-    height: 78px;
-    margin: 0 1px;
+#hud-root.portrait .drawer-button .glyph {
+    width: 40px;
+    height: 40px;
 }
 
 #hud-root.portrait .plant-status {
     width: 200px;
     padding: 8px 10px;
-}
-
-#hud-root.portrait .stock-button__icon {
-    width: 40px;
-    height: 40px;
-}
-
-#hud-root.portrait .stock-button__name {
-    font-size: 12px;
 }
 
 /* Portrait beds are small; full-size bubbles would hide the tray behind them. */
@@ -898,8 +925,9 @@
     height: 13px;
 }
 
+/* Above the drawer buttons, which take the bottom left. */
 #hud-root.portrait .toast {
-    bottom: 240px;
+    bottom: 150px;
     font-size: 14px;
     max-width: 92%;
     white-space: normal;

@@ -29,6 +29,9 @@ namespace Plantita.Sim.Greenhouse
 
         NoCuttingsReady,
         NoBuyerWantsIt,
+
+        /// <summary>The supplier sells this only after the player has grown the species to that stage.</summary>
+        NotUnlocked,
     }
 
     public static class SlotActionResults

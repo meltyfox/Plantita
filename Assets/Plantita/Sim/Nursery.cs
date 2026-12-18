@@ -58,7 +58,8 @@ namespace Plantita.Sim
 
             Wallet = new Wallet(settings.StartingMoney);
             Reputation = new Reputation();
-            Supplier = new Supplier(Wallet, catalogue);
+            Unlocks = new StockUnlocks();
+            Supplier = new Supplier(Wallet, catalogue, Unlocks);
             Day = new DayCycle(() => settings.DayLengthSeconds);
             Calendar = new Calendar(Day);
             Weather = new Weather(climateSettings, Calendar, seeds.Next());
@@ -70,6 +71,7 @@ namespace Plantita.Sim
                 () => Supplier.Catalogue, () => Reputation.Value);
             Buyer = new IndependentBuyer(settings, seeds.Next());
 
+            Glasshouse.TrayStageReached += tray => Unlocks.RecordGrown(tray.Species, tray.Stage);
             Contracts.DeliveryFellDue += OnDeliveryFellDue;
             Buyer.LineFilled += _ => Reputation.Change(settings.ReputationGainPerWishListLineFilled);
             Calendar.DayStarted += OnDayStarted;
@@ -83,6 +85,7 @@ namespace Plantita.Sim
         public Wallet Wallet { get; }
         public Reputation Reputation { get; }
         public Supplier Supplier { get; }
+        public StockUnlocks Unlocks { get; }
         public DayCycle Day { get; }
         public Calendar Calendar { get; }
         public Weather Weather { get; }
@@ -96,28 +99,14 @@ namespace Plantita.Sim
         /// <summary>Raised when a short contract delivery is fined, with the pence actually taken.</summary>
         public event Action<DeliveryDue, int> ShortDeliveryFined;
 
-        /// <summary>
-        /// The one-tap action: a ready tray goes to a contract that wants it, else to the buyer; anything else is
-        /// the glasshouse's tap (start, water, pot on, take cuttings).
-        /// </summary>
-        public SlotActionResult Tend(SlotCoord coord, StockChoice choice)
-        {
-            var slot = Glasshouse.GetSlot(coord);
-            if (slot?.Tray != null && slot.Tray.IsReadyToSell)
-                return TrySellToContract(coord) == SlotActionResult.Sold ? SlotActionResult.Sold : TrySellToBuyer(coord);
-
-            return Glasshouse.Tend(coord, choice);
-        }
-
-        /// <summary>Delivers as much of a ready tray as the best matching contract still wants this period.</summary>
-        public SlotActionResult TrySellToContract(SlotCoord coord)
+        /// <summary>Delivers as much of a ready tray as one particular contract still wants this period.</summary>
+        public SlotActionResult TrySellToContract(SlotCoord coord, Contract contract)
         {
             if (!TryGetSellableTray(coord, out var slot, out var failure))
                 return failure;
 
             var tray = slot.Tray;
-            var contract = Contracts.FindBestContractFor(tray.Species, tray.QualityStars);
-            if (contract == null)
+            if (contract == null || !contract.Accepts(tray.Species, tray.QualityStars))
                 return SlotActionResult.NoBuyerWantsIt;
 
             var delivered = Contracts.Deliver(contract, tray.Species, tray.QualityStars, tray.Count);

@@ -86,16 +86,22 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 - **Alert stack, no pause:** nursery-wide events (contract offers, price spikes, free-plant opportunities, swaps) appear as cards in a stack on the right of the screen, many with a timeout. See section 6b. Only frost warnings can optionally pause (toggle, off by default).
 - **Nursery status (top left):** pause, play and fast-forward, then a season icon (🌸 ☀️ 🍂 ❄️), "Wk 12 · Yr 1" over a seven-segment week bar that fills one segment a day, money beside a large £ icon, and the outside temperature.
 - **Plant status:** tapping a tray or mature plant opens a small popup beside it (springs in with an ease-out-back). It shows the name and count, a status line (Rooting, Young plants, Ready for potting, Growing to maturity, Ready to sell, Overgrown) and stars; an age leaf that fills through the growth stages under four stage dots; a water droplet that fills with the water left before the plant gets thirsty, scaled per species, with a terracotta outline once it is dry; four light lozenges (shade, dim, indirect, bright) with a heart over the band the plant needs; and a 10–30 °C temperature bar with ticks at the plant's ideal range. Its actions are textless icons (watering can, pot, shears): hold one, drag it onto a tray and let go to do it. The tray under the drag is outlined eucalyptus green where the action works and terracotta where it doesn't; letting go anywhere else cancels.
+- **Buy and Sell drawers (bottom left):** two large buttons stacked in the bottom-left corner, Buy (a seed packet and trowel in tender-shoot green) over Sell (a potted plant with a £ tag in eucalyptus). Each opens a drawer from the left; while it's open its button shows a quiet "<" chevron. Tapping the button again, the greenhouse or anything outside the drawer closes it, and opening one drawer closes the other and the plant status popup. Everything in a drawer is dragged onto a tray: hold a card for a moment, then drag; the drawer steps aside while you drag, closes when the drop does something and comes back if you let go somewhere that doesn't work. The tray under the drag gets the same green or terracotta outline as plant status actions.
+  - **Buy → Plants:** one row per species, sorted by unlock tier and then cheapest first, with a card for each way to buy it: Seed, Young plants, Mature plant. Drag a card onto an empty tray to buy it there. Cards you can't afford show their price in terracotta; locked cards show a padlock and "Grow first" (see the unlock rule in section 6).
+  - **Buy → Equipment:** "Nothing to buy yet" until upgrades arrive (section 7). Single-placement equipment will grey out once bought.
+  - **Sell → Supermarkets:** contract offers and accepted contracts as cards. Tap an offer to accept it; drag an accepted contract onto a ready tray to deliver to it.
+  - **Sell → Local shops:** this week's wish list from the independent shops. Drag a wish onto a ready tray to sell to it.
+  - **Sell → My shop:** locked until the plant shop opens (M5).
 
 ---
 
 ## 4. Core loop
 
-**Moment to moment (seconds):** tap a tray to see its status, then drag its watering can, pot or shears onto a tray to water, pot on or take cuttings; read the bubbles over trays (ready, thirsty, dry, cold, hot, cuttings ready); drag a finished tray to a sales channel.
+**Moment to moment (seconds):** tap a tray to see its status, then drag its watering can, pot or shears onto a tray to water, pot on or take cuttings; read the bubbles over trays (ready, thirsty, dry, cold, hot, cuttings ready); drag a contract or a shop's wish from the Sell drawer onto a finished tray to sell it.
 
 **Week to week (~21 s):**
-1. Read the weekly summary and the contract board.
-2. Start new batches: tap an empty bench slot and fill it with plugs (instant), seed, or cuttings from mother stock.
+1. Read the weekly summary and the supermarket contracts in the Sell drawer.
+2. Start new batches: drag seed, young plants or a mature plant from the Buy drawer onto an empty bench slot, or take cuttings from mother stock.
 3. Pot on trays that reached liner size (needs pots and compost, frees nothing, takes more space).
 4. Allocate finished stock: supermarket contract, independent buyer, or the direct-sale display.
 5. Adjust heating targets per zone as the season turns; respond to price spikes.
@@ -171,8 +177,13 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 | Plug (bought young plant) | Highest | Skips propagation; planted instantly | The only route for orchids |
 | Cutting/division from **mother stock** | Free after buying the mother | Medium | Mother plants take bench space and give N cuttings every few weeks. The cash-saving route Adam described. |
 
+**Player-facing names:** the HUD calls plugs "young plants" and mother stock "mature plants"; plug and mother stay as the code names.
+
+**Unlock rule (decided):** the supplier sells a species' young plants only once the player has grown that species to young plants themselves, and mature plants only once they've grown it to maturity. Any tray counts, however it was started, and reaching a later stage counts for the earlier ones too. Seed is always on sale. A species with no seed stage sells its young plants from the start, since there'd be no way to grow them first. When growing a species unlocks something, a toast says it's now in the Buy drawer.
+- *Why:* it makes the first batch of each species a small achievement and keeps the cheap-but-slow routes relevant early on, instead of buying straight to the fastest route.
+
 **No plant inventory (decided):** plugs, seed and cuttings go straight into an empty bench slot when bought or taken; there is no stockroom of live material.
-- *Why:* bench space is the core constraint, and an inventory would let players dodge it by stockpiling. It also saves an inventory UI, drag-from-inventory input and extra save state, and every purchase stays one tap-slot-pick-source action, which suits touch.
+- *Why:* bench space is the core constraint, and an inventory would let players dodge it by stockpiling. It also saves an inventory UI, drag-from-inventory input and extra save state, and every purchase stays one drag from the Buy drawer onto a slot, which suits touch.
 - *Cost:* you can't bulk-buy ahead of a price change or take cuttings with no free slot. Mother stock covers the second case: when ready it **holds** its cuttings on the plant for a couple of weeks (shown as a ready icon), then they get leggy and the count drops. That gives the timing pressure without a storage system.
 - *Not chosen, an inventory:* allows bulk buys and smoother planning, but needs its own UI, decay rules for live plants (or it becomes a free buffer) and more save/migration work.
 - Pots and compost are not items either: they're charged as a cost when you pot on.
@@ -315,7 +326,7 @@ Tiers work like a real nursery growing up: buyers and suppliers trust you more, 
 | `HarvestQuality` (1 to 3 stars) | Keep | Thresholds move to a balance SO (already planned) |
 | `ISpeciesDefinition` / `SpeciesDefinition` SO | Change | Grow times authored in days; plants per bench slot at each size; water interval in days; temperature range and chill limit; propagation sources; plug, seed and mother prices; humidity flag; orchid cool-spell rule |
 | `GreenhouseGrid`, `Plot`, `PlotCoord` | Change | Plots become bench slots grouped into **zones** with their own heat target, light and upgrades |
-| `GreenhouseGrid.Tend` and context tap | Keep | New verbs: pot on, take cuttings, move, sell |
+| `GreenhouseGrid.Tend` and context tap | Change | Tapping a tray opens its plant status; watering, potting on, taking cuttings, buying and selling are drags onto a tray |
 | `Order`, `OrderBoard`, `OrderGenerator` | Change | Become supermarket **contracts** with repeat deliveries and penalties; most logic and tests carry over |
 | (new) `SalesChannel` | New | Independent buyer visits and direct-sale demand, with sell-through over time |
 | `SeedShop` | Change | Becomes `Supplier`: plugs and seed bought straight into a chosen slot, pots, mother stock |

@@ -16,8 +16,8 @@ using UnityEngine.TestTools;
 namespace Plantita.Tests.PlayMode
 {
     /// <summary>
-    /// Drives taps through SlotInteraction.TryTapAt, the method a pointer press calls, so the raycast,
-    /// stock selection and views are exercised in the real scene. The press-to-method wiring is covered
+    /// Drives taps through SlotInteraction.TryTapAt, the method a pointer press calls, so the raycast
+    /// and views are exercised in the real scene. The press-to-method wiring is covered
     /// separately by checking the bindings, because InputTestFixture resets the project-wide actions
     /// and breaks the other PlayMode tests that rely on them.
     /// </summary>
@@ -27,7 +27,6 @@ namespace Plantita.Tests.PlayMode
 
         private GreenhouseView greenhouse;
         private SlotInteraction interaction;
-        private StockPicker stockPicker;
         private NurseryRunner nurseryRunner;
         private Camera viewCamera;
 
@@ -39,7 +38,6 @@ namespace Plantita.Tests.PlayMode
 
             greenhouse = Object.FindAnyObjectByType<GreenhouseView>();
             interaction = Object.FindAnyObjectByType<SlotInteraction>();
-            stockPicker = Object.FindAnyObjectByType<StockPicker>();
             nurseryRunner = Object.FindAnyObjectByType<NurseryRunner>();
             viewCamera = Camera.main;
         }
@@ -96,21 +94,34 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator TappingAnEmptySlot_StartsATrayOfTheChosenPlugs_AndShowsItsLinerModel()
+        public IEnumerator StartingATrayOfYoungPlants_ShowsItsLinerModel_WithOnePlantPerPlant()
         {
             var coord = FirstEmptySlot();
-            var species = nurseryRunner.Catalogue[2];
-            stockPicker.Select(species, StockKind.Plug);
+            // Young plants of a species with no seed stage are on sale from the start.
+            var species = nurseryRunner.Catalogue.Last(s => s.CanPropagateFrom(PropagationSource.Plug) && !s.CanPropagateFrom(PropagationSource.Seed));
 
-            Assert.That(interaction.TryTapAt(ScreenPointOf(coord)), Is.True, "Tap did not hit a slot.");
+            Assert.That(Glasshouse.TryStartTray(coord, species, PropagationSource.Plug), Is.EqualTo(SlotActionResult.TrayStarted));
             yield return null;
 
             var slot = Glasshouse.GetSlot(coord);
-            Assert.That(interaction.LastResult, Is.EqualTo(SlotActionResult.TrayStarted));
             Assert.That(slot.Tray.Species, Is.SameAs(species));
             Assert.That(slot.Tray.Stage, Is.EqualTo(GrowthStage.Liner));
             Assert.That(greenhouse.GetSlotView(coord).CurrentVisual, Is.Not.Null);
             Assert.That(VisiblePlants(greenhouse.GetSlotView(coord)), Is.EqualTo(slot.Tray.Count));
+        }
+
+        [UnityTest]
+        public IEnumerator TappingAnEmptySlot_ReportsIt_WithoutStartingAnything()
+        {
+            var coord = FirstEmptySlot();
+            BenchSlotView tapped = null;
+            interaction.SlotTapped += view => tapped = view;
+
+            Assert.That(interaction.TryTapAt(ScreenPointOf(coord)), Is.True, "Tap did not hit a slot.");
+            yield return null;
+
+            Assert.That(tapped, Is.SameAs(greenhouse.GetSlotView(coord)));
+            Assert.That(Glasshouse.GetSlot(coord).IsEmpty, Is.True, "Stock is bought by dragging it from the Buy drawer.");
         }
 
         [UnityTest]

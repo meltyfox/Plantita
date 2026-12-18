@@ -49,6 +49,9 @@ namespace Plantita.Sim.Greenhouse
         /// <summary>Raised after watering, so views can show it at once rather than on the next tick.</summary>
         public event Action<BenchSlot> Watered;
 
+        /// <summary>Raised when a tray on the benches moves on to a new growth stage, by growing or by potting on.</summary>
+        public event Action<Tray> TrayStageReached;
+
         public bool Contains(SlotCoord coord) => coord.X >= 0 && coord.X < Width && coord.Z >= 0 && coord.Z < Depth;
 
         public BenchSlot GetSlot(SlotCoord coord) => Contains(coord) ? slots[coord.Z * Width + coord.X] : null;
@@ -148,21 +151,6 @@ namespace Plantita.Sim.Greenhouse
             return SlotActionResult.CuttingsTaken;
         }
 
-        /// <summary>Takes cuttings from the mother into the nearest empty slot.</summary>
-        public SlotActionResult TryTakeCuttingsToNearestFreeSlot(SlotCoord motherCoord)
-        {
-            var motherSlot = GetSlot(motherCoord);
-            if (motherSlot == null)
-                return SlotActionResult.OutOfBounds;
-            if (motherSlot.Mother == null)
-                return SlotActionResult.NotAvailable;
-            if (!motherSlot.Mother.HasCuttingsReady)
-                return SlotActionResult.NoCuttingsReady;
-
-            var target = FindNearestEmptySlots(motherCoord, 1);
-            return target.Count == 0 ? SlotActionResult.NoFreeSlot : TryTakeCuttings(motherCoord, target[0].Coord);
-        }
-
         public SlotActionResult TryWater(SlotCoord coord)
         {
             var slot = GetSlot(coord);
@@ -214,25 +202,6 @@ namespace Plantita.Sim.Greenhouse
             return SlotActionResult.PottedOn;
         }
 
-        /// <summary>
-        /// The one-tap action. Empty: start the chosen stock. Mother plant: take ready cuttings to the nearest free slot,
-        /// else water. Tray: pot on when ready, else water. Selling a ready tray is the Nursery's part of the tap.
-        /// </summary>
-        public SlotActionResult Tend(SlotCoord coord, StockChoice choice)
-        {
-            var slot = GetSlot(coord);
-            if (slot == null)
-                return SlotActionResult.OutOfBounds;
-
-            if (slot.IsEmpty)
-                return StartChosenStock(coord, choice);
-
-            if (slot.Mother != null)
-                return slot.Mother.HasCuttingsReady ? TryTakeCuttingsToNearestFreeSlot(coord) : TryWater(coord);
-
-            return slot.Tray.IsReadyToPotOn ? TryPotOn(coord) : TryWater(coord);
-        }
-
         /// <summary>Takes plants out of a tray, clearing the slot when none are left. Used by sales.</summary>
         internal void RemovePlants(BenchSlot slot, int count)
         {
@@ -279,31 +248,6 @@ namespace Plantita.Sim.Greenhouse
                 .ToList();
         }
 
-        /// <summary>Takes cuttings from the mother of this species with the most ready, into an empty slot.</summary>
-        private SlotActionResult TakeCuttingsFromAnyMother(SlotCoord target, ISpeciesDefinition species)
-        {
-            BenchSlot best = null;
-            foreach (var slot in slots)
-                if (slot.Mother != null && slot.Mother.Species == species && slot.Mother.HasCuttingsReady &&
-                    (best == null || slot.Mother.CuttingsReady > best.Mother.CuttingsReady))
-                    best = slot;
-
-            return best == null ? SlotActionResult.NoCuttingsReady : TryTakeCuttings(best.Coord, target);
-        }
-
-        private SlotActionResult StartChosenStock(SlotCoord coord, StockChoice choice)
-        {
-            if (choice.IsNone)
-                return SlotActionResult.NothingSelected;
-
-            return choice.Kind switch
-            {
-                StockKind.MotherPlant => TryPlaceMotherPlant(coord, choice.Species),
-                StockKind.Cutting => TakeCuttingsFromAnyMother(coord, choice.Species),
-                _ => TryStartTray(coord, choice.Species, StockChoice.ToSource(choice.Kind)),
-            };
-        }
-
         private int RollFailedSeed(ISpeciesDefinition species, int count)
         {
             var minRate = Math.Max(0, Math.Min(1, species.MinGerminationRate));
@@ -315,6 +259,7 @@ namespace Plantita.Sim.Greenhouse
         private void Place(BenchSlot slot, Tray tray)
         {
             slot.Tray = tray;
+            tray.StageChanged += t => TrayStageReached?.Invoke(t);
             tray.CountChanged += t =>
             {
                 // A tray emptied by a sale is cleared by RemovePlants, which raises its own change.
@@ -331,7 +276,11 @@ namespace Plantita.Sim.Greenhouse
             SlotContentsChanged?.Invoke(slot);
         }
 
-        private static SlotActionResult ToResult(StockPurchase purchase) =>
-            purchase == StockPurchase.NotEnoughMoney ? SlotActionResult.NotEnoughMoney : SlotActionResult.NotAvailable;
+        private static SlotActionResult ToResult(StockPurchase purchase) => purchase switch
+        {
+            StockPurchase.NotEnoughMoney => SlotActionResult.NotEnoughMoney,
+            StockPurchase.Locked => SlotActionResult.NotUnlocked,
+            _ => SlotActionResult.NotAvailable,
+        };
     }
 }

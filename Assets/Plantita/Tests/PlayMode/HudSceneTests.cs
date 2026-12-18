@@ -7,6 +7,7 @@ using NUnit.Framework;
 using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Hud;
+using Plantita.Game.Hud.Drawers;
 using Plantita.Game.Hud.PlantStatus;
 using Plantita.Game.Plants;
 using Plantita.Sim;
@@ -33,7 +34,6 @@ namespace Plantita.Tests.PlayMode
         private NurseryRunner nurseryRunner;
         private GreenhouseView greenhouse;
         private SlotInteraction interaction;
-        private StockPicker stockPicker;
         private RenderTexture panelTarget;
 
         [UnitySetUp]
@@ -48,7 +48,6 @@ namespace Plantita.Tests.PlayMode
             nursery = nurseryRunner.Nursery;
             greenhouse = Object.FindAnyObjectByType<GreenhouseView>();
             interaction = Object.FindAnyObjectByType<SlotInteraction>();
-            stockPicker = Object.FindAnyObjectByType<StockPicker>();
             yield return null;
         }
 
@@ -61,6 +60,10 @@ namespace Plantita.Tests.PlayMode
         }
 
         private T Q<T>(string name) where T : VisualElement => hud.Root.Q<T>(name);
+
+        /// <summary>A species whose young plants are on sale from the start, because it has no seed stage.</summary>
+        private SpeciesDefinition YoungPlantSpecies => nurseryRunner.Catalogue.First(s =>
+            s.CanPropagateFrom(Sim.Plants.PropagationSource.Plug) && !s.CanPropagateFrom(Sim.Plants.PropagationSource.Seed));
 
         private static void Click(Button button)
         {
@@ -105,7 +108,7 @@ namespace Plantita.Tests.PlayMode
             Assert.That(Q<Label>("money").text, Is.EqualTo(HudText.MoneyAmount(nursery.Wallet.Money)));
 
             var coord = greenhouse.Glasshouse.Slots.First(s => s.IsEmpty).Coord;
-            Assert.That(greenhouse.Glasshouse.TryStartTray(coord, stockPicker.Selected, Sim.Plants.PropagationSource.Plug),
+            Assert.That(greenhouse.Glasshouse.TryStartTray(coord, YoungPlantSpecies, Sim.Plants.PropagationSource.Plug),
                 Is.EqualTo(SlotActionResult.TrayStarted));
             yield return null;
 
@@ -149,46 +152,6 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator StockTray_HasOneButtonPerSpecies_AndClickingOneSelectsItsPlugs()
-        {
-            var tray = Q<VisualElement>("stock-tray");
-            Assert.That(tray.childCount, Is.EqualTo(nurseryRunner.Catalogue.Length));
-
-            var species = nurseryRunner.Catalogue.Last();
-            Click(hud.StockTray.ButtonFor(species));
-            yield return null;
-
-            Assert.That(stockPicker.Selected, Is.SameAs(species));
-            Assert.That(stockPicker.Kind, Is.EqualTo(StockKind.Plug));
-            Assert.That(hud.StockTray.ButtonFor(species).ClassListContains("stock-button--selected"), Is.True);
-        }
-
-        [UnityTest]
-        public IEnumerator SourceTabs_SwitchWhatAnEmptySlotStarts_AndEachButtonShowsThatSourcesCost()
-        {
-            var withCuttings = nurseryRunner.Catalogue.First(s => s.CanPropagateFrom(Sim.Plants.PropagationSource.Cutting));
-            var withoutCuttings = nurseryRunner.Catalogue.First(s => !s.CanPropagateFrom(Sim.Plants.PropagationSource.Cutting));
-            stockPicker.Select(withCuttings, StockKind.Plug);
-
-            Click(hud.StockTray.TabFor(StockKind.MotherPlant));
-            yield return null;
-
-            Assert.That(stockPicker.Kind, Is.EqualTo(StockKind.MotherPlant));
-            Assert.That(stockPicker.Selected, Is.SameAs(withCuttings), "Switching source keeps the species.");
-            Assert.That(hud.StockTray.TabFor(StockKind.MotherPlant).ClassListContains("source-tab--selected"), Is.True);
-            Assert.That(hud.StockTray.ButtonFor(withCuttings).Q<Label>("cost").text, Is.EqualTo(HudText.Money(withCuttings.MotherPlantPrice)));
-            Assert.That(hud.StockTray.ButtonFor(withoutCuttings).ClassListContains("stock-button--unavailable"), Is.True);
-
-            Click(hud.StockTray.TabFor(StockKind.Plug));
-            yield return null;
-
-            Assert.That(stockPicker.Kind, Is.EqualTo(StockKind.Plug));
-            Assert.That(hud.StockTray.ButtonFor(withoutCuttings).ClassListContains("stock-button--unavailable"), Is.False);
-            Assert.That(hud.StockTray.ButtonFor(withCuttings).Q<Label>("cost").text,
-                Is.EqualTo(HudText.Money(StockTrayView.CostFor(withCuttings, StockKind.Plug))));
-        }
-
-        [UnityTest]
         public IEnumerator ContractOffers_AppearOnTheBoard_TappingOneAcceptsIt_AndFinishedOnesLeave()
         {
             var list = Q<VisualElement>("contract-list");
@@ -212,13 +175,13 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator TappingTheStockTray_DoesNotTendTheSlotBehindIt()
+        public IEnumerator TappingADrawerButton_DoesNotTapTheSlotBehindIt()
         {
-            var tray = Q<VisualElement>("stock-tray");
-            var overTray = UiHitTest.PanelToScreen(tray.panel, tray.worldBound.center);
+            var button = Q<Button>("buy-button");
+            var overButton = UiHitTest.PanelToScreen(button.panel, button.worldBound.center);
 
-            Assert.That(interaction.IsOverBlockingUi(overTray), Is.True);
-            Assert.That(interaction.TryTapAt(overTray), Is.False);
+            Assert.That(interaction.IsOverBlockingUi(overButton), Is.True);
+            Assert.That(interaction.TryTapAt(overButton), Is.False);
             yield break;
         }
 
@@ -262,14 +225,15 @@ namespace Plantita.Tests.PlayMode
             var height = width == 1080 ? 1920 : width == 2400 ? 1080 : width == 1280 ? 800 : 1080;
             yield return SimulateScreen(width, height);
 
-            // Fill the board so the layout is checked at its largest.
+            // Fill the contracts and open the Sell drawer so the layout is checked at its largest.
             FillContractBoard(3);
+            hud.SellDrawer.Open();
             yield return null;
             yield return null;
             Assume.That(Q<VisualElement>("contract-list").childCount, Is.GreaterThanOrEqualTo(3));
 
             var panelRect = hud.Root.panel.visualTree.worldBound;
-            var names = new[] { "nursery-status", "contract-board", "stock-tray" };
+            var names = new[] { "nursery-status", "sell-drawer", "drawer-buttons" };
             var rects = names.ToDictionary(n => n, n => Q<VisualElement>(n).worldBound);
 
             foreach (var pair in rects)
@@ -283,12 +247,9 @@ namespace Plantita.Tests.PlayMode
                 Assert.That(rects[names[i]].Overlaps(rects[names[j]]), Is.False,
                     $"{names[i]} {rects[names[i]]} overlaps {names[j]} {rects[names[j]]} at {width}x{height}.");
 
-            if (height > width)
-            {
-                // Portrait stacks everything in one column: the board sits under the top bar and the tray spans the screen.
-                Assert.That(rects["contract-board"].yMin, Is.GreaterThanOrEqualTo(rects["nursery-status"].yMax), "Board should sit under the top bar.");
-                Assert.That(rects["stock-tray"].width, Is.GreaterThan(panelRect.width * 0.85f), "Tray should span the screen.");
-            }
+            Assert.That(rects["drawer-buttons"].xMin, Is.LessThan(panelRect.width * 0.25f), "Drawer buttons sit at the bottom left.");
+            Assert.That(rects["drawer-buttons"].yMax, Is.GreaterThan(panelRect.height * 0.75f), "Drawer buttons sit at the bottom left.");
+            Assert.That(rects["sell-drawer"].xMin, Is.LessThan(panelRect.width * 0.1f), "Drawers open from the left.");
         }
 
         [UnityTest]
@@ -350,7 +311,7 @@ namespace Plantita.Tests.PlayMode
             .First(v => !interaction.IsOverBlockingUi(ScreenPointOf(v)));
 
         /// <summary>Drags one of the popup's actions from its icon onto a slot and lets go, as a press-hold-release would.</summary>
-        private SlotActionResult DragActionOnto(TrayAction action, BenchSlotView target)
+        private SlotActionResult? DragActionOnto(TrayAction action, BenchSlotView target)
         {
             var drag = hud.ActionDrag;
             drag.Begin(action, hud.PlantStatus.Element.worldBound.center);
@@ -365,6 +326,16 @@ namespace Plantita.Tests.PlayMode
             {
                 greenhouse.Glasshouse.TryWater(coord);
                 RunDays(1);
+            }
+            Assert.That(done(), Is.True, "Tray never got there.");
+        }
+
+        private static void GrowTrayWatered(Sim.Plants.Tray tray, System.Func<bool> done)
+        {
+            for (var day = 0; day < 400 && !done(); day++)
+            {
+                tray.Water();
+                tray.Grow(1);
             }
             Assert.That(done(), Is.True, "Tray never got there.");
         }
@@ -448,7 +419,7 @@ namespace Plantita.Tests.PlayMode
             yield return null;
             yield return null;
 
-            Assert.That(DragActionOnto(TrayAction.Water, EmptySlotView()), Is.EqualTo(SlotActionResult.NotAvailable));
+            Assert.That(DragActionOnto(TrayAction.Water, EmptySlotView()), Is.Null);
             Assert.That(tray.Needs.IsDry, Is.True, "Letting go over an empty slot cancels.");
 
             Assert.That(DragActionOnto(TrayAction.Water, view), Is.EqualTo(SlotActionResult.Watered));
@@ -464,7 +435,6 @@ namespace Plantita.Tests.PlayMode
             Assert.That(IsShown(hud.SlotActions.Water), Is.True);
             Assert.That(IsShown(hud.SlotActions.PotOn), Is.False);
             Assert.That(IsShown(hud.SlotActions.Cuttings), Is.False, "Only a mature plant gives cuttings.");
-            Assert.That(IsShown(hud.SlotActions.SellToBuyer), Is.False);
 
             GrowWateredUntil(tray, () => tray.IsReadyToPotOn);
             yield return null;
@@ -475,23 +445,6 @@ namespace Plantita.Tests.PlayMode
 
             Assert.That(DragActionOnto(TrayAction.PotOn, view), Is.EqualTo(SlotActionResult.PottedOn));
             Assert.That(tray.Stage, Is.EqualTo(Sim.Plants.GrowthStage.Finished));
-        }
-
-        [UnityTest]
-        public IEnumerator PlantStatusSellButtons_AreEnabledOnlyWhenSomeoneWantsTheTray()
-        {
-            var view = TapNewPlugTray(out var tray);
-            GrowWateredUntil(tray, () => tray.IsReadyToPotOn);
-            greenhouse.Glasshouse.TryPotOn(view.Slot.Coord);
-            GrowWateredUntil(tray, () => tray.IsReadyToSell);
-            yield return null;
-
-            Assert.That(IsShown(hud.SlotActions.SellToContract), Is.True);
-            Assert.That(IsShown(hud.SlotActions.SellToBuyer), Is.True);
-            Assert.That(hud.SlotActions.SellToContract.enabledSelf,
-                Is.EqualTo(nursery.Contracts.FindBestContractFor(tray.Species, tray.QualityStars) != null));
-            Assert.That(hud.SlotActions.SellToBuyer.enabledSelf,
-                Is.EqualTo(nursery.Buyer.FindLineFor(tray.Species, tray.QualityStars) != null));
         }
 
         [UnityTest]
@@ -528,6 +481,180 @@ namespace Plantita.Tests.PlayMode
         {
             yield return null;
             Assert.That(Q<Label>("outside-temperature").text, Is.EqualTo(HudText.Temperature(nursery.Weather.OutsideTemperature)));
+        }
+
+        // ---- Buy and Sell drawers ----
+
+        [UnityTest]
+        public IEnumerator DrawerButtons_OpenTheirDrawer_TappingAgainClosesIt_AndShowACloseChevronWhileOpen()
+        {
+            var buy = hud.BuyDrawer;
+            Assert.That(buy.IsOpen, Is.False);
+            Assert.That(IsShown(buy.Element), Is.False);
+            Assert.That(buy.ButtonGlyph, Is.EqualTo(Glyph.BuyStock));
+
+            Click(buy.Button);
+            yield return null;
+            Assert.That(buy.IsOpen, Is.True);
+            Assert.That(IsShown(buy.Element), Is.True);
+            Assert.That(buy.ButtonGlyph, Is.EqualTo(Glyph.ChevronLeft));
+
+            Click(buy.Button);
+            yield return null;
+            Assert.That(buy.IsOpen, Is.False);
+            Assert.That(buy.ButtonGlyph, Is.EqualTo(Glyph.BuyStock));
+        }
+
+        [UnityTest]
+        public IEnumerator OpeningOneDrawer_ClosesTheOtherAndThePopup_AndTappingTheGreenhouseClosesIt()
+        {
+            TapNewPlugTray(out _);
+            yield return null;
+            Assert.That(hud.PlantStatus.IsOpen, Is.True);
+
+            hud.BuyDrawer.Open();
+            Assert.That(hud.PlantStatus.IsOpen, Is.False, "A drawer replaces the popup.");
+
+            hud.SellDrawer.Open();
+            Assert.That(hud.BuyDrawer.IsOpen, Is.False);
+
+            yield return null;
+            interaction.TryTapAt(ScreenPointOf(EmptySlotView()));
+            Assert.That(hud.SellDrawer.IsOpen, Is.False, "Tapping outside a drawer closes it.");
+        }
+
+        [UnityTest]
+        public IEnumerator BuyDrawer_HasPlantsAndEquipmentTabs_AndEquipmentIsEmptyForNow()
+        {
+            var buy = hud.BuyDrawer;
+            buy.Open();
+            yield return null;
+            Assert.That(buy.Title, Is.EqualTo("Plants"));
+
+            Click(buy.TabButton(1));
+            yield return null;
+            Assert.That(buy.Title, Is.EqualTo("Equipment"));
+            Assert.That(IsShown(buy.Page(1)), Is.True);
+            Assert.That(IsShown(buy.Page(0)), Is.False);
+            Assert.That(buy.Page(1).Q<Label>().text, Is.EqualTo("Nothing to buy yet"));
+        }
+
+        [UnityTest]
+        public IEnumerator BuyDrawer_ListsSpeciesByTierThenPrice_WithACardForEachWayToBuyIt()
+        {
+            hud.BuyDrawer.Open();
+            yield return null;
+
+            var order = hud.BuyPlants.RowOrder.ToList();
+            Assert.That(order, Is.EquivalentTo(nurseryRunner.Catalogue));
+            Assert.That(order, Is.EqualTo(BuyDrawerView.SortForSale(nurseryRunner.Catalogue).ToList()));
+            for (var i = 1; i < order.Count; i++)
+                Assert.That(order[i].Tier, Is.GreaterThanOrEqualTo(order[i - 1].Tier), "Lowest tier first.");
+
+            foreach (var species in nurseryRunner.Catalogue)
+            {
+                Assert.That(hud.BuyPlants.CardFor(species, StockKind.Seed) != null, Is.EqualTo(species.CanPropagateFrom(Sim.Plants.PropagationSource.Seed)), species.name);
+                Assert.That(hud.BuyPlants.CardFor(species, StockKind.MotherPlant) != null, Is.EqualTo(species.CanPropagateFrom(Sim.Plants.PropagationSource.Cutting)), species.name);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator BuyDrawer_LocksYoungPlantsOfSeedSpecies_AndMaturePlants_UntilThePlayerHasGrownThem()
+        {
+            var seedSpecies = nurseryRunner.Catalogue.First(s => s.CanPropagateFrom(Sim.Plants.PropagationSource.Seed) && s.CanPropagateFrom(Sim.Plants.PropagationSource.Plug));
+            var noSeed = YoungPlantSpecies;
+            var withCuttings = nurseryRunner.Catalogue.First(s => s.CanPropagateFrom(Sim.Plants.PropagationSource.Cutting));
+            hud.BuyDrawer.Open();
+            yield return null;
+
+            Assert.That(BuyDrawerView.IsLocked(hud.BuyPlants.CardFor(seedSpecies, StockKind.Plug)), Is.True);
+            Assert.That(BuyDrawerView.IsLocked(hud.BuyPlants.CardFor(noSeed, StockKind.Plug)), Is.False);
+            Assert.That(BuyDrawerView.IsLocked(hud.BuyPlants.CardFor(seedSpecies, StockKind.Seed)), Is.False);
+            Assert.That(BuyDrawerView.IsLocked(hud.BuyPlants.CardFor(withCuttings, StockKind.MotherPlant)), Is.True);
+
+            nursery.Unlocks.RecordGrown(seedSpecies, Sim.Plants.GrowthStage.Liner);
+            nursery.Unlocks.RecordGrown(withCuttings, Sim.Plants.GrowthStage.Finished);
+            yield return null;
+
+            Assert.That(BuyDrawerView.IsLocked(hud.BuyPlants.CardFor(seedSpecies, StockKind.Plug)), Is.False);
+            Assert.That(BuyDrawerView.IsLocked(hud.BuyPlants.CardFor(withCuttings, StockKind.MotherPlant)), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator DraggingStockOntoAnEmptySlot_BuysIt_AndClosesTheDrawer_WhileALockedCardCantBeDropped()
+        {
+            hud.BuyDrawer.Open();
+            yield return null;
+            var empty = EmptySlotView();
+            var money = nursery.Wallet.Money;
+
+            var locked = new StockDrop(YoungPlantSpecies, StockKind.MotherPlant, nursery);
+            hud.TrayDrag.Begin(locked, Vector2.zero);
+            Assert.That(hud.BuyDrawer.IsHiddenForDrag, Is.True, "The drawer steps aside while dragging.");
+            hud.TrayDrag.MoveTo(PanelPointOf(empty));
+            Assert.That(empty.DropOutlineColor, Is.EqualTo(hud.Palette.Terracotta), "Mature plants aren't unlocked yet.");
+            Assert.That(hud.TrayDrag.Drop(PanelPointOf(empty)), Is.Null);
+            Assert.That(empty.Slot.IsEmpty, Is.True);
+            Assert.That(hud.BuyDrawer.IsOpen && !hud.BuyDrawer.IsHiddenForDrag, Is.True, "A cancelled drag puts the drawer back.");
+
+            var young = new StockDrop(YoungPlantSpecies, StockKind.Plug, nursery);
+            hud.TrayDrag.Begin(young, Vector2.zero);
+            hud.TrayDrag.MoveTo(PanelPointOf(empty));
+            Assert.That(empty.DropOutlineColor, Is.EqualTo(hud.Palette.EucalyptusGreen));
+            Assert.That(hud.TrayDrag.Drop(PanelPointOf(empty)), Is.EqualTo(SlotActionResult.TrayStarted));
+
+            Assert.That(empty.Slot.Tray.Species, Is.SameAs(YoungPlantSpecies));
+            Assert.That(nursery.Wallet.Money, Is.EqualTo(money - StockDrop.CostFor(YoungPlantSpecies, StockKind.Plug)));
+            Assert.That(hud.BuyDrawer.IsOpen, Is.False, "Buying closes the drawer.");
+        }
+
+        [UnityTest]
+        public IEnumerator SellDrawer_HasSupermarketLocalAndMyShopTabs_WithMyShopLocked()
+        {
+            var sell = hud.SellDrawer;
+            sell.Open();
+            yield return null;
+
+            Assert.That(sell.Title, Is.EqualTo("Supermarkets"));
+            Assert.That(sell.Page(0).Q("contract-list"), Is.Not.Null);
+            Assert.That(sell.Page(1).Q("wish-list"), Is.Not.Null);
+
+            Click(sell.TabButton(2));
+            yield return null;
+            Assert.That(sell.Title, Is.EqualTo("My shop"));
+            Assert.That(sell.Page(2).Q<GlyphIcon>().Glyph, Is.EqualTo(Glyph.Lock));
+        }
+
+        [UnityTest]
+        public IEnumerator DraggingAContractOntoAReadyTray_DeliversToThatContract_AndOntoAGrowingTrayDoesNothing()
+        {
+            var offer = nursery.Contracts.Offers.First();
+            Assert.That(nursery.Contracts.TryAccept(offer), Is.True);
+            var slot = greenhouse.Glasshouse.Slots.First(s => s.IsEmpty && s.LightFactor >= 1);
+            Assert.That(greenhouse.Glasshouse.TryPlaceFreeTray(slot.Coord, offer.Species, Sim.Plants.PropagationSource.Plug, 8), Is.True);
+            var tray = slot.Tray;
+            var view = greenhouse.GetSlotView(slot.Coord);
+            var sale = new ContractSaleDrop(offer, nursery);
+
+            hud.TrayDrag.Begin(sale, Vector2.zero);
+            hud.TrayDrag.MoveTo(PanelPointOf(view));
+            Assert.That(view.DropOutlineColor, Is.EqualTo(hud.Palette.Terracotta), "A growing tray can't be sold.");
+            Assert.That(hud.TrayDrag.Drop(PanelPointOf(view)), Is.Null);
+
+            // The tray grows on its own rather than through the sim clock, so the contract's deliveries don't fall due meanwhile.
+            GrowTrayWatered(tray, () => tray.IsReadyToPotOn);
+            greenhouse.Glasshouse.TryPotOn(slot.Coord);
+            GrowTrayWatered(tray, () => tray.IsReadyToSell);
+            yield return null;
+            Assume.That(offer.Accepts(tray.Species, tray.QualityStars), Is.True, "Grown well enough for the contract.");
+            var wanted = offer.StillWantedThisPeriod;
+            var count = tray.Count;
+
+            hud.TrayDrag.Begin(sale, Vector2.zero);
+            hud.TrayDrag.MoveTo(PanelPointOf(view));
+            Assert.That(view.DropOutlineColor, Is.EqualTo(hud.Palette.EucalyptusGreen));
+            Assert.That(hud.TrayDrag.Drop(PanelPointOf(view)), Is.EqualTo(SlotActionResult.Sold));
+            Assert.That(offer.DeliveredThisPeriod, Is.EqualTo(System.Math.Min(wanted, count)));
         }
 
         private static bool Contains(Rect outer, Rect inner) =>

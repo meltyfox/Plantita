@@ -89,8 +89,39 @@ namespace Plantita.Tests.EditMode
         }
 
         [Test]
+        public void YoungPlantsOfASeedSpecies_UnlockOnceATrayHasGrownThatFar()
+        {
+            Assert.That(nursery.Glasshouse.TryStartTray(new SlotCoord(2, 0), pothos, PropagationSource.Plug),
+                Is.EqualTo(SlotActionResult.NotUnlocked));
+
+            nursery.Glasshouse.TryPlaceFreeTray(new SlotCoord(3, 0), pothos, PropagationSource.Cutting, 6);
+            RunDays(pothos.DaysPerStage[0] + 0.5);
+
+            Assert.That(nursery.Unlocks.IsUnlocked(pothos, StockKind.Plug), Is.True);
+            Assert.That(nursery.Unlocks.IsUnlocked(pothos, StockKind.MotherPlant), Is.False);
+            Assert.That(nursery.Glasshouse.TryStartTray(new SlotCoord(2, 0), pothos, PropagationSource.Plug),
+                Is.EqualTo(SlotActionResult.TrayStarted));
+        }
+
+        [Test]
+        public void SellingToAChosenContract_DeliversToThatOne()
+        {
+            var slot = FinishedTray(new SlotCoord(2, 0), 6);
+            var offer = nursery.Contracts.Offers[0];
+            Assert.That(nursery.Contracts.TryAccept(offer), Is.True);
+            var sales = new List<TraySale>();
+            nursery.TraySold += sales.Add;
+
+            Assert.That(nursery.TrySellToContract(slot.Coord, offer), Is.EqualTo(SlotActionResult.Sold));
+            Assert.That(sales[0].Contract, Is.SameAs(offer));
+            Assert.That(sales[0].Channel, Is.EqualTo(SalesChannel.Supermarket));
+            Assert.That(sales[0].MoneyEarned, Is.EqualTo(sales[0].Count * offer.PricePerPlant));
+        }
+
+        [Test]
         public void BuyingPlugs_ChargesThePlugPricePerPlant()
         {
+            nursery.Unlocks.RecordGrown(pothos, GrowthStage.Liner);
             Assert.That(nursery.Glasshouse.TryStartTray(new SlotCoord(2, 0), pothos, PropagationSource.Plug),
                 Is.EqualTo(SlotActionResult.TrayStarted));
 
@@ -136,22 +167,6 @@ namespace Plantita.Tests.EditMode
             nursery.TrySellToBuyer(slot.Coord);
 
             Assert.That(slot.IsEmpty, Is.True);
-        }
-
-        [Test]
-        public void Tend_OnAReadyTray_DeliversToAContractFirst()
-        {
-            var slot = FinishedTray(new SlotCoord(2, 0), 6);
-            var offer = nursery.Contracts.Offers[0];
-            nursery.Contracts.TryAccept(offer);
-            var sales = new List<TraySale>();
-            nursery.TraySold += sales.Add;
-
-            Assert.That(nursery.Tend(slot.Coord, StockChoice.None), Is.EqualTo(SlotActionResult.Sold));
-
-            Assert.That(sales[0].Channel, Is.EqualTo(SalesChannel.Supermarket));
-            Assert.That(sales[0].Contract, Is.SameAs(offer));
-            Assert.That(sales[0].MoneyEarned, Is.EqualTo(sales[0].Count * offer.PricePerPlant));
         }
 
         [Test]

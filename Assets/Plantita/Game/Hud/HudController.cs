@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
+using Plantita.Game.Hud.Drag;
+using Plantita.Game.Hud.Drawers;
 using Plantita.Game.Hud.PlantStatus;
 using Plantita.Game.Plants;
 using Plantita.Game.Timing;
@@ -16,9 +18,10 @@ using UnityEngine.UIElements;
 namespace Plantita.Game.Hud
 {
     /// <summary>
-    /// Connects the sim to the HUD document. Status bar text reaches the UI through HudModel data binding; lists
-    /// (contracts, wish list, stock) are built from UXML templates because their items come and go; the plant status
-    /// popup opens beside whichever tray or mature plant was tapped.
+    /// Connects the sim to the HUD document. Status bar text reaches the UI through HudModel data binding; contract and
+    /// wish cards are built from UXML templates because they come and go; the plant status popup opens beside whichever
+    /// tray or mature plant was tapped; the Buy and Sell drawers open from their buttons at the bottom left.
+    /// Everything done to a slot is a drag from the HUD onto it, through one TrayDrag.
     /// The sim never sees any of this: the HUD listens to sim events and reads sim state.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -30,12 +33,10 @@ namespace Plantita.Game.Hud
         [SerializeField] private SimRunner runner;
         [SerializeField] private NurseryRunner nurseryRunner;
         [SerializeField] private SlotInteraction interaction;
-        [SerializeField] private StockPicker stockPicker;
         [SerializeField] private UiPalette palette;
 
         [Header("Templates")]
         [SerializeField] private VisualTreeAsset contractCardTemplate;
-        [SerializeField] private VisualTreeAsset stockButtonTemplate;
         [SerializeField] private VisualTreeAsset wishLineTemplate;
 
         [Tooltip("Real seconds a message stays up.")]
@@ -55,12 +56,15 @@ namespace Plantita.Game.Hud
         private Button pauseButton;
         private Button normalButton;
         private Button fastButton;
-        private StockTrayView stockTray;
         private SlotActionsView slotActions;
         private SlotBubblesView bubbles;
         private WishListView wishList;
         private PlantStatusView plantStatus;
         private ActionDragController actionDrag;
+        private TrayDrag trayDrag;
+        private DrawerView buyDrawer;
+        private DrawerView sellDrawer;
+        private BuyDrawerView buyPlants;
         private IVisualElementScheduledItem toastHide;
 
         private int shownDay = -1;
@@ -71,13 +75,16 @@ namespace Plantita.Game.Hud
 
         public HudModel Model => model;
         public VisualElement Root => root;
-        public StockTrayView StockTray => stockTray;
         public SlotActionsView SlotActions => slotActions;
         public SlotBubblesView Bubbles => bubbles;
         public WishListView WishList => wishList;
         public UiPalette Palette => palette;
         public PlantStatusView PlantStatus => plantStatus;
         public ActionDragController ActionDrag => actionDrag;
+        public TrayDrag TrayDrag => trayDrag;
+        public DrawerView BuyDrawer => buyDrawer;
+        public DrawerView SellDrawer => sellDrawer;
+        public BuyDrawerView BuyPlants => buyPlants;
         public WeekBar WeekBar => weekBar;
         public Season ShownSeason => shownSeason;
         public string ToastText => toast?.text;
@@ -104,18 +111,32 @@ namespace Plantita.Game.Hud
             normalButton.clicked += () => SetSpeed(SimSpeed.Normal);
             fastButton.clicked += () => SetSpeed(SimSpeed.Fast);
 
-            stockTray = new StockTrayView(root.Q("stock-panel"), stockButtonTemplate, nurseryRunner.Catalogue,
-                species => stockPicker.Select(species, stockPicker.Kind),
-                kind => stockPicker.Select(stockPicker.Selected, kind));
+            trayDrag = new TrayDrag(interaction, palette, root.Q<GlyphIcon>("drag-ghost"));
+            trayDrag.Started += OnDragStarted;
+            trayDrag.Ended += OnDragEnded;
 
-            slotActions = new SlotActionsView(root.Q("slot-actions"), nursery, OnSlotActionTaken);
+            slotActions = new SlotActionsView(root.Q("slot-actions"));
             bubbles = new SlotBubblesView(root.Q("bubble-layer"), interaction.ViewCamera, interaction.Greenhouse.SlotViews);
-            wishList = new WishListView(root.Q("contract-board"), wishLineTemplate, nursery.Buyer);
             plantStatus = new PlantStatusView(root.Q("plant-status"), interaction.ViewCamera, palette);
-            actionDrag = new ActionDragController(plantStatus, slotActions, interaction, palette,
-                root.Q<GlyphIcon>("drag-ghost"), OnSlotActionTaken);
-            if (stockPicker.Selected == null && nurseryRunner.Catalogue.Length > 0)
-                stockPicker.Select(nurseryRunner.Catalogue[0], StockKind.Plug);
+            actionDrag = new ActionDragController(plantStatus, slotActions, trayDrag, nursery.Glasshouse,
+                coord => interaction.Greenhouse.GetSlotView(coord));
+
+            buyDrawer = new DrawerView(root.Q("buy-drawer"), root.Q<Button>("buy-button"), root.Q<Label>("buy-title"));
+            buyDrawer.AddTab(root.Q<Button>("buy-tab-plants"), root.Q("buy-plants"), "Plants");
+            buyDrawer.AddTab(root.Q<Button>("buy-tab-equipment"), root.Q("buy-equipment"), "Equipment");
+            buyPlants = new BuyDrawerView(root.Q("buy-plants"), nurseryRunner.Catalogue, nursery, trayDrag);
+
+            sellDrawer = new DrawerView(root.Q("sell-drawer"), root.Q<Button>("sell-button"), root.Q<Label>("sell-title"));
+            sellDrawer.AddTab(root.Q<Button>("sell-tab-supermarkets"), root.Q("sell-supermarkets"), "Supermarkets");
+            sellDrawer.AddTab(root.Q<Button>("sell-tab-local"), root.Q("sell-local"), "Local shops");
+            sellDrawer.AddTab(root.Q<Button>("sell-tab-my-shop"), root.Q("sell-my-shop"), "My shop");
+            wishList = new WishListView(root.Q("sell-local"), wishLineTemplate, nursery.Buyer,
+                (element, line) => trayDrag.RegisterSource(element, () => line.IsFilled ? null : new BuyerSaleDrop(line, nursery)));
+
+            buyDrawer.Opened += OnDrawerOpened;
+            sellDrawer.Opened += OnDrawerOpened;
+            // A press anywhere else on the HUD closes an open drawer; presses on the greenhouse arrive as slot taps.
+            root.RegisterCallback<PointerDownEvent>(OnHudPointerDown, TrickleDown.TrickleDown);
 
             foreach (var contract in nursery.Contracts.Active)
                 AddContractCard(contract);
@@ -124,7 +145,6 @@ namespace Plantita.Game.Hud
 
             Subscribe();
             RefreshMoney(nursery.Wallet.Money);
-            stockTray.Refresh(stockPicker.Choice, nursery.Wallet.Money);
             RefreshContractEmptyState();
         }
 
@@ -138,9 +158,8 @@ namespace Plantita.Game.Hud
             nursery.Contracts.Finished += OnContractFinished;
             nursery.ShortDeliveryFined += OnShortDeliveryFined;
             nursery.TraySold += OnTraySold;
+            nursery.Unlocks.Grown += OnStockGrown;
             nursery.Buyer.WishListChanged += wishList.Rebuild;
-            stockPicker.SelectionChanged += OnStockSelected;
-            interaction.Tended += OnTended;
             interaction.SlotTapped += OnSlotTapped;
         }
 
@@ -154,13 +173,11 @@ namespace Plantita.Game.Hud
                 nursery.Contracts.Finished -= OnContractFinished;
                 nursery.ShortDeliveryFined -= OnShortDeliveryFined;
                 nursery.TraySold -= OnTraySold;
+                nursery.Unlocks.Grown -= OnStockGrown;
                 nursery.Buyer.WishListChanged -= wishList.Rebuild;
             }
-            if (stockPicker != null)
-                stockPicker.SelectionChanged -= OnStockSelected;
             if (interaction != null)
             {
-                interaction.Tended -= OnTended;
                 interaction.SlotTapped -= OnSlotTapped;
             }
         }
@@ -176,6 +193,8 @@ namespace Plantita.Game.Hud
                 card.Refresh();
             slotActions.Show(plantStatus.Slot != null ? plantStatus.Slot.Slot : null);
             plantStatus.Refresh();
+            if (buyDrawer.IsOpen)
+                buyPlants.Refresh();
             bubbles.Refresh();
 
             // Polled rather than driven by GeometryChangedEvent: a rotation, a resized window, a new PanelSettings target
@@ -205,7 +224,6 @@ namespace Plantita.Game.Hud
         private void RefreshMoney(int money)
         {
             model.MoneyText = HudText.MoneyAmount(money);
-            stockTray.Refresh(stockPicker.Choice, money);
         }
 
         private void RefreshDay()
@@ -275,6 +293,7 @@ namespace Plantita.Game.Hud
 
             var element = contractCardTemplate.Instantiate().Q("contract-card");
             contractCards.Add(contract, new ContractCardView(element, contract, OnOfferTapped));
+            trayDrag.RegisterSource(element, () => contract.IsAccepted && !contract.IsFinished ? new ContractSaleDrop(contract, nursery) : null);
             contractList.Add(element);
             RefreshContractEmptyState();
         }
@@ -306,27 +325,76 @@ namespace Plantita.Game.Hud
         private void RefreshContractEmptyState() =>
             contractEmpty.style.display = contractCards.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
 
-        // ---- Stock ----
+        // ---- Drawers and drags ----
 
-        private void OnStockSelected(StockChoice choice) => stockTray.Refresh(choice, nursery.Wallet.Money);
+        private void OnDrawerOpened(DrawerView opened)
+        {
+            var other = opened == buyDrawer ? sellDrawer : buyDrawer;
+            other.Close();
+            plantStatus.Close();
+            if (opened == buyDrawer)
+                buyPlants.Refresh();
+        }
 
-        // ---- Tending feedback ----
+        private void OnHudPointerDown(PointerDownEvent evt)
+        {
+            var target = evt.target as VisualElement;
+            if (buyDrawer.IsOpen && !buyDrawer.Owns(target))
+                buyDrawer.Close();
+            if (sellDrawer.IsOpen && !sellDrawer.Owns(target))
+                sellDrawer.Close();
+        }
 
-        private void OnTended(BenchSlotView slotView, SlotActionResult result) => ShowFailure(result);
+        private DrawerView OpenDrawer => buyDrawer.IsOpen ? buyDrawer : sellDrawer.IsOpen ? sellDrawer : null;
+
+        // Stock and sales are dragged out of a drawer: it steps aside so the benches are clear to drop on.
+        private void OnDragStarted(ITrayDrop payload) => OpenDrawer?.HideForDrag();
+
+        private void OnDragEnded(ITrayDrop payload, BenchSlotView target, SlotActionResult? result)
+        {
+            var drawer = OpenDrawer;
+            if (drawer != null && drawer.IsHiddenForDrag)
+            {
+                // A drop that did something closes the drawer; a cancelled one puts it back to try again.
+                drawer.Close();
+                if (!result.HasValue)
+                    drawer.Open();
+            }
+
+            if (result.HasValue)
+                ShowFailure(result.Value, payload is StockDrop stock ? stock.Choice : StockChoice.None);
+        }
+
+        private void OnStockGrown(ISpeciesDefinition species, GrowthStage stage)
+        {
+            // Young plants of a species with no seed stage were on sale from the start, so there's nothing to announce.
+            if (stage == StockUnlocks.StageNeededFor(StockKind.Plug) && species.CanPropagateFrom(PropagationSource.Seed))
+                AnnounceUnlock(species, StockKind.Plug);
+            if (stage == StockUnlocks.StageNeededFor(StockKind.MotherPlant))
+                AnnounceUnlock(species, StockKind.MotherPlant);
+        }
+
+        private void AnnounceUnlock(ISpeciesDefinition species, StockKind kind)
+        {
+            if (StockDrop.CostFor(species, kind) >= 0)
+                ShowToast(HudText.Unlocked(species.DisplayName, kind));
+        }
+
+        // ---- Greenhouse taps and feedback ----
 
         private void OnSlotTapped(BenchSlotView slotView)
         {
+            buyDrawer.Close();
+            sellDrawer.Close();
             if (slotView != null)
                 plantStatus.Open(slotView);
             else
                 plantStatus.Close();
         }
 
-        private void OnSlotActionTaken(SlotActionResult result) => ShowFailure(result);
-
-        private void ShowFailure(SlotActionResult result)
+        private void ShowFailure(SlotActionResult result, StockChoice stock)
         {
-            var message = HudText.Failure(result, stockPicker.Choice);
+            var message = HudText.Failure(result, stock);
             if (message != null)
                 ShowToast(message);
         }
