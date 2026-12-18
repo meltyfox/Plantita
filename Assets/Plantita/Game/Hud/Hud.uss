@@ -391,16 +391,19 @@
 }
 
 /* The cards' side margins overhang by half a gap so the outer cards line up with the header. */
+/* Each card takes a third of the row whether the species has one, two or three, so a short row leaves space on the
+   right instead of stretching its cards. The row reaches 2% past the left edge to take the first card's gap. */
 #hud-root .buy-row__cards {
     flex-direction: row;
-    margin: 0 -3px;
+    margin-left: -2%;
 }
 
 #hud-root .buy-card {
-    flex-grow: 1;
-    flex-basis: 0;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 31.333%;
     align-items: center;
-    margin: 0 3px;
+    margin: 0 0 0 2%;
     padding: 6px 4px;
     border-radius: 8px;
     background-color: var(--leaf-light);
@@ -427,9 +430,7 @@
 
 /* A lone card on the Equipment page, sized like a card in a buy row rather than stretched across the drawer. */
 #hud-root .buy-card--equipment {
-    flex-grow: 0;
-    flex-basis: auto;
-    width: 46%;
+    width: 32%;
     margin: 0 0 8px 0;
 }
 

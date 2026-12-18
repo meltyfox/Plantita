@@ -542,6 +542,31 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator BuyCards_AreAThirdOfTheRowWide_SoShortRowsLeaveSpaceOnTheRight()
+        {
+            hud.BuyDrawer.Open();
+            for (var i = 0; i < 20; i++)
+                yield return null;
+
+            var rows = hud.BuyDrawer.Page(0).Query(className: "buy-row__cards").ToList();
+            var cards = rows.SelectMany(r => r.Children()).ToList();
+            var width = cards[0].worldBound.width;
+            Assert.That(cards.All(c => Mathf.Abs(c.worldBound.width - width) < 0.5f), Is.True, "Every buy card is the same width.");
+
+            var shortRows = rows.Where(r => r.childCount < 3).ToList();
+            Assert.That(shortRows, Is.Not.Empty, "Some species can't be bought all three ways.");
+            var fullRow = rows.First(r => r.childCount == 3);
+            foreach (var row in shortRows)
+            {
+                Assert.That(row.ElementAt(0).worldBound.xMin, Is.EqualTo(fullRow.ElementAt(0).worldBound.xMin).Within(0.5f));
+                Assert.That(row.ElementAt(row.childCount - 1).worldBound.xMax,
+                    Is.EqualTo(fullRow.ElementAt(row.childCount - 1).worldBound.xMax).Within(0.5f), "Cards keep their place; the rest is empty.");
+            }
+            // Each card's edges snap to whole pixels, so three of them can land up to a couple of units off the row's edge.
+            Assert.That(fullRow.ElementAt(2).worldBound.xMax, Is.EqualTo(fullRow.worldBound.xMax).Within(2f), "A full row fills the width.");
+        }
+
+        [UnityTest]
         public IEnumerator BuyDrawer_HasPlantsAndEquipmentTabs_WithTheBenchSpaceCardUnderEquipment()
         {
             greenhouse.Glasshouse.KeepOwnedBlock(2, 2);
