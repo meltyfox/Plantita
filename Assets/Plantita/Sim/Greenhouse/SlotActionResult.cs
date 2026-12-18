@@ -12,6 +12,7 @@ namespace Plantita.Sim.Greenhouse
         PottedOn,
         CuttingsTaken,
         Sold,
+        SlotBought,
 
         OutOfBounds,
         SlotOccupied,
@@ -32,10 +33,13 @@ namespace Plantita.Sim.Greenhouse
 
         /// <summary>The supplier sells this only after the player has grown the species to that stage.</summary>
         NotUnlocked,
+
+        /// <summary>The nursery hasn't bought this bench slot yet.</summary>
+        SlotNotOwned,
     }
 
     public static class SlotActionResults
     {
-        public static bool Succeeded(this SlotActionResult result) => result <= SlotActionResult.Sold;
+        public static bool Succeeded(this SlotActionResult result) => result <= SlotActionResult.SlotBought;
     }
 }

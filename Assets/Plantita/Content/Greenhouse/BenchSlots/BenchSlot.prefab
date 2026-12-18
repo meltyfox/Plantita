@@ -79,6 +79,12 @@ MonoBehaviour:
   drySoil: {fileID: 2100000, guid: 4ac3e911500339045a16a5dec7eb56e4, type: 2}
   plantAnchor: {fileID: 5921157866268237021}
   dropOutline: {fileID: 6806621482005001570}
+  frameRenderers:
+  - {fileID: 3696028521225420804}
+  - {fileID: 8625507680214252896}
+  - {fileID: 7187770032499594754}
+  - {fileID: 50599341777471696}
+  unownedFrame: {fileID: 2100000, guid: 5f5ede9bc5dd6ca4996ab35194188def, type: 2}
 --- !u!1 &2538556123073940626
 GameObject:
   m_ObjectHideFlags: 0

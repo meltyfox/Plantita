@@ -71,7 +71,7 @@ namespace Plantita.Game.Hud.PlantStatus
         {
             TrayAction.Water => !target.IsEmpty,
             TrayAction.PotOn => target.Tray != null && target.Tray.IsReadyToPotOn,
-            TrayAction.TakeCuttings => target.IsEmpty && source.Mother != null && source.Mother.HasCuttingsReady,
+            TrayAction.TakeCuttings => target.IsFree && source.Mother != null && source.Mother.HasCuttingsReady,
             _ => false,
         };
 

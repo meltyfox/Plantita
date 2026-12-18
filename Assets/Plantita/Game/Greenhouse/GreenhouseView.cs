@@ -41,6 +41,7 @@ namespace Plantita.Game.Greenhouse
 
             Glasshouse.SlotContentsChanged += OnSlotContentsChanged;
             Glasshouse.Watered += OnWatered;
+            Glasshouse.SlotOwnershipChanged += OnSlotOwnershipChanged;
             simulation.Clock.Ticked += OnTicked;
         }
 
@@ -50,6 +51,7 @@ namespace Plantita.Game.Greenhouse
             {
                 Glasshouse.SlotContentsChanged -= OnSlotContentsChanged;
                 Glasshouse.Watered -= OnWatered;
+                Glasshouse.SlotOwnershipChanged -= OnSlotOwnershipChanged;
             }
             if (simulation != null)
                 simulation.Clock.Ticked -= OnTicked;
@@ -74,6 +76,8 @@ namespace Plantita.Game.Greenhouse
         private void OnSlotContentsChanged(BenchSlot slot) => GetSlotView(slot.Coord).ShowContents();
 
         private void OnWatered(BenchSlot slot) => GetSlotView(slot.Coord).RefreshSoil();
+
+        private void OnSlotOwnershipChanged(BenchSlot slot) => GetSlotView(slot.Coord).ShowOwnership();
 
         private void OnTicked(long tick)
         {

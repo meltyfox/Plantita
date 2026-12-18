@@ -44,6 +44,9 @@ namespace Plantita.Sim
 
         private readonly IEconomySettings settings;
 
+        // Slots owned when the game began; the price of each extra slot counts up from here.
+        private readonly int startingSlots;
+
         public Nursery(Simulation simulation, int benchWidth, int benchDepth, IEconomySettings settings,
             IClimateSettings climateSettings, IEnumerable<ISpeciesDefinition> catalogue, int seed)
         {
@@ -77,6 +80,8 @@ namespace Plantita.Sim
             Calendar.DayStarted += OnDayStarted;
             simulation.Clock.Ticked += OnTicked;
 
+            Glasshouse.KeepOwnedBlock(settings.StartingBenchWidth, settings.StartingBenchDepth);
+            startingSlots = Glasshouse.CountOwnedSlots();
             PlaceStarterKit();
             Buyer.PostNewWishList(Supplier.Catalogue);
             Contracts.StartDay();
@@ -100,6 +105,30 @@ namespace Plantita.Sim
         public event Action<DeliveryDue, int> ShortDeliveryFined;
 
         /// <summary>Delivers as much of a ready tray as one particular contract still wants this period.</summary>
+        /// <summary>What the next bench slot beyond the starting block costs, in pence.</summary>
+        public int NextBenchSlotPrice =>
+            (int)Math.Round(settings.FirstExtraBenchSlotPrice *
+                            Math.Pow(settings.ExtraBenchSlotPriceGrowth, Glasshouse.CountOwnedSlots() - startingSlots),
+                MidpointRounding.AwayFromZero);
+
+        /// <summary>Whether any bench slot is still left to buy.</summary>
+        public bool HasBenchSlotsToBuy => Glasshouse.CountOwnedSlots() < Glasshouse.Slots.Count;
+
+        /// <summary>Buys one more bench slot, the one the player chose.</summary>
+        public SlotActionResult TryBuyBenchSlot(SlotCoord coord)
+        {
+            var slot = Glasshouse.GetSlot(coord);
+            if (slot == null)
+                return SlotActionResult.OutOfBounds;
+            if (slot.IsOwned)
+                return SlotActionResult.NotAvailable;
+            if (!Wallet.TrySpend(NextBenchSlotPrice))
+                return SlotActionResult.NotEnoughMoney;
+
+            Glasshouse.SetOwned(slot, true);
+            return SlotActionResult.SlotBought;
+        }
+
         public SlotActionResult TrySellToContract(SlotCoord coord, Contract contract)
         {
             if (!TryGetSellableTray(coord, out var slot, out var failure))

@@ -47,7 +47,7 @@ namespace Plantita.Game.Hud.Drawers
         public bool CanDropOn(BenchSlot target)
         {
             var cost = CostFor(Species, Kind);
-            return target.IsEmpty && cost >= 0 && nursery.Supplier.IsUnlocked(Species, Kind) && nursery.Wallet.Money >= cost;
+            return target.IsFree && cost >= 0 && nursery.Supplier.IsUnlocked(Species, Kind) && nursery.Wallet.Money >= cost;
         }
 
         public SlotActionResult DropOn(BenchSlot target) => Kind == StockKind.MotherPlant

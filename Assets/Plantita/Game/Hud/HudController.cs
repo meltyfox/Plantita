@@ -65,6 +65,7 @@ namespace Plantita.Game.Hud
         private DrawerView buyDrawer;
         private DrawerView sellDrawer;
         private BuyDrawerView buyPlants;
+        private EquipmentView equipment;
         private IVisualElementScheduledItem toastHide;
 
         private int shownDay = -1;
@@ -85,6 +86,7 @@ namespace Plantita.Game.Hud
         public DrawerView BuyDrawer => buyDrawer;
         public DrawerView SellDrawer => sellDrawer;
         public BuyDrawerView BuyPlants => buyPlants;
+        public EquipmentView Equipment => equipment;
         public WeekBar WeekBar => weekBar;
         public Season ShownSeason => shownSeason;
         public string ToastText => toast?.text;
@@ -125,6 +127,7 @@ namespace Plantita.Game.Hud
             buyDrawer.AddTab(root.Q<Button>("buy-tab-plants"), root.Q("buy-plants"), "Plants");
             buyDrawer.AddTab(root.Q<Button>("buy-tab-equipment"), root.Q("buy-equipment"), "Equipment");
             buyPlants = new BuyDrawerView(root.Q("buy-plants"), nurseryRunner.Catalogue, nursery, trayDrag);
+            equipment = new EquipmentView(root.Q("buy-equipment"), nursery, trayDrag);
 
             sellDrawer = new DrawerView(root.Q("sell-drawer"), root.Q<Button>("sell-button"), root.Q<Label>("sell-title"));
             sellDrawer.AddTab(root.Q<Button>("sell-tab-supermarkets"), root.Q("sell-supermarkets"), "Supermarkets");
@@ -194,7 +197,10 @@ namespace Plantita.Game.Hud
             slotActions.Show(plantStatus.Slot != null ? plantStatus.Slot.Slot : null);
             plantStatus.Refresh();
             if (buyDrawer.IsOpen)
+            {
                 buyPlants.Refresh();
+                equipment.Refresh();
+            }
             bubbles.Refresh();
 
             // Polled rather than driven by GeometryChangedEvent: a rotation, a resized window, a new PanelSettings target
@@ -333,7 +339,10 @@ namespace Plantita.Game.Hud
             other.Close();
             plantStatus.Close();
             if (opened == buyDrawer)
+            {
                 buyPlants.Refresh();
+                equipment.Refresh();
+            }
         }
 
         private void OnHudPointerDown(PointerDownEvent evt)

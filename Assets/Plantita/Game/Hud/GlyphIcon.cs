@@ -37,6 +37,7 @@ namespace Plantita.Game.Hud
         Storefront,
         CashRegister,
         ChevronLeft,
+        BenchSpace,
     }
 
     /// <summary>
@@ -457,6 +458,25 @@ namespace Plantita.Game.Hud
                     painter.BezierCurveTo(P(0.63f, 0.14f), P(0.62f, 0.24f), P(0.5f, 0.32f));
                     painter.ClosePath();
                     painter.Fill();
+                    break;
+
+                case Glyph.BenchSpace:
+                    // An empty tray seen from above, with a plus: another slot on the bench.
+                    painter.lineWidth = size * 0.08f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.14f, 0.3f));
+                    painter.LineTo(P(0.86f, 0.3f));
+                    painter.LineTo(P(0.86f, 0.86f));
+                    painter.LineTo(P(0.14f, 0.86f));
+                    painter.ClosePath();
+                    painter.Stroke();
+                    painter.lineWidth = size * 0.1f;
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.5f, 0.42f));
+                    painter.LineTo(P(0.5f, 0.74f));
+                    painter.MoveTo(P(0.34f, 0.58f));
+                    painter.LineTo(P(0.66f, 0.58f));
+                    painter.Stroke();
                     break;
 
                 case Glyph.ChevronLeft:

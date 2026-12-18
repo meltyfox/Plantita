@@ -40,6 +40,24 @@ namespace Plantita.Tests.PlayMode
             interaction = Object.FindAnyObjectByType<SlotInteraction>();
             nurseryRunner = Object.FindAnyObjectByType<NurseryRunner>();
             viewCamera = Camera.main;
+            startingOwnedSlots = greenhouse.Glasshouse.Slots.Where(s => s.IsOwned).Select(s => s.Coord).ToList();
+            // Most tests want room to work in; ownership is checked against the slots owned at the start.
+            greenhouse.Glasshouse.KeepOwnedBlock(99, 99);
+        }
+
+        private System.Collections.Generic.List<SlotCoord> startingOwnedSlots;
+
+        [UnityTest]
+        public IEnumerator NewNursery_OwnsATwoByTwoBlockAtTheFront_AndShowsTheRestAsBareGreyedFrames()
+        {
+            Assert.That(startingOwnedSlots, Is.EquivalentTo(new[] { new SlotCoord(0, 0), new SlotCoord(1, 0), new SlotCoord(0, 1), new SlotCoord(1, 1) }));
+
+            greenhouse.Glasshouse.KeepOwnedBlock(2, 2);
+            yield return null;
+
+            foreach (var slot in Glasshouse.Slots)
+                Assert.That(greenhouse.GetSlotView(slot.Coord).ShowsOwned, Is.EqualTo(slot.IsOwned), slot.Coord.ToString());
+            Assert.That(Glasshouse.Slots.Where(s => !s.IsEmpty).All(s => s.IsOwned), Is.True, "The starter kit sits in owned slots.");
         }
 
         private Glasshouse Glasshouse => greenhouse.Glasshouse;

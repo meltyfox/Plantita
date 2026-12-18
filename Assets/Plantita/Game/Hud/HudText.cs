@@ -83,6 +83,7 @@ namespace Plantita.Game.Hud
             SlotActionResult.NoCuttingsReady => "No cuttings ready yet",
             SlotActionResult.NoBuyerWantsIt => "No contract or buyer wants these right now",
             SlotActionResult.NotReady => "Not ready yet",
+            SlotActionResult.SlotNotOwned => "Buy this bench space first, from Buy > Equipment",
             SlotActionResult.NotUnlocked => choice.IsNone ? "Not unlocked yet" : UnlockTooltip(choice.Species.DisplayName, choice.Kind),
             _ => null,
         };

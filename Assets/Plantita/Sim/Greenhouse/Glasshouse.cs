@@ -56,13 +56,41 @@ namespace Plantita.Sim.Greenhouse
 
         public BenchSlot GetSlot(SlotCoord coord) => Contains(coord) ? slots[coord.Z * Width + coord.X] : null;
 
+        /// <summary>Owned slots with nothing in them.</summary>
         public int CountEmptySlots()
         {
             var count = 0;
             foreach (var slot in slots)
-                if (slot.IsEmpty)
+                if (slot.IsFree)
                     count++;
             return count;
+        }
+
+        public int CountOwnedSlots()
+        {
+            var count = 0;
+            foreach (var slot in slots)
+                if (slot.IsOwned)
+                    count++;
+            return count;
+        }
+
+        /// <summary>Raised when a slot is bought, or sold off at the start of a game.</summary>
+        public event Action<BenchSlot> SlotOwnershipChanged;
+
+        /// <summary>Keeps only a block in the front-left corner, as a new nursery starts; the rest is bought slot by slot.</summary>
+        public void KeepOwnedBlock(int width, int depth)
+        {
+            foreach (var slot in slots)
+                SetOwned(slot, slot.Coord.X < width && slot.Coord.Z < depth);
+        }
+
+        internal void SetOwned(BenchSlot slot, bool owned)
+        {
+            if (slot.IsOwned == owned)
+                return;
+            slot.IsOwned = owned;
+            SlotOwnershipChanged?.Invoke(slot);
         }
 
         /// <summary>Grows everything for a step under today's weather.</summary>
@@ -93,6 +121,8 @@ namespace Plantita.Sim.Greenhouse
                 return SlotActionResult.OutOfBounds;
             if (species == null)
                 return SlotActionResult.NothingSelected;
+            if (!slot.IsOwned)
+                return SlotActionResult.SlotNotOwned;
             if (!slot.IsEmpty)
                 return SlotActionResult.SlotOccupied;
             if (source == PropagationSource.Cutting || !species.CanPropagateFrom(source))
@@ -118,6 +148,8 @@ namespace Plantita.Sim.Greenhouse
                 return SlotActionResult.OutOfBounds;
             if (species == null)
                 return SlotActionResult.NothingSelected;
+            if (!slot.IsOwned)
+                return SlotActionResult.SlotNotOwned;
             if (!slot.IsEmpty)
                 return SlotActionResult.SlotOccupied;
             if (!species.CanPropagateFrom(PropagationSource.Cutting))
@@ -142,6 +174,8 @@ namespace Plantita.Sim.Greenhouse
                 return SlotActionResult.NotAvailable;
             if (!motherSlot.Mother.HasCuttingsReady)
                 return SlotActionResult.NoCuttingsReady;
+            if (!target.IsOwned)
+                return SlotActionResult.SlotNotOwned;
             if (!target.IsEmpty)
                 return SlotActionResult.SlotOccupied;
 
@@ -217,7 +251,7 @@ namespace Plantita.Sim.Greenhouse
         public bool TryPlaceFreeTray(SlotCoord coord, ISpeciesDefinition species, PropagationSource source, int count)
         {
             var slot = GetSlot(coord);
-            if (slot == null || !slot.IsEmpty || species == null || count < 1)
+            if (slot == null || !slot.IsFree || species == null || count < 1)
                 return false;
 
             Place(slot, new Tray(species, source, count, growthSettings));
@@ -228,7 +262,7 @@ namespace Plantita.Sim.Greenhouse
         public bool TryPlaceFreeMotherPlant(SlotCoord coord, ISpeciesDefinition species)
         {
             var slot = GetSlot(coord);
-            if (slot == null || !slot.IsEmpty || species == null)
+            if (slot == null || !slot.IsFree || species == null)
                 return false;
 
             Place(slot, new MotherPlant(species, growthSettings));
@@ -242,7 +276,7 @@ namespace Plantita.Sim.Greenhouse
                 return new List<BenchSlot>();
 
             // OrderBy is stable, so equal distances keep slot order.
-            return slots.Where(slot => slot.IsEmpty)
+            return slots.Where(slot => slot.IsFree)
                 .OrderBy(slot => slot.Coord.DistanceTo(from))
                 .Take(max)
                 .ToList();
