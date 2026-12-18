@@ -357,10 +357,21 @@ namespace Plantita.Game.Hud
         private DrawerView OpenDrawer => buyDrawer.IsOpen ? buyDrawer : sellDrawer.IsOpen ? sellDrawer : null;
 
         // Stock and sales are dragged out of a drawer: it steps aside so the benches are clear to drop on.
-        private void OnDragStarted(ITrayDrop payload) => OpenDrawer?.HideForDrag();
+        private void OnDragStarted(ITrayDrop payload)
+        {
+            OpenDrawer?.HideForDrag();
+            if (payload is BenchSpaceDrop)
+                foreach (var view in interaction.Greenhouse.SlotViews)
+                    if (!view.Slot.IsOwned)
+                        view.ShowDropHint(palette.TenderSpringShoot);
+        }
 
         private void OnDragEnded(ITrayDrop payload, BenchSlotView target, SlotActionResult? result)
         {
+            if (payload is BenchSpaceDrop)
+                foreach (var view in interaction.Greenhouse.SlotViews)
+                    view.HideDropHint();
+
             var drawer = OpenDrawer;
             if (drawer != null && drawer.IsHiddenForDrag)
             {

@@ -567,7 +567,7 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator DraggingBenchSpaceOntoAGreyedSlot_BuysIt_WhileOwnedSlotsAndStockOnGreyedSlotsAreRefused()
+        public IEnumerator DraggingBenchSpaceOntoAnUnownedSlot_BuysIt_WhileOwnedSlotsAndStockOnUnownedSlotsAreRefused()
         {
             var glasshouse = greenhouse.Glasshouse;
             glasshouse.KeepOwnedBlock(2, 2);
@@ -586,12 +586,19 @@ namespace Plantita.Tests.PlayMode
             var money = nursery.Wallet.Money;
             var space = new BenchSpaceDrop(nursery);
             hud.TrayDrag.Begin(space, Vector2.zero);
+            var others = greenhouse.SlotViews.Where(v => v != unowned).ToList();
+            Assert.That(others.Where(v => !v.Slot.IsOwned).All(v => v.ShowsDropOutline && v.DropOutlineColor == palette.TenderSpringShoot), Is.True,
+                "Every space that can be bought is hinted while bench space is dragged.");
+            Assert.That(others.Where(v => v.Slot.IsOwned).Any(v => v.ShowsDropOutline), Is.False);
             hud.TrayDrag.MoveTo(PanelPointOf(owned));
             Assert.That(owned.DropOutlineColor, Is.EqualTo(palette.Terracotta), "An owned slot can't be bought again.");
             hud.TrayDrag.MoveTo(PanelPointOf(unowned));
             Assert.That(unowned.DropOutlineColor, Is.EqualTo(palette.EucalyptusGreen));
+            hud.TrayDrag.MoveTo(PanelPointOf(owned));
+            Assert.That(unowned.DropOutlineColor, Is.EqualTo(palette.TenderSpringShoot), "Leaving a hinted space puts its hint back.");
             Assert.That(hud.TrayDrag.Drop(PanelPointOf(unowned)), Is.EqualTo(SlotActionResult.SlotBought));
             yield return null;
+            Assert.That(greenhouse.SlotViews.Any(v => v.ShowsDropOutline), Is.False, "Hints go when the drag ends.");
 
             Assert.That(unowned.Slot.IsOwned, Is.True);
             Assert.That(unowned.ShowsOwned, Is.True);

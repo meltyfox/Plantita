@@ -48,7 +48,7 @@ namespace Plantita.Tests.PlayMode
         private System.Collections.Generic.List<SlotCoord> startingOwnedSlots;
 
         [UnityTest]
-        public IEnumerator NewNursery_OwnsATwoByTwoBlockAtTheFront_AndShowsTheRestAsBareGreyedFrames()
+        public IEnumerator NewNursery_OwnsATwoByTwoBlockAtTheFront_AndShowsNoTrayForTheRest()
         {
             Assert.That(startingOwnedSlots, Is.EquivalentTo(new[] { new SlotCoord(0, 0), new SlotCoord(1, 0), new SlotCoord(0, 1), new SlotCoord(1, 1) }));
 
@@ -56,7 +56,12 @@ namespace Plantita.Tests.PlayMode
             yield return null;
 
             foreach (var slot in Glasshouse.Slots)
-                Assert.That(greenhouse.GetSlotView(slot.Coord).ShowsOwned, Is.EqualTo(slot.IsOwned), slot.Coord.ToString());
+            {
+                var view = greenhouse.GetSlotView(slot.Coord);
+                Assert.That(view.ShowsOwned, Is.EqualTo(slot.IsOwned), slot.Coord.ToString());
+                foreach (var part in new[] { "Soil", "Side_F", "Side_L", "Side_B", "Side_R" })
+                    Assert.That(view.transform.Find(part).GetComponent<Renderer>().enabled, Is.EqualTo(slot.IsOwned), $"{slot.Coord} {part}");
+            }
             Assert.That(Glasshouse.Slots.Where(s => !s.IsEmpty).All(s => s.IsOwned), Is.True, "The starter kit sits in owned slots.");
         }
 

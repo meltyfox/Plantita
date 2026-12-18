@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace Plantita.Game.Hud.Drawers
 {
     /// <summary>
-    /// The Buy drawer's Equipment tab. Holds the bench space card: hold it and drag it onto a greyed slot to buy that
+    /// The Buy drawer's Equipment tab. Holds the bench space card: hold it and drag it onto an empty space on the bench to buy that
     /// slot, each one dearer than the last. Shows "Nothing to buy yet" once the whole bench is owned.
     /// </summary>
     public sealed class EquipmentView
@@ -22,7 +22,7 @@ namespace Plantita.Game.Hud.Drawers
             this.nursery = nursery;
             empty = page.Q("equipment-empty");
 
-            BenchSpaceCard = new VisualElement { name = "buy-bench-space", tooltip = "Hold and drag onto a greyed slot to buy it" };
+            BenchSpaceCard = new VisualElement { name = "buy-bench-space", tooltip = "Hold and drag onto an empty space on the bench to buy it" };
             BenchSpaceCard.AddToClassList(BuyDrawerView.CardClass);
             BenchSpaceCard.AddToClassList("buy-card--equipment");
             var icon = new GlyphIcon { Glyph = Glyph.BenchSpace };

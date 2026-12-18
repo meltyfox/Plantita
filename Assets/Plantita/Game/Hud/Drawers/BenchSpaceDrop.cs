@@ -4,7 +4,7 @@ using Plantita.Sim.Greenhouse;
 
 namespace Plantita.Game.Hud.Drawers
 {
-    /// <summary>The Equipment tab's bench space card, dragged onto a greyed slot to buy that slot.</summary>
+    /// <summary>The Equipment tab's bench space card, dragged onto an empty space on the bench to buy that slot.</summary>
     public sealed class BenchSpaceDrop : ITrayDrop
     {
         private readonly Nursery nursery;
