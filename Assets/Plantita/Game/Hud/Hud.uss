@@ -425,6 +425,14 @@
     padding: 0;
 }
 
+/* A lone card on the Equipment page, sized like a card in a buy row rather than stretched across the drawer. */
+#hud-root .buy-card--equipment {
+    flex-grow: 0;
+    flex-basis: auto;
+    width: 46%;
+    margin: 0 0 8px 0;
+}
+
 #hud-root .buy-card--cant-afford .buy-card__price {
     color: var(--palette-terracotta);
 }

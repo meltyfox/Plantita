@@ -53,7 +53,7 @@
                         <ui:Label name="buy-title" class="drawer__title" />
                         <ui:ScrollView name="buy-plants" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page" />
                         <ui:VisualElement name="buy-equipment" class="drawer__page">
-                            <ui:Label text="Nothing to buy yet" class="drawer__empty" />
+                            <ui:Label name="equipment-empty" text="Nothing to buy yet" class="drawer__empty" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="drawer__tabs">

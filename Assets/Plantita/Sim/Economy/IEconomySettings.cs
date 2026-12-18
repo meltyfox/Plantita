@@ -58,5 +58,15 @@ namespace Plantita.Sim.Economy
         int BuyerMaxPlantsPerLine { get; }
 
         int ReputationGainPerWishListLineFilled { get; }
+
+        /// <summary>Width and depth of the block of bench slots, from the front-left corner, a new nursery owns.</summary>
+        int StartingBenchWidth { get; }
+        int StartingBenchDepth { get; }
+
+        /// <summary>Pence for the first bench slot bought beyond the starting block.</summary>
+        int FirstExtraBenchSlotPrice { get; }
+
+        /// <summary>Each further bench slot costs this many times the one before.</summary>
+        double ExtraBenchSlotPriceGrowth { get; }
     }
 }

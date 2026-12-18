@@ -48,6 +48,8 @@ namespace Plantita.Tests.PlayMode
             nursery = nurseryRunner.Nursery;
             greenhouse = Object.FindAnyObjectByType<GreenhouseView>();
             interaction = Object.FindAnyObjectByType<SlotInteraction>();
+            // Most tests want room to work in; the bench slot tests put the starting block back themselves.
+            greenhouse.Glasshouse.KeepOwnedBlock(99, 99);
             yield return null;
         }
 
@@ -314,7 +316,7 @@ namespace Plantita.Tests.PlayMode
 
         /// <summary>An empty slot that no HUD panel or popup covers, so a tap or drop can reach it.</summary>
         private BenchSlotView EmptySlotView() => greenhouse.Glasshouse.Slots
-            .Where(s => s.IsEmpty)
+            .Where(s => s.IsFree)
             .Select(s => greenhouse.GetSlotView(s.Coord))
             .First(v => !interaction.IsOverBlockingUi(ScreenPointOf(v)));
 
@@ -540,8 +542,9 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator BuyDrawer_HasPlantsAndEquipmentTabs_AndEquipmentIsEmptyForNow()
+        public IEnumerator BuyDrawer_HasPlantsAndEquipmentTabs_WithTheBenchSpaceCardUnderEquipment()
         {
+            greenhouse.Glasshouse.KeepOwnedBlock(2, 2);
             var buy = hud.BuyDrawer;
             buy.Open();
             yield return null;
@@ -552,7 +555,57 @@ namespace Plantita.Tests.PlayMode
             Assert.That(buy.Title, Is.EqualTo("Equipment"));
             Assert.That(IsShown(buy.Page(1)), Is.True);
             Assert.That(IsShown(buy.Page(0)), Is.False);
-            Assert.That(buy.Page(1).Q<Label>().text, Is.EqualTo("Nothing to buy yet"));
+            Assert.That(IsShown(hud.Equipment.BenchSpaceCard), Is.True);
+            Assert.That(hud.Equipment.PriceText, Is.EqualTo(HudText.Money(nursery.NextBenchSlotPrice)));
+            Assert.That(IsShown(buy.Page(1).Q<Label>("equipment-empty")), Is.False);
+
+            greenhouse.Glasshouse.KeepOwnedBlock(99, 99);
+            hud.Equipment.Refresh();
+            Assert.That(IsShown(hud.Equipment.BenchSpaceCard), Is.False, "Nothing left to buy once the whole bench is owned.");
+            Assert.That(buy.Page(1).Q<Label>("equipment-empty").text, Is.EqualTo("Nothing to buy yet"));
+            Assert.That(IsShown(buy.Page(1).Q<Label>("equipment-empty")), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator DraggingBenchSpaceOntoAnUnownedSlot_BuysIt_WhileOwnedSlotsAndStockOnUnownedSlotsAreRefused()
+        {
+            var glasshouse = greenhouse.Glasshouse;
+            glasshouse.KeepOwnedBlock(2, 2);
+            var unowned = greenhouse.SlotViews.First(v => !v.Slot.IsOwned && !interaction.IsOverBlockingUi(ScreenPointOf(v)));
+            var owned = greenhouse.SlotViews.First(v => v.Slot.IsFree && !interaction.IsOverBlockingUi(ScreenPointOf(v)));
+            var palette = hud.Palette;
+            yield return null;
+
+            var stock = new StockDrop(YoungPlantSpecies, StockKind.Plug, nursery);
+            hud.TrayDrag.Begin(stock, Vector2.zero);
+            hud.TrayDrag.MoveTo(PanelPointOf(unowned));
+            Assert.That(unowned.DropOutlineColor, Is.EqualTo(palette.Terracotta), "Plants can't go in a slot the nursery doesn't own.");
+            hud.TrayDrag.Cancel();
+
+            var price = nursery.NextBenchSlotPrice;
+            var money = nursery.Wallet.Money;
+            var space = new BenchSpaceDrop(nursery);
+            hud.TrayDrag.Begin(space, Vector2.zero);
+            var others = greenhouse.SlotViews.Where(v => v != unowned).ToList();
+            Assert.That(others.Where(v => !v.Slot.IsOwned).All(v => v.ShowsDropOutline && v.DropOutlineColor == palette.TenderSpringShoot), Is.True,
+                "Every space that can be bought is hinted while bench space is dragged.");
+            Assert.That(others.Where(v => v.Slot.IsOwned).Any(v => v.ShowsDropOutline), Is.False);
+            hud.TrayDrag.MoveTo(PanelPointOf(owned));
+            Assert.That(owned.DropOutlineColor, Is.EqualTo(palette.Terracotta), "An owned slot can't be bought again.");
+            hud.TrayDrag.MoveTo(PanelPointOf(unowned));
+            Assert.That(unowned.DropOutlineColor, Is.EqualTo(palette.EucalyptusGreen));
+            hud.TrayDrag.MoveTo(PanelPointOf(owned));
+            Assert.That(unowned.DropOutlineColor, Is.EqualTo(palette.TenderSpringShoot), "Leaving a hinted space puts its hint back.");
+            Assert.That(hud.TrayDrag.Drop(PanelPointOf(unowned)), Is.EqualTo(SlotActionResult.SlotBought));
+            yield return null;
+            Assert.That(greenhouse.SlotViews.Any(v => v.ShowsDropOutline), Is.False, "Hints go when the drag ends.");
+
+            Assert.That(unowned.Slot.IsOwned, Is.True);
+            Assert.That(unowned.ShowsOwned, Is.True);
+            Assert.That(nursery.Wallet.Money, Is.EqualTo(money - price));
+            hud.Equipment.Refresh();
+            Assert.That(hud.Equipment.PriceText, Is.EqualTo(HudText.Money(nursery.NextBenchSlotPrice)));
+            Assert.That(nursery.NextBenchSlotPrice, Is.GreaterThan(price));
         }
 
         [UnityTest]

@@ -22,6 +22,17 @@ namespace Plantita.Game.Economy
         [Tooltip("°C the glasshouse heating starts set to.")]
         [SerializeField] private float startingHeatTarget = 16;
 
+        [Header("Bench")]
+        [Tooltip("Width and depth of the block of slots, from the front-left corner, a new nursery owns.")]
+        [SerializeField, Min(1)] private int startingBenchWidth = 2;
+        [SerializeField, Min(1)] private int startingBenchDepth = 2;
+
+        [Tooltip("Pence for the first bench slot bought beyond the starting block.")]
+        [SerializeField, Min(0)] private int firstExtraBenchSlotPrice = 5000;
+
+        [Tooltip("Each further bench slot costs this many times the one before.")]
+        [SerializeField, Min(1)] private float extraBenchSlotPriceGrowth = 1.3f;
+
         [Header("Growth")]
         [Tooltip("Multiplies every species' grow times. Below 1 speeds the whole game up.")]
         [SerializeField, Min(0.05f)] private float growthTimeScale = 1;
@@ -74,6 +85,10 @@ namespace Plantita.Game.Economy
         public double DayLengthSeconds => dayLengthSeconds;
         public ISpeciesDefinition StarterSpecies => starterSpecies;
         public double StartingHeatTarget => startingHeatTarget;
+        public int StartingBenchWidth => startingBenchWidth;
+        public int StartingBenchDepth => startingBenchDepth;
+        public int FirstExtraBenchSlotPrice => firstExtraBenchSlotPrice;
+        public double ExtraBenchSlotPriceGrowth => extraBenchSlotPriceGrowth;
 
         public double GrowthTimeScale => growthTimeScale;
         public double CuttingHoldDays => cuttingHoldDays;

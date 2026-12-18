@@ -8,7 +8,8 @@ namespace Plantita.Game.Greenhouse
     /// <summary>
     /// One bench slot in the scene. Its prefab carries the slot's share of daylight, so a shaded slot is a prefab variant
     /// with a canopy and a lower value rather than a setting somewhere else. Shows the stage model of the tray or mother
-    /// plant in it with one plant model per plant in the tray, and dries the compost when it's thirsty.
+    /// plant in it with one plant model per plant in the tray, and dries the compost when it's thirsty. A slot the nursery
+    /// hasn't bought yet shows nothing but floor, though its collider still catches a bench space drop.
     /// </summary>
     public sealed class BenchSlotView : MonoBehaviour
     {
@@ -26,6 +27,11 @@ namespace Plantita.Game.Greenhouse
         [Tooltip("Loop around the tray's base, shown while something is dragged over the slot to say if it can be dropped.")]
         [SerializeField] private LineRenderer dropOutline;
 
+        [Tooltip("The tray frame's sides, hidden while the nursery doesn't own the slot.")]
+        [SerializeField] private Renderer[] frameRenderers;
+
+        private Color? hintColor;
+
         private Tray boundTray;
         private MotherPlant boundMother;
 
@@ -35,12 +41,41 @@ namespace Plantita.Game.Greenhouse
         public bool ShowsDrySoil { get; private set; }
         public bool ShowsDropOutline => dropOutline != null && dropOutline.enabled;
         public Color DropOutlineColor => dropOutline != null ? dropOutline.startColor : Color.clear;
+        public bool ShowsOwned { get; private set; } = true;
 
         public void Bind(BenchSlot slot)
         {
             Slot = slot;
             slot.LightFactor = lightLevel;
             ShowContents();
+            ShowOwnership();
+        }
+
+        /// <summary>Called when the slot is bought: an unowned slot shows no tray at all.</summary>
+        public void ShowOwnership()
+        {
+            var owned = Slot == null || Slot.IsOwned;
+            ShowsOwned = owned;
+            soilRenderer.enabled = owned;
+            if (frameRenderers != null)
+                foreach (var side in frameRenderers)
+                    side.enabled = owned;
+        }
+
+        /// <summary>
+        /// Keeps a faint outline on the slot while it's a place something could be dropped, so empty floor reads as
+        /// buyable during a bench space drag. The hover outline replaces it and gives it back on leaving.
+        /// </summary>
+        public void ShowDropHint(Color color)
+        {
+            hintColor = color;
+            ShowDropOutline(color);
+        }
+
+        public void HideDropHint()
+        {
+            hintColor = null;
+            HideDropOutline();
         }
 
         /// <summary>Called when the slot gains, loses or changes what it holds.</summary>
@@ -91,7 +126,9 @@ namespace Plantita.Game.Greenhouse
 
         public void HideDropOutline()
         {
-            if (dropOutline != null)
+            if (hintColor.HasValue)
+                ShowDropOutline(hintColor.Value);
+            else if (dropOutline != null)
                 dropOutline.enabled = false;
         }
 

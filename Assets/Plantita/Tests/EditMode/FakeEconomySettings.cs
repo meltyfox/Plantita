@@ -38,6 +38,16 @@ namespace Plantita.Tests.EditMode
         public double DayLengthSeconds => DayLength;
         public ISpeciesDefinition StarterSpecies => Starter;
         public double StartingHeatTarget => HeatTarget;
+
+        // The whole bench is owned unless a test says otherwise, so slot ownership only shows where it's tested.
+        public int BenchWidth = 99;
+        public int BenchDepth = 99;
+        public int FirstSlotPrice = 5000;
+        public double SlotPriceGrowth = 1.3;
+        public int StartingBenchWidth => BenchWidth;
+        public int StartingBenchDepth => BenchDepth;
+        public int FirstExtraBenchSlotPrice => FirstSlotPrice;
+        public double ExtraBenchSlotPriceGrowth => SlotPriceGrowth;
         public double GetQualityPriceMultiplier(int stars) => QualityMultipliers[stars - 1];
         public double GetChannelPriceMultiplier(SalesChannel channel) => ChannelMultipliers[(int)channel];
         public int MaxContractOffers => MaxOffers;

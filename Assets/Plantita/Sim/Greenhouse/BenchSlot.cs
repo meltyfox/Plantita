@@ -29,6 +29,12 @@ namespace Plantita.Sim.Greenhouse
 
         public bool IsEmpty => Tray == null && Mother == null;
 
+        /// <summary>Whether the nursery has bought this slot. Only owned slots take plants.</summary>
+        public bool IsOwned { get; internal set; } = true;
+
+        /// <summary>Owned and empty: somewhere a new tray or plant can go.</summary>
+        public bool IsFree => IsOwned && IsEmpty;
+
         /// <summary>The needs of whatever is here, or null when empty.</summary>
         public PlantNeeds Needs => Tray?.Needs ?? Mother?.Needs;
     }
