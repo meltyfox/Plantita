@@ -531,8 +531,9 @@ namespace Plantita.Tests.PlayMode
 
             var rows = hud.BuyDrawer.Page(0).Query(className: "buy-row__cards").ToList();
             var cards = rows.SelectMany(r => r.Children()).ToList();
+            // Each card's edges snap to whole pixels, so cards of the same width can differ by up to a pixel (1.5 units at 640x480).
             var width = cards[0].worldBound.width;
-            Assert.That(cards.All(c => Mathf.Abs(c.worldBound.width - width) < 0.5f), Is.True, "Every buy card is the same width.");
+            Assert.That(cards.All(c => Mathf.Abs(c.worldBound.width - width) < 2f), Is.True, "Every buy card is the same width.");
 
             var shortRows = rows.Where(r => r.childCount < 3).ToList();
             Assert.That(shortRows, Is.Not.Empty, "Some species can't be bought all three ways.");
