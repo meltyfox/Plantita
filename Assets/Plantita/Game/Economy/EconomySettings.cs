@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Plantita.Game.Economy
 {
-    /// <summary>Balance numbers for money, days, sales and growth, tunable in the Inspector during Play. Money is pence.</summary>
+    /// <summary>Balance numbers for money, days, sales, bills and growth, tunable in the Inspector during Play. Money is pence.</summary>
     [CreateAssetMenu(fileName = "EconomySettings", menuName = "Plantita/Economy Settings")]
     public sealed class EconomySettings : ScriptableObject, IEconomySettings
     {
@@ -67,6 +67,39 @@ namespace Plantita.Game.Economy
         [SerializeField, Min(0)] private int reputationGainPerSupermarketOrder = 2;
         [SerializeField, Min(0)] private int reputationGainPerLocalShopOrder = 1;
 
+        [Header("Weekly bills")]
+        [Tooltip("Pence of rent and sundries charged every week.")]
+        [SerializeField, Min(0)] private int weeklyOverheads = 300;
+
+        [Tooltip("Pence of water each time a tray or mature plant is watered.")]
+        [SerializeField, Min(0)] private int waterCostPerWatering = 10;
+
+        [Tooltip("kWh to hold one owned bench slot one °C above its unheated temperature for a day.")]
+        [SerializeField, Min(0)] private float heatLossPerDegreePerSlot = 0.08f;
+
+        [Tooltip("Fraction of the overdraft charged as interest each week.")]
+        [SerializeField, Range(0, 0.5f)] private float overdraftWeeklyInterest = 0.02f;
+
+        [Header("Energy market")]
+        [Tooltip("X: point in the year (0 spring, 0.25 summer, 0.5 autumn, 0.75 winter). Y: pence per kWh before market swings.")]
+        [SerializeField] private AnimationCurve baseEnergyPrice = new AnimationCurve(
+            new Keyframe(0, 11), new Keyframe(0.375f, 8), new Keyframe(0.625f, 12), new Keyframe(0.875f, 16), new Keyframe(1, 11));
+
+        [Tooltip("Largest daily step of the market, as a fraction of the base price.")]
+        [SerializeField, Range(0, 0.5f)] private float energyPriceDailyVolatility = 0.03f;
+
+        [Tooltip("Furthest the market wanders from the base price either way, as a fraction of it.")]
+        [SerializeField, Range(0, 1)] private float energyPriceMaxSwing = 0.25f;
+
+        [Tooltip("Chance each week of a supplier price rise.")]
+        [SerializeField, Range(0, 1)] private float energyShockChancePerWeek = 0.03f;
+
+        [Tooltip("Multiplies the energy price during a price rise.")]
+        [SerializeField, Min(1)] private float energyShockMultiplier = 1.4f;
+
+        [Tooltip("Weeks a price rise lasts.")]
+        [SerializeField, Min(1)] private int energyShockWeeks = 6;
+
         public int StartingMoney => startingMoney;
         public double DayLengthSeconds => dayLengthSeconds;
         public ISpeciesDefinition StarterSpecies => starterSpecies;
@@ -93,6 +126,17 @@ namespace Plantita.Game.Economy
         public int MaxLocalShopOrderPlants => maxLocalShopOrderPlants;
         public int ReputationGainPerSupermarketOrder => reputationGainPerSupermarketOrder;
         public int ReputationGainPerLocalShopOrder => reputationGainPerLocalShopOrder;
+
+        public int WeeklyOverheads => weeklyOverheads;
+        public int WaterCostPerWatering => waterCostPerWatering;
+        public double HeatLossPerDegreePerSlot => heatLossPerDegreePerSlot;
+        public double OverdraftWeeklyInterest => overdraftWeeklyInterest;
+        public double GetBaseEnergyPrice(double yearFraction) => baseEnergyPrice.Evaluate((float)yearFraction);
+        public double EnergyPriceDailyVolatility => energyPriceDailyVolatility;
+        public double EnergyPriceMaxSwing => energyPriceMaxSwing;
+        public double EnergyShockChancePerWeek => energyShockChancePerWeek;
+        public double EnergyShockMultiplier => energyShockMultiplier;
+        public int EnergyShockWeeks => energyShockWeeks;
 
         // Both arrays are indexed by an enum or star count, so keep exactly one entry each even if resized in the Inspector.
         private void OnValidate()

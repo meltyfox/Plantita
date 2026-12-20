@@ -8,6 +8,7 @@ using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Hud;
 using Plantita.Game.Hud.Drawers;
+using Plantita.Game.Hud.Ledger;
 using Plantita.Game.Hud.PlantStatus;
 using Plantita.Game.Plants;
 using Plantita.Game.Sales;
@@ -776,6 +777,101 @@ namespace Plantita.Tests.PlayMode
             yield return null;
             Assert.That(hud.SellDrawer.IsOpen, Is.True);
             Assert.That(hud.SellDrawer.Title, Is.EqualTo("Supermarkets"));
+        }
+
+        // ---- Weekly bills ----
+
+        [UnityTest]
+        public IEnumerator Money_ShowsTheBalance_InTheUrgentColourWhileOverdrawn()
+        {
+            nursery.Wallet.Charge(nursery.Wallet.Money + 500, Sim.Economy.MoneyReason.Overheads);
+            yield return null;
+
+            Assert.That(Q<Label>("money").text, Is.EqualTo("-5.00"));
+            Assert.That(Q<Label>("money").ClassListContains("stat__value--overdrawn"), Is.True);
+
+            nursery.Wallet.Earn(1000, Sim.Economy.MoneyReason.Sales);
+            yield return null;
+            Assert.That(Q<Label>("money").text, Is.EqualTo("5.00"));
+            Assert.That(Q<Label>("money").ClassListContains("stat__value--overdrawn"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator TappingTheMoney_OpensTheLastWeeksAccounts_AndTappingAgainClosesThem()
+        {
+            Click(Q<Button>("money-button"));
+            yield return null;
+            Assert.That(hud.Accounts.IsOpen, Is.True);
+            Assert.That(Q<Label>("accounts-note").text, Is.EqualTo(HudText.NoAccountsYet), "Nothing to show in the first week.");
+
+            RunDays(7);
+            Runner.Simulation.Clock.RunTicks(1);
+            yield return null;
+
+            var report = nursery.LastWeek;
+            Assert.That(report, Is.Not.Null);
+            Assert.That(Q<Label>("accounts-title").text, Is.EqualTo("Week 1 accounts"));
+            var lines = hud.Accounts.Lines.Query<Label>(className: "ledger-card__label").ToList().Select(l => l.text).ToList();
+            Assert.That(lines, Does.Contain(HudText.MoneyReason(Sim.Economy.MoneyReason.Overheads)));
+            Assert.That(Q<Label>("accounts-net").text, Is.EqualTo(HudText.SignedPrice(report.Net)));
+            Assert.That(hud.ToastText, Does.StartWith("Week 1:"));
+
+            Click(Q<Button>("money-button"));
+            yield return null;
+            Assert.That(hud.Accounts.IsOpen, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator HeatingCard_StepsTheHeatTarget_AndTurnsTheHeatingOffBelowTheLowest()
+        {
+            var zone = nursery.Glasshouse.Zones[0];
+            zone.HeatTarget = HeatingCardView.MinHeatTarget + 1;
+            Click(Q<Button>("heating-button"));
+            yield return null;
+            Assert.That(hud.Heating.IsOpen, Is.True);
+            Assert.That(hud.Heating.TargetText, Is.EqualTo(HudText.Temperature(HeatingCardView.MinHeatTarget + 1)));
+
+            Click(hud.Heating.UpButton);
+            Assert.That(zone.HeatTarget, Is.EqualTo(HeatingCardView.MinHeatTarget + 2));
+
+            Click(hud.Heating.DownButton);
+            Click(hud.Heating.DownButton);
+            Click(hud.Heating.DownButton);
+            Assert.That(zone.HeatTarget, Is.Null);
+            Assert.That(hud.Heating.TargetText, Is.EqualTo("Off"));
+            Assert.That(hud.Heating.DownButton.enabledSelf, Is.False);
+
+            Click(hud.Heating.UpButton);
+            Assert.That(zone.HeatTarget, Is.EqualTo(HeatingCardView.MinHeatTarget), "Turning it back on starts at the lowest target.");
+
+            Click(Q<Button>("money-button"));
+            yield return null;
+            Assert.That(hud.Heating.IsOpen, Is.False, "Only one ledger card at a time.");
+            Assert.That(hud.Accounts.IsOpen, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator LedgerCards_DropDownUnderTheStatusBar_OnScreen(
+            [Values(1920, 1080, 2400, 1280)] int width)
+        {
+            var height = width == 1080 ? 1920 : width == 2400 ? 1080 : width == 1280 ? 800 : 1080;
+            yield return SimulateScreen(width, height);
+            RunDays(7);
+            Runner.Simulation.Clock.RunTicks(1);
+
+            var panelRect = hud.Root.panel.visualTree.worldBound;
+            var status = Q<VisualElement>("nursery-status").worldBound;
+            foreach (var name in new[] { "accounts-card", "heating-card" })
+            {
+                Click(Q<Button>(name == "accounts-card" ? "money-button" : "heating-button"));
+                yield return null;
+                yield return null;
+                var card = Q<VisualElement>(name).worldBound;
+                Assert.That(card.width, Is.GreaterThan(0), $"{name} has no size.");
+                Assert.That(Contains(panelRect, card), Is.True, $"{name} {card} spills off the {panelRect} panel at {width}x{height}.");
+                Assert.That(card.yMin, Is.GreaterThanOrEqualTo(status.yMax), $"{name} opens below the status bar.");
+                Assert.That(card.xMax, Is.EqualTo(status.xMax).Within(1), $"{name} lines up with the status bar's right edge.");
+            }
         }
 
         private static bool Contains(Rect outer, Rect inner) =>

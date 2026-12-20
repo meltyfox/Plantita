@@ -22,6 +22,18 @@ namespace Plantita.Tests.EditMode
         public int SupermarketGain = 2;
         public int LocalShopGain = 1;
 
+        // No bills and a flat, steady energy price unless a test sets them, so other tests' money adds up by hand.
+        public int Overheads;
+        public int WaterCost;
+        public double HeatLoss;
+        public double Interest;
+        public System.Func<double, double> EnergyPrice = _ => 10;
+        public double EnergyVolatility;
+        public double EnergyMaxSwing;
+        public double ShockChance;
+        public double ShockMultiplier = 2;
+        public int ShockWeeks = 3;
+
         public double TimeScale = 1;
         public double HoldDays = 10;
         public double LeggyPerDay = 1;
@@ -49,6 +61,16 @@ namespace Plantita.Tests.EditMode
         public int MaxLocalShopOrderPlants => LocalShopPlants;
         public int ReputationGainPerSupermarketOrder => SupermarketGain;
         public int ReputationGainPerLocalShopOrder => LocalShopGain;
+        public int WeeklyOverheads => Overheads;
+        public int WaterCostPerWatering => WaterCost;
+        public double HeatLossPerDegreePerSlot => HeatLoss;
+        public double OverdraftWeeklyInterest => Interest;
+        public double GetBaseEnergyPrice(double yearFraction) => EnergyPrice(yearFraction);
+        public double EnergyPriceDailyVolatility => EnergyVolatility;
+        public double EnergyPriceMaxSwing => EnergyMaxSwing;
+        public double EnergyShockChancePerWeek => ShockChance;
+        public double EnergyShockMultiplier => ShockMultiplier;
+        public int EnergyShockWeeks => ShockWeeks;
         public double GrowthTimeScale => TimeScale;
         public double CuttingHoldDays => HoldDays;
         public double LeggyCuttingsLostPerDay => LeggyPerDay;

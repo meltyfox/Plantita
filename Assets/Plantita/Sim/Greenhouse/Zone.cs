@@ -29,10 +29,18 @@ namespace Plantita.Sim.Greenhouse
             set => solarGainAtFullSun = Math.Max(0, value);
         }
 
+        /// <summary>°C the zone would be with the heating off: outside plus the sun through the glass.</summary>
+        public double GetUnheatedTemperature(double outsideTemperature, double daylight) =>
+            outsideTemperature + SolarGainAtFullSun * daylight;
+
         public double GetTemperature(double outsideTemperature, double daylight)
         {
-            var unheated = outsideTemperature + SolarGainAtFullSun * daylight;
+            var unheated = GetUnheatedTemperature(outsideTemperature, daylight);
             return HeatTarget.HasValue ? Math.Max(unheated, HeatTarget.Value) : unheated;
         }
+
+        /// <summary>°C the heating is adding above the unheated temperature: zero when off or when the sun is enough.</summary>
+        public double HeatingDegrees(double outsideTemperature, double daylight) =>
+            HeatTarget.HasValue ? Math.Max(0, HeatTarget.Value - GetUnheatedTemperature(outsideTemperature, daylight)) : 0;
     }
 }

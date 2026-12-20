@@ -10,8 +10,9 @@ using Plantita.Sim.Timing;
 namespace Plantita.Sim
 {
     /// <summary>
-    /// The nursery business wired to the glasshouse: money, reputation, the calendar and weather, the supplier and the
-    /// order board. Grows the benches each tick, tops the order board up each week and fills orders from ready trays.
+    /// The nursery business wired to the glasshouse: money, reputation, the calendar and weather, the energy market,
+    /// the supplier and the order board. Grows the benches and runs up the heating each tick, tops the order board up
+    /// each Monday, bills the week every Sunday night and fills orders from ready trays.
     /// </summary>
     public sealed class Nursery
     {
@@ -41,14 +42,18 @@ namespace Plantita.Sim
             Day = new DayCycle(() => settings.DayLengthSeconds);
             Calendar = new Calendar(Day);
             Weather = new Weather(climateSettings, Calendar, seeds.Next());
+            Ledger = new WeeklyLedger(Wallet);
 
             var zone = new Zone(MainZoneName, settings.StartingHeatTarget, climateSettings.SolarGainAtFullSun);
             Glasshouse = new Glasshouse(benchWidth, benchDepth, zone, settings, seeds.Next()) { Supplier = Supplier };
 
             Orders = new OrderBoard(settings, seeds.Next(), () => Supplier.Catalogue, () => Reputation.Value);
+            Energy = new EnergyMarket(settings, Calendar, seeds.Next());
+            Costs = new RunningCosts(settings, Wallet, Glasshouse, Energy);
 
             Glasshouse.TrayStageReached += tray => Unlocks.RecordGrown(tray.Species, tray.Stage);
             Calendar.DayStarted += OnDayStarted;
+            Calendar.WeekEnded += OnWeekEnded;
             simulation.Clock.Ticked += OnTicked;
 
             Glasshouse.KeepOwnedBlock(settings.StartingBenchWidth, settings.StartingBenchDepth);
@@ -64,11 +69,20 @@ namespace Plantita.Sim
         public DayCycle Day { get; }
         public Calendar Calendar { get; }
         public Weather Weather { get; }
+        public EnergyMarket Energy { get; }
+        public RunningCosts Costs { get; }
+        public WeeklyLedger Ledger { get; }
         public Glasshouse Glasshouse { get; }
         public OrderBoard Orders { get; }
 
         /// <summary>Raised after an order is filled and paid for.</summary>
         public event Action<Order> OrderFilled;
+
+        /// <summary>Raised at the end of each week, after its bills, with that week's accounts.</summary>
+        public event Action<WeekReport> WeekReported;
+
+        /// <summary>The accounts for the last week that ended, or null during the first week.</summary>
+        public WeekReport LastWeek { get; private set; }
 
         /// <summary>What the next bench slot beyond the starting block costs, in pence.</summary>
         public int NextBenchSlotPrice =>
@@ -86,7 +100,7 @@ namespace Plantita.Sim
                 return SlotActionResult.OutOfBounds;
             if (slot.IsOwned)
                 return SlotActionResult.NotAvailable;
-            if (!Wallet.TrySpend(NextBenchSlotPrice))
+            if (!Wallet.TrySpend(NextBenchSlotPrice, MoneyReason.BenchSlots))
                 return SlotActionResult.NotEnoughMoney;
 
             Glasshouse.SetOwned(slot, true);
@@ -133,7 +147,7 @@ namespace Plantita.Sim
                     break;
             }
 
-            Wallet.Earn(order.Price);
+            Wallet.Earn(order.Price, MoneyReason.Sales);
             Reputation.Change(order.Channel == SalesChannel.Supermarket
                 ? settings.ReputationGainPerSupermarketOrder
                 : settings.ReputationGainPerLocalShopOrder);
@@ -153,14 +167,22 @@ namespace Plantita.Sim
             if (dayLength <= 0)
                 return;
 
-            Glasshouse.Grow(SimClock.SecondsPerTick / dayLength,
-                Weather.OutsideTemperature, Weather.Daylight, Weather.DryingRate);
+            var days = SimClock.SecondsPerTick / dayLength;
+            Glasshouse.Grow(days, Weather.OutsideTemperature, Weather.Daylight, Weather.DryingRate);
+            Costs.Accrue(days, Weather.OutsideTemperature, Weather.Daylight);
         }
 
         private void OnDayStarted()
         {
             if (Calendar.Weekday == Weekday.Monday)
                 Orders.TopUp();
+        }
+
+        private void OnWeekEnded(int week)
+        {
+            Costs.BillWeek();
+            LastWeek = Ledger.Close(week);
+            WeekReported?.Invoke(LastWeek);
         }
 
         /// <summary>A free mother plant in the front-left slot and a free tray of its cuttings next to it.</summary>

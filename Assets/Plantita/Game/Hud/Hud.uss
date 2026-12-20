@@ -246,6 +246,31 @@
     font-size: 17px;
 }
 
+/* The figures that open a card: they read as part of the ledger until hovered. */
+#hud-root .stat-button {
+    flex-direction: row;
+    align-items: center;
+    padding: 2px 4px;
+    margin: -2px -4px;
+    border-radius: 4px;
+}
+
+#hud-root .stat-button:hover {
+    background-color: var(--card-muted);
+}
+
+#hud-root .stat__value--overdrawn {
+    color: var(--palette-urgent);
+}
+
+/* Lit beside the temperature while an energy price rise is on. */
+#hud-root .stat__mark {
+    width: 14px;
+    height: 14px;
+    margin-left: 4px;
+    --glyph-color: var(--palette-urgent);
+}
+
 #hud-root .controls {
     flex-direction: row;
     align-items: center;
@@ -849,6 +874,119 @@
     --glyph-color: var(--card-ink-soft);
 }
 
+/* ---------- Ledger cards: weekly accounts and heating ---------- */
+/* Drop down from the ledger strip, right-aligned under it. */
+
+#hud-root .ledger-column {
+    flex-direction: column;
+}
+
+#hud-root .ledger-card {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 290px;
+    margin-top: 8px;
+    padding: 12px 14px 12px 14px;
+}
+
+#hud-root .ledger-card__title {
+    font-size: 21px;
+    margin: 0;
+    padding: 0;
+}
+
+#hud-root .ledger-card__lines {
+    flex-direction: column;
+}
+
+#hud-root .ledger-card__line {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 26px;
+}
+
+#hud-root .ledger-card__label {
+    font-size: 15px;
+    color: var(--card-ink-soft);
+    margin: 0;
+    padding: 0;
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+#hud-root .ledger-card__value {
+    font-size: 16px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    margin: 0 0 0 10px;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+#hud-root .ledger-card__value--in {
+    color: var(--palette-primary);
+}
+
+#hud-root .ledger-card__value--overdrawn,
+#hud-root .ledger-card__value--price-rise {
+    color: var(--palette-urgent);
+}
+
+#hud-root .ledger-card__line--total .ledger-card__label {
+    color: var(--palette-ink);
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+}
+
+#hud-root .ledger-card__note {
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
+    font-size: 13px;
+    color: var(--card-ink-soft);
+    margin: 6px 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .heat-target .ledger-card__label {
+    flex-grow: 1;
+}
+
+#hud-root .stepper-button {
+    width: 32px;
+    height: 32px;
+    border-radius: 5px;
+    border-width: 1px;
+    border-bottom-width: 2px;
+    border-color: var(--card-edge);
+    background-color: var(--card-light);
+    align-items: center;
+    justify-content: center;
+}
+
+#hud-root .stepper-button:hover {
+    background-color: var(--card-muted);
+}
+
+#hud-root .stepper-button:disabled {
+    opacity: 0.4;
+}
+
+#hud-root .stepper-button__label {
+    font-size: 19px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    margin: 0;
+    padding: 0;
+}
+
+#hud-root .heat-target__value {
+    width: 58px;
+    font-size: 17px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+
 /* ---------- Toast ---------- */
 
 #hud-root .toast {
@@ -1033,6 +1171,16 @@
     flex-wrap: wrap;
     justify-content: space-between;
     padding: 4px 10px 4px 4px;
+}
+
+#hud-root.portrait .ledger-column {
+    flex-grow: 1;
+}
+
+#hud-root.portrait .ledger-card {
+    left: 0;
+    width: auto;
+    margin-top: 6px;
 }
 
 #hud-root.portrait .ledger__rule {

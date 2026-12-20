@@ -7,41 +7,97 @@
 
             <ui:VisualElement name="top-bar" class="top-bar" picking-mode="Ignore">
                 <ui:VisualElement class="top-bar__spacer" picking-mode="Ignore" />
-                <ui:VisualElement name="nursery-status" class="nursery-status ledger">
-                    <ui:VisualElement class="controls">
-                        <ui:Button name="speed-pause" focusable="false" class="speed-button" tooltip="Pause (Space)"><hud:GlyphIcon glyph="Pause" /></ui:Button>
-                        <ui:Button name="speed-normal" focusable="false" class="speed-button" tooltip="Normal speed (1)"><hud:GlyphIcon glyph="Play" /></ui:Button>
-                        <ui:Button name="speed-fast" focusable="false" class="speed-button" tooltip="Fast (3)"><hud:GlyphIcon glyph="Fast" /></ui:Button>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="ledger__rule" picking-mode="Ignore" />
-                    <ui:VisualElement class="calendar">
-                        <hud:GlyphIcon name="season-icon" glyph="Blossom" class="calendar__season season--spring" />
-                        <ui:VisualElement class="calendar__week">
-                            <ui:Label name="week" class="stat__value calendar__label">
+                <ui:VisualElement class="ledger-column" picking-mode="Ignore">
+                    <ui:VisualElement name="nursery-status" class="nursery-status ledger">
+                        <ui:VisualElement class="controls">
+                            <ui:Button name="speed-pause" focusable="false" class="speed-button" tooltip="Pause (Space)"><hud:GlyphIcon glyph="Pause" /></ui:Button>
+                            <ui:Button name="speed-normal" focusable="false" class="speed-button" tooltip="Normal speed (1)"><hud:GlyphIcon glyph="Play" /></ui:Button>
+                            <ui:Button name="speed-fast" focusable="false" class="speed-button" tooltip="Fast (3)"><hud:GlyphIcon glyph="Fast" /></ui:Button>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="ledger__rule" picking-mode="Ignore" />
+                        <ui:VisualElement class="calendar">
+                            <hud:GlyphIcon name="season-icon" glyph="Blossom" class="calendar__season season--spring" />
+                            <ui:VisualElement class="calendar__week">
+                                <ui:Label name="week" class="stat__value calendar__label">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" data-source-path="WeekText" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:VisualElement name="week-bar" class="week-bar" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="ledger__rule" picking-mode="Ignore" />
+                        <ui:Button name="money-button" focusable="false" class="stat stat-button" tooltip="Money: tap for the weekly accounts">
+                            <hud:GlyphIcon glyph="Pound" class="stat__icon glyph--money" />
+                            <ui:Label name="money" class="stat__value">
                                 <Bindings>
-                                    <ui:DataBinding property="text" data-source-path="WeekText" binding-mode="ToTarget" />
+                                    <ui:DataBinding property="text" data-source-path="MoneyText" binding-mode="ToTarget" />
                                 </Bindings>
                             </ui:Label>
-                            <ui:VisualElement name="week-bar" class="week-bar" />
+                        </ui:Button>
+                        <ui:VisualElement class="ledger__rule" picking-mode="Ignore" />
+                        <ui:Button name="heating-button" focusable="false" class="stat stat-button" tooltip="Outside temperature: tap for heating">
+                            <hud:GlyphIcon glyph="Thermometer" class="stat__icon glyph--thermometer" />
+                            <ui:Label name="outside-temperature" class="stat__value stat__value--small">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="OutsideTemperatureText" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                            <hud:GlyphIcon name="price-rise-mark" glyph="Flame" class="stat__mark hidden" />
+                        </ui:Button>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="accounts-card" class="ledger-card record-card hidden">
+                        <ui:Label name="accounts-title" class="record-card__title ledger-card__title" />
+                        <ui:VisualElement class="record-card__rule record-card__rule--double" picking-mode="Ignore" />
+                        <ui:VisualElement name="accounts-lines" class="ledger-card__lines" />
+                        <ui:VisualElement class="record-card__rule" picking-mode="Ignore" />
+                        <ui:VisualElement class="ledger-card__line ledger-card__line--total">
+                            <ui:Label text="Net" class="ledger-card__label" />
+                            <ui:Label name="accounts-net" class="ledger-card__value" />
                         </ui:VisualElement>
+                        <ui:VisualElement class="ledger-card__line">
+                            <ui:Label text="Balance" class="ledger-card__label" />
+                            <ui:Label name="accounts-balance" class="ledger-card__value" />
+                        </ui:VisualElement>
+                        <ui:Label name="accounts-note" class="ledger-card__note" />
                     </ui:VisualElement>
-                    <ui:VisualElement class="ledger__rule" picking-mode="Ignore" />
-                    <ui:VisualElement class="stat" tooltip="Money">
-                        <hud:GlyphIcon glyph="Pound" class="stat__icon glyph--money" />
-                        <ui:Label name="money" class="stat__value">
-                            <Bindings>
-                                <ui:DataBinding property="text" data-source-path="MoneyText" binding-mode="ToTarget" />
-                            </Bindings>
-                        </ui:Label>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="ledger__rule" picking-mode="Ignore" />
-                    <ui:VisualElement class="stat" tooltip="Outside temperature">
-                        <hud:GlyphIcon glyph="Thermometer" class="stat__icon glyph--thermometer" />
-                        <ui:Label name="outside-temperature" class="stat__value stat__value--small">
-                            <Bindings>
-                                <ui:DataBinding property="text" data-source-path="OutsideTemperatureText" binding-mode="ToTarget" />
-                            </Bindings>
-                        </ui:Label>
+
+                    <ui:VisualElement name="heating-card" class="ledger-card record-card hidden">
+                        <ui:Label text="Heating" class="record-card__title ledger-card__title" />
+                        <ui:VisualElement class="record-card__rule record-card__rule--double" picking-mode="Ignore" />
+                        <ui:VisualElement class="ledger-card__line">
+                            <ui:Label text="Outside" class="ledger-card__label" />
+                            <ui:Label name="heating-outside" class="ledger-card__value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="ledger-card__line">
+                            <ui:Label text="In the glasshouse" class="ledger-card__label" />
+                            <ui:Label name="heating-inside" class="ledger-card__value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="ledger-card__line heat-target">
+                            <ui:Label text="Heat to at least" class="ledger-card__label" />
+                            <ui:Button name="heat-down" focusable="false" class="stepper-button" tooltip="Cooler">
+                                <ui:Label text="−" class="stepper-button__label" picking-mode="Ignore" />
+                            </ui:Button>
+                            <ui:Label name="heat-target" class="heat-target__value" />
+                            <ui:Button name="heat-up" focusable="false" class="stepper-button" tooltip="Warmer">
+                                <ui:Label text="+" class="stepper-button__label" picking-mode="Ignore" />
+                            </ui:Button>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="record-card__rule" picking-mode="Ignore" />
+                        <ui:VisualElement class="ledger-card__line">
+                            <ui:Label text="Energy" class="ledger-card__label" />
+                            <ui:Label name="heating-energy" class="ledger-card__value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="ledger-card__line">
+                            <ui:Label text="Heating a day now" class="ledger-card__label" />
+                            <ui:Label name="heating-per-day" class="ledger-card__value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="ledger-card__line">
+                            <ui:Label text="This week so far" class="ledger-card__label" />
+                            <ui:Label name="heating-this-week" class="ledger-card__value" />
+                        </ui:VisualElement>
+                        <ui:Label name="heating-note" class="ledger-card__note" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

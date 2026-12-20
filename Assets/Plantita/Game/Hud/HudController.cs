@@ -3,6 +3,7 @@ using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Hud.Drag;
 using Plantita.Game.Hud.Drawers;
+using Plantita.Game.Hud.Ledger;
 using Plantita.Game.Hud.Orders;
 using Plantita.Game.Hud.PlantStatus;
 using Plantita.Game.Plants;
@@ -24,6 +25,7 @@ namespace Plantita.Game.Hud
     /// popup opens beside whichever tray or mature plant was tapped; the Buy and Sell drawers open from their buttons at
     /// the bottom left, and the Sell drawer also from the order board outside the glasshouse.
     /// Everything done to a slot is a drag from the HUD onto it, through one TrayDrag.
+    /// Tapping the money in the ledger strip opens the weekly accounts, and tapping the temperature opens the heating.
     /// The sim never sees any of this: the HUD listens to sim events and reads sim state.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -31,6 +33,7 @@ namespace Plantita.Game.Hud
     {
         private const string SpeedSelectedClass = "speed-button--selected";
         private const string ToastVisibleClass = "toast--visible";
+        private const string OverdrawnClass = "stat__value--overdrawn";
 
         [SerializeField] private SimRunner runner;
         [SerializeField] private NurseryRunner nurseryRunner;
@@ -52,6 +55,10 @@ namespace Plantita.Game.Hud
         private GlyphIcon seasonIcon;
         private WeekBar weekBar;
         private Label toast;
+        private Label moneyLabel;
+        private VisualElement priceRiseMark;
+        private AccountsCardView accounts;
+        private HeatingCardView heating;
         private Button pauseButton;
         private Button normalButton;
         private Button fastButton;
@@ -95,6 +102,8 @@ namespace Plantita.Game.Hud
         public BuyDrawerView BuyPlants => buyPlants;
         public EquipmentView Equipment => equipment;
         public WeekBar WeekBar => weekBar;
+        public AccountsCardView Accounts => accounts;
+        public HeatingCardView Heating => heating;
         public Season ShownSeason => shownSeason;
         public string ToastText => toast?.text;
 
@@ -110,6 +119,13 @@ namespace Plantita.Game.Hud
             seasonIcon = root.Q<GlyphIcon>("season-icon");
             weekBar = new WeekBar(root.Q("week-bar"));
             toast = root.Q<Label>("toast");
+            moneyLabel = root.Q<Label>("money");
+            priceRiseMark = root.Q("price-rise-mark");
+
+            accounts = new AccountsCardView(root.Q("accounts-card"), nursery, nurseryRunner.Settings);
+            heating = new HeatingCardView(root.Q("heating-card"), nursery);
+            root.Q<Button>("money-button").clicked += ToggleAccounts;
+            root.Q<Button>("heating-button").clicked += ToggleHeating;
 
             pauseButton = root.Q<Button>("speed-pause");
             normalButton = root.Q<Button>("speed-normal");
@@ -149,7 +165,7 @@ namespace Plantita.Game.Hud
             root.RegisterCallback<PointerDownEvent>(OnHudPointerDown, TrickleDown.TrickleDown);
 
             Subscribe();
-            RefreshMoney(nursery.Wallet.Money);
+            RefreshMoney(nursery.Wallet.Balance);
             RefreshOrdersReady();
         }
 
@@ -160,6 +176,8 @@ namespace Plantita.Game.Hud
             nursery.Wallet.MoneyChanged += RefreshMoney;
             nursery.OrderFilled += OnOrderFilled;
             nursery.Unlocks.Grown += OnStockGrown;
+            nursery.WeekReported += OnWeekReported;
+            nursery.Energy.PriceRiseStarted += OnPriceRiseStarted;
             interaction.SlotTapped += OnSlotTapped;
             interaction.OrderBoardTapped += OpenSellDrawer;
         }
@@ -173,6 +191,8 @@ namespace Plantita.Game.Hud
                 supermarketOrders.Unsubscribe();
                 localShopOrders.Unsubscribe();
                 nursery.Unlocks.Grown -= OnStockGrown;
+                nursery.WeekReported -= OnWeekReported;
+                nursery.Energy.PriceRiseStarted -= OnPriceRiseStarted;
             }
             if (interaction != null)
             {
@@ -197,6 +217,9 @@ namespace Plantita.Game.Hud
                 equipment.Refresh();
             }
             bubbles.Refresh();
+            if (heating.IsOpen)
+                heating.Refresh();
+            priceRiseMark.EnableInClassList("hidden", !nursery.Energy.IsPriceRise);
 
             // Polled rather than driven by GeometryChangedEvent: a rotation, a resized window, a new PanelSettings target
             // and a safe area change (rotating between two landscape orientations) all land here, and it is two compares a frame.
@@ -222,10 +245,43 @@ namespace Plantita.Game.Hud
 
         // ---- Top bar ----
 
-        private void RefreshMoney(int money)
+        private void RefreshMoney(int balance)
         {
-            model.MoneyText = HudText.MoneyAmount(money);
+            model.MoneyText = HudText.MoneyAmount(balance);
+            moneyLabel.EnableInClassList(OverdrawnClass, balance < 0);
+            if (accounts.IsOpen)
+                accounts.Refresh();
         }
+
+        // ---- Ledger cards ----
+
+        private void ToggleAccounts()
+        {
+            heating.Close();
+            accounts.Toggle();
+        }
+
+        private void ToggleHeating()
+        {
+            accounts.Close();
+            heating.Toggle();
+        }
+
+        private void CloseLedgerCards()
+        {
+            accounts.Close();
+            heating.Close();
+        }
+
+        private void OnWeekReported(WeekReport report)
+        {
+            if (accounts.IsOpen)
+                accounts.Refresh();
+            ShowToast(HudText.WeekClosed(report));
+        }
+
+        private void OnPriceRiseStarted() =>
+            ShowToast(HudText.PriceRiseStarted(nurseryRunner.Settings.EnergyShockMultiplier, nursery.Energy.PriceRiseWeeksLeft));
 
         private void RefreshDay()
         {
@@ -353,6 +409,7 @@ namespace Plantita.Game.Hud
             var other = opened == buyDrawer ? sellDrawer : buyDrawer;
             other.Close();
             plantStatus.Close();
+            CloseLedgerCards();
             if (opened == buyDrawer)
             {
                 buyPlants.Refresh();
@@ -367,6 +424,20 @@ namespace Plantita.Game.Hud
                 buyDrawer.Close();
             if (sellDrawer.IsOpen && !sellDrawer.Owns(target))
                 sellDrawer.Close();
+            if (accounts.IsOpen && !OwnsOrOpens(accounts.Element, "money-button", target))
+                accounts.Close();
+            if (heating.IsOpen && !OwnsOrOpens(heating.Element, "heating-button", target))
+                heating.Close();
+        }
+
+        // The card's own button is left to toggle it, so a press there doesn't close it only for the click to reopen it.
+        private bool OwnsOrOpens(VisualElement card, string buttonName, VisualElement target)
+        {
+            var button = root.Q(buttonName);
+            for (var element = target; element != null; element = element.parent)
+                if (element == card || element == button)
+                    return true;
+            return false;
         }
 
         private DrawerView OpenDrawer => buyDrawer.IsOpen ? buyDrawer : sellDrawer.IsOpen ? sellDrawer : null;
@@ -421,6 +492,7 @@ namespace Plantita.Game.Hud
         {
             buyDrawer.Close();
             sellDrawer.Close();
+            CloseLedgerCards();
             if (slotView != null)
                 plantStatus.Open(slotView);
             else

@@ -35,19 +35,19 @@ namespace Plantita.Sim.Economy
             if (source == PropagationSource.Plug && !IsUnlocked(species, StockKind.Plug))
                 return StockPurchase.Locked;
 
-            return Pay(Pricing.TrayStockCost(species, source, count));
+            return Pay(Pricing.TrayStockCost(species, source, count), MoneyReason.Stock);
         }
 
         public StockPurchase TryBuyMotherPlant(ISpeciesDefinition species) =>
             !IsAvailable(species) ? StockPurchase.NotAvailable
             : !IsUnlocked(species, StockKind.MotherPlant) ? StockPurchase.Locked
-            : Pay(Pricing.MotherPlantCost(species));
+            : Pay(Pricing.MotherPlantCost(species), MoneyReason.Stock);
 
         public bool IsUnlocked(ISpeciesDefinition species, StockKind kind) => unlocks == null || unlocks.IsUnlocked(species, kind);
 
         public StockPurchase TryPayForPottingOn(ISpeciesDefinition species, int count) =>
-            Pay(Pricing.PottingOnCost(species, count));
+            Pay(Pricing.PottingOnCost(species, count), MoneyReason.Potting);
 
-        private StockPurchase Pay(int pence) => wallet.TrySpend(pence) ? StockPurchase.Bought : StockPurchase.NotEnoughMoney;
+        private StockPurchase Pay(int pence, MoneyReason reason) => wallet.TrySpend(pence, reason) ? StockPurchase.Bought : StockPurchase.NotEnoughMoney;
     }
 }
