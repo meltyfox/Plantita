@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Plantita.Sim.Economy;
 using Plantita.Sim.Greenhouse;
 using Plantita.Sim.Plants;
@@ -113,11 +114,12 @@ namespace Plantita.Game.Hud
         public static string PriceRise(int weeksLeft) =>
             weeksLeft == 1 ? "Price rise: 1 more week" : $"Price rise: {weeksLeft} more weeks";
 
-        public static string PriceRiseStarted(double multiplier, int weeks) =>
-            $"Energy price rise: +{(multiplier - 1) * 100:0}% for {weeks} weeks";
-
         /// <summary>The heating's target, or "Off".</summary>
         public static string HeatTarget(double? celsius) => celsius.HasValue ? Temperature(celsius.Value) : "Off";
+
+        public static string HeatingBroken(int daysLeft) => daysLeft == 1
+            ? "The boiler is broken: no heating until tomorrow."
+            : $"The boiler is broken: no heating for {daysLeft} more days.";
 
         public const string HeatingOffNote = "Heating is off: the glasshouse follows the weather.";
 
@@ -245,5 +247,36 @@ namespace Plantita.Game.Hud
             SlotActionResult.NotUnlocked => choice.IsNone ? "Not unlocked yet" : UnlockTooltip(choice.Species.DisplayName, choice.Kind),
             _ => null,
         };
+
+        // ---- Events ----
+
+        public const string EventGotIt = "Got it";
+
+        public const string EventNoRoom = "No free bench slot for them";
+
+        /// <summary>The small line under an event choice: what it gives, what it costs, and why it can't be chosen.</summary>
+        public static string EventChoiceDetail(int cost, IReadOnlyList<ISpeciesDefinition> plants, bool canAfford, bool hasRoom)
+        {
+            var parts = new List<string>();
+            if (plants.Count > 0)
+            {
+                var names = new List<string>();
+                foreach (var species in plants)
+                    if (!names.Contains(species.DisplayName))
+                        names.Add(species.DisplayName);
+                parts.Add(plants.Count == 1
+                    ? $"{string.Join(", ", names)}. Needs a free bench slot"
+                    : $"{plants.Count} trays: {string.Join(", ", names)}. Needs {plants.Count} free bench slots");
+            }
+            if (cost > 0)
+                parts.Add(Price(cost));
+            if (!hasRoom)
+                parts.Add(EventNoRoom);
+            else if (!canAfford)
+                parts.Add("Not enough money");
+            return string.Join(" · ", parts);
+        }
+
+        public static string EventMissed(string eventName) => $"Missed: {eventName}";
     }
 }

@@ -128,6 +128,24 @@ namespace Plantita.Sim.Plants
             }
         }
 
+        /// <summary>
+        /// A tray of young or finished plants that grew somewhere else, at the start of stage. pastSatisfaction (0 to 1)
+        /// is how well they were looked after before, counted as one stage of history, so neglected plants start at
+        /// low stars and good care from here brings them up.
+        /// </summary>
+        internal static Tray Grown(ISpeciesDefinition species, GrowthStage stage, int count, IGrowthSettings growthSettings,
+            double pastSatisfaction)
+        {
+            if (stage != GrowthStage.Liner && stage != GrowthStage.Finished)
+                throw new ArgumentOutOfRangeException(nameof(stage), stage, "Grown trays arrive as liners or finished plants.");
+
+            var tray = new Tray(species, PropagationSource.Plug, count, growthSettings) { Stage = stage };
+            var pastDays = Math.Max(1, species.GetDaysInStage(stage - 1) * growthSettings.GrowthTimeScale);
+            tray.daysSpentGrowing = pastDays;
+            tray.satisfactionDaysWhileGrowing = pastDays * Math.Max(0, Math.Min(1, pastSatisfaction));
+            return tray;
+        }
+
         /// <summary>Moves a ready liner tray into sale pots, keeping finishedCount plants in this slot.</summary>
         internal void PotOn(int finishedCount)
         {

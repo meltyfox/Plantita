@@ -3,6 +3,7 @@ using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Hud.Drag;
 using Plantita.Game.Hud.Drawers;
+using Plantita.Game.Hud.Events;
 using Plantita.Game.Hud.Ledger;
 using Plantita.Game.Hud.Market;
 using Plantita.Game.Hud.Progression;
@@ -13,6 +14,7 @@ using Plantita.Game.Sales;
 using Plantita.Game.Timing;
 using Plantita.Sim;
 using Plantita.Sim.Economy;
+using Plantita.Sim.Events;
 using Plantita.Sim.Greenhouse;
 using Plantita.Sim.Sales;
 using Plantita.Sim.Plants;
@@ -28,6 +30,7 @@ namespace Plantita.Game.Hud
     /// the bottom left, and the Sell drawer also from the order board outside the glasshouse.
     /// Everything done to a slot is a drag from the HUD onto it, through one TrayDrag.
     /// Tapping the money in the ledger strip opens the weekly accounts, and tapping the temperature opens the heating.
+    /// Events sit in the alert stack on the right; tapping one opens its popup, which pauses the game like a promotion.
     /// The sim never sees any of this: the HUD listens to sim events and reads sim state.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -79,6 +82,8 @@ namespace Plantita.Game.Hud
         private NurseryProgressView progress;
         private MarketView market;
         private PromotionPopupView promotion;
+        private AlertStackView alertStack;
+        private EventPopupView eventPopup;
         private Label supermarketsEmpty;
         private SimSpeed speedBeforePopup = SimSpeed.Normal;
         private BuyDrawerView buyPlants;
@@ -111,6 +116,8 @@ namespace Plantita.Game.Hud
         public NurseryProgressView Progress => progress;
         public MarketView Market => market;
         public PromotionPopupView Promotion => promotion;
+        public AlertStackView AlertStack => alertStack;
+        public EventPopupView EventPopup => eventPopup;
         public string SupermarketsEmptyText => supermarketsEmpty.text;
         public BuyDrawerView BuyPlants => buyPlants;
         public EquipmentView Equipment => equipment;
@@ -180,6 +187,11 @@ namespace Plantita.Game.Hud
             progress = new NurseryProgressView(root.Q("nursery-progress"), root.Q("nursery-reputation"), nursery, UpgradeName);
             promotion = new PromotionPopupView(root.Q("promotion"));
             promotion.Closed += ResumeAfterPopup;
+            eventPopup = new EventPopupView(root.Q("event-popup"), nursery.Events);
+            eventPopup.Opened += PauseForPopup;
+            eventPopup.Closed += ResumeAfterPopup;
+            eventPopup.Chose += OnEventChosen;
+            alertStack = new AlertStackView(root.Q("alert-stack"), nursery.Events, IconFor, OpenEvent);
             boardBubble = BuildOrderBoardBubble(root.Q("bubble-layer"));
 
             buyDrawer.Opened += OnDrawerOpened;
@@ -201,7 +213,7 @@ namespace Plantita.Game.Hud
             nursery.OrderFilled += OnOrderFilled;
             nursery.Unlocks.Grown += OnStockGrown;
             nursery.WeekReported += OnWeekReported;
-            nursery.Energy.PriceRiseStarted += OnPriceRiseStarted;
+            nursery.Events.Ended += OnEventEnded;
             nursery.Tiers.Promoted += OnPromoted;
             nursery.Calendar.DayStarted += OnDayStarted;
             interaction.SlotTapped += OnSlotTapped;
@@ -218,7 +230,8 @@ namespace Plantita.Game.Hud
                 localShopOrders.Unsubscribe();
                 nursery.Unlocks.Grown -= OnStockGrown;
                 nursery.WeekReported -= OnWeekReported;
-                nursery.Energy.PriceRiseStarted -= OnPriceRiseStarted;
+                nursery.Events.Ended -= OnEventEnded;
+                alertStack.Unsubscribe();
                 nursery.Tiers.Promoted -= OnPromoted;
                 nursery.Calendar.DayStarted -= OnDayStarted;
             }
@@ -245,6 +258,7 @@ namespace Plantita.Game.Hud
                 equipment.Refresh();
             }
             bubbles.Refresh();
+            alertStack.Refresh(Time.unscaledTime);
             if (heating.IsOpen)
                 heating.Refresh();
             if (sellDrawer.IsOpen)
@@ -318,9 +332,6 @@ namespace Plantita.Game.Hud
             ShowToast(HudText.WeekClosed(report));
         }
 
-        private void OnPriceRiseStarted() =>
-            ShowToast(HudText.PriceRiseStarted(nurseryRunner.Settings.EnergyShockMultiplier, nursery.Energy.PriceRiseWeeksLeft));
-
         private void RefreshDay()
         {
             var day = nursery.Day;
@@ -328,7 +339,7 @@ namespace Plantita.Game.Hud
             {
                 shownDay = day.Day;
                 model.WeekText = HudText.Week(nursery.Calendar);
-                model.OutsideTemperatureText = HudText.Temperature(nursery.Weather.OutsideTemperature);
+                model.OutsideTemperatureText = HudText.Temperature(nursery.OutsideTemperature);
                 ShowSeason(nursery.Calendar.Season);
             }
             weekBar.Show((int)nursery.Calendar.Weekday, day.DayProgress);
@@ -447,7 +458,15 @@ namespace Plantita.Game.Hud
                 (HudText.NowEquipment, string.Join(", ", upgrades)),
                 (HudText.NowSupermarketsHeading, tier.OpensSupermarkets ? HudText.NowSupermarkets : ""),
             });
+            PauseForPopup();
+        }
 
+        // ---- Popups ----
+
+        private bool IsPopupOpen => promotion.IsOpen || eventPopup.IsOpen;
+
+        private void PauseForPopup()
+        {
             var clock = runner.Simulation.Clock;
             if (clock.Speed != SimSpeed.Paused)
                 speedBeforePopup = clock.Speed;
@@ -457,10 +476,37 @@ namespace Plantita.Game.Hud
 
         private void ResumeAfterPopup()
         {
+            if (IsPopupOpen)
+                return;
             var clock = runner.Simulation.Clock;
             if (clock.Speed == SimSpeed.Paused)
                 clock.Speed = speedBeforePopup;
             RefreshSpeedButtons();
+        }
+
+        // ---- Events ----
+
+        private static Glyph IconFor(IEventDefinition definition) =>
+            definition is Game.Events.EventDefinition asset ? asset.Icon : Glyph.Leaf;
+
+        private void OpenEvent(ActiveEvent offered)
+        {
+            if (offered.IsOpen && !promotion.IsOpen)
+                eventPopup.Open(offered, IconFor(offered.Definition));
+        }
+
+        private void OnEventChosen(ActiveEvent offered, EventChoiceResult result)
+        {
+            if (result == EventChoiceResult.NoRoom)
+                ShowToast(HudText.EventNoRoom);
+            else if (result == EventChoiceResult.NotEnoughMoney)
+                ShowToast(HudText.Failure(SlotActionResult.NotEnoughMoney, default));
+        }
+
+        private void OnEventEnded(ActiveEvent ended)
+        {
+            if (ended.State == ActiveEventState.Missed && !ended.IsWarning)
+                ShowToast(HudText.EventMissed(ended.Definition.DisplayName));
         }
 
         private void OpenSellDrawer()

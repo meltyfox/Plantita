@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Plantita.Sim.Climate;
 using Plantita.Sim.Economy;
+using Plantita.Sim.Events;
 using Plantita.Sim.Greenhouse;
 using Plantita.Sim.Plants;
 using Plantita.Sim.Progression;
@@ -13,9 +14,9 @@ namespace Plantita.Sim
 {
     /// <summary>
     /// The nursery business wired to the glasshouse: money, reputation, tiers, the calendar and weather, the energy
-    /// market, upgrades, the supplier, the order board and the weekly market. Grows the benches and runs up the heating
-    /// each tick, checks for promotion each dawn, tops the order board up each Monday, bills the week every Sunday night
-    /// and fills orders from ready trays.
+    /// market, upgrades, the supplier, the order board, the weekly market and events. Grows the benches and runs up the
+    /// heating each tick, checks for promotion and events each dawn, tops the order board up each Monday, bills the week
+    /// every Sunday night and fills orders from ready trays.
     /// </summary>
     public sealed class Nursery
     {
@@ -28,7 +29,8 @@ namespace Plantita.Sim
 
         public Nursery(Simulation simulation, int benchWidth, int benchDepth, IEconomySettings settings,
             IClimateSettings climateSettings, IEnumerable<ISpeciesDefinition> catalogue, int seed,
-            IEnumerable<IUpgradeDefinition> upgrades = null, IEnumerable<ITierDefinition> tiers = null)
+            IEnumerable<IUpgradeDefinition> upgrades = null, IEnumerable<ITierDefinition> tiers = null,
+            IEnumerable<IEventDefinition> events = null)
         {
             if (simulation == null)
                 throw new ArgumentNullException(nameof(simulation));
@@ -59,6 +61,10 @@ namespace Plantita.Sim
 
             Upgrades = new OwnedUpgrades(Wallet, upgrades) { TierAllows = Tiers.Allows };
             Market = new WeeklyMarket(settings, Wallet, Glasshouse, Reputation, Calendar);
+            Effects = new TimedEffects();
+            Events = new EventDirector(this, settings, events, seeds.Next());
+            Supplier.PlugPriceMultiplier = () => Effects.PlugPriceMultiplier;
+            Effects.Changed += () => zone.HeatingWorks = !Effects.IsHeatingBroken;
             Wallet.Transacted += OnTransacted;
             Glasshouse.Modifiers = Upgrades;
             Costs.EnergyUse = Upgrades;
@@ -89,6 +95,18 @@ namespace Plantita.Sim
         public OwnedUpgrades Upgrades { get; }
         public NurseryTiers Tiers { get; }
         public WeeklyMarket Market { get; }
+
+        /// <summary>Events in the alert stack and the director that offers them.</summary>
+        public EventDirector Events { get; }
+
+        /// <summary>Effects of events that last some days, such as a frost or a broken boiler.</summary>
+        public TimedEffects Effects { get; }
+
+        /// <summary>°C outside now, with any event's change to the weather.</summary>
+        public double OutsideTemperature => Weather.OutsideTemperature + Effects.OutsideTemperatureChange;
+
+        /// <summary>How fast trays dry out now, with any event's change to the weather.</summary>
+        public double DryingRate => Weather.DryingRate * Effects.DryingMultiplier;
 
         /// <summary>Pence taken from sales of every kind since the game began.</summary>
         public int LifetimeSales { get; private set; }
@@ -203,8 +221,8 @@ namespace Plantita.Sim
                 return;
 
             var days = SimClock.SecondsPerTick / dayLength;
-            Glasshouse.Grow(days, Weather.OutsideTemperature, Weather.Daylight, Weather.DryingRate);
-            Costs.Accrue(days, Weather.OutsideTemperature, Weather.Daylight);
+            Glasshouse.Grow(days, OutsideTemperature, Weather.Daylight, DryingRate);
+            Costs.Accrue(days, OutsideTemperature, Weather.Daylight);
         }
 
         private void OnTransacted(MoneyReason reason, int signedAmount)
@@ -217,9 +235,11 @@ namespace Plantita.Sim
 
         private void OnDayStarted()
         {
+            Effects.CountDown();
             Tiers.Check(this);
             if (Calendar.Weekday == Weekday.Monday)
                 Orders.TopUp();
+            Events.OnDayStarted();
         }
 
         private void OnWeekEnded(int week)

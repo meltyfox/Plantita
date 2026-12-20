@@ -35,13 +35,24 @@ namespace Plantita.Tests.EditMode
         public System.Func<double, double> EnergyPrice = _ => 10;
         public double EnergyVolatility;
         public double EnergyMaxSwing;
-        public double ShockChance;
         public double ShockMultiplier = 2;
-        public int ShockWeeks = 3;
+
+        // No events unless a test turns them on.
+        public double EventChance;
+        public int Struggling;
+        public double StrugglingWeight = 1;
+        public int Comfortable = int.MaxValue;
+        public double ComfortableWeight = 1;
 
         public double TimeScale = 1;
         public double HoldDays = 10;
         public double LeggyPerDay = 1;
+
+        public double EventChancePerWeek => EventChance;
+        public int StrugglingBalance => Struggling;
+        public double FreePlantWeightWhenStruggling => StrugglingWeight;
+        public int ComfortableBalance => Comfortable;
+        public double HardTimesWeightWhenComfortable => ComfortableWeight;
 
         public int StartingMoney => Money;
         public double DayLengthSeconds => DayLength;
@@ -78,9 +89,7 @@ namespace Plantita.Tests.EditMode
         public double GetBaseEnergyPrice(double yearFraction) => EnergyPrice(yearFraction);
         public double EnergyPriceDailyVolatility => EnergyVolatility;
         public double EnergyPriceMaxSwing => EnergyMaxSwing;
-        public double EnergyShockChancePerWeek => ShockChance;
         public double EnergyShockMultiplier => ShockMultiplier;
-        public int EnergyShockWeeks => ShockWeeks;
         public double GrowthTimeScale => TimeScale;
         public double CuttingHoldDays => HoldDays;
         public double LeggyCuttingsLostPerDay => LeggyPerDay;

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08e7b3c54504ed6bdd8a6c4aad882bb, type: 3}
+  m_Name: BreakUpDonation
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Events.EventDefinition
+  id: break-up-donation
+  displayName: "Break-up donation"
+  story: "Someone is giving away all of their ex\u2019s houseplants. Some have been watered, some have not. Two trays, if you have the space."
+  mood: 0
+  icon: 2
+  timeoutDays: 14
+  weight: 1
+  tier: 1
+  seasons: 0
+  cooldownWeeks: 8
+  arrivalEffects: []
+  choices:
+  - label: "Take the trays"
+    cost: 0
+    effects:
+      - kind: 0
+        amount: 0.55
+        days: 0
+        count: 2
+        species:
+        - {fileID: 11400000, guid: 82e82d9de5216cf4b9923d11a10bf497, type: 2}
+        - {fileID: 11400000, guid: 2df8e061460aea84e9c47b2913e538ac, type: 2}
+        stage: 2
+  - label: "Pass"
+    cost: 0
+    effects: []
+  missedEffects: []

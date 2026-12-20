@@ -22,6 +22,12 @@ namespace Plantita.Sim.Greenhouse
         /// <summary>°C the heating keeps the zone at or above. Null leaves it unheated.</summary>
         public double? HeatTarget { get; set; }
 
+        /// <summary>False while the heating is broken: the zone is unheated whatever its target.</summary>
+        public bool HeatingWorks { get; set; } = true;
+
+        /// <summary>The target the heating is holding now: null when it's off or broken.</summary>
+        public double? ActiveHeatTarget => HeatingWorks ? HeatTarget : null;
+
         /// <summary>°C the glass adds over the outside temperature at full daylight.</summary>
         public double SolarGainAtFullSun
         {
@@ -36,11 +42,12 @@ namespace Plantita.Sim.Greenhouse
         public double GetTemperature(double outsideTemperature, double daylight)
         {
             var unheated = GetUnheatedTemperature(outsideTemperature, daylight);
-            return HeatTarget.HasValue ? Math.Max(unheated, HeatTarget.Value) : unheated;
+            var target = ActiveHeatTarget;
+            return target.HasValue ? Math.Max(unheated, target.Value) : unheated;
         }
 
         /// <summary>°C the heating is adding above the unheated temperature: zero when off or when the sun is enough.</summary>
         public double HeatingDegrees(double outsideTemperature, double daylight) =>
-            HeatTarget.HasValue ? Math.Max(0, HeatTarget.Value - GetUnheatedTemperature(outsideTemperature, daylight)) : 0;
+            ActiveHeatTarget is double target ? Math.Max(0, target - GetUnheatedTemperature(outsideTemperature, daylight)) : 0;
     }
 }

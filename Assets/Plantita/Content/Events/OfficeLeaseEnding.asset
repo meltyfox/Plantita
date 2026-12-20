@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08e7b3c54504ed6bdd8a6c4aad882bb, type: 3}
+  m_Name: OfficeLeaseEnding
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Events.EventDefinition
+  id: office-lease-ending
+  displayName: "Office lease ending"
+  story: "An office round the corner is clearing out before its lease runs out. Their Snake Plants have been ignored for months, but they are yours if you can make room. Nurse them back and they will sell."
+  mood: 0
+  icon: 45
+  timeoutDays: 28
+  weight: 1
+  tier: 2
+  seasons: 0
+  cooldownWeeks: 12
+  arrivalEffects: []
+  choices:
+  - label: "Claim the plants"
+    cost: 0
+    effects:
+      - kind: 0
+        amount: 0.3
+        days: 0
+        count: 2
+        species:
+        - {fileID: 11400000, guid: d1bbf66026d073f4285674e395d5af37, type: 2}
+        stage: 2
+  - label: "Pass"
+    cost: 0
+    effects: []
+  missedEffects: []

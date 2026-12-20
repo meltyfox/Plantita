@@ -4,8 +4,8 @@ using Plantita.Sim.Timing;
 namespace Plantita.Sim.Economy
 {
     /// <summary>
-    /// The price of energy: a seeded random walk around a seasonal base price, so winter is dearer, plus occasional
-    /// supplier price rises that multiply it for a few weeks. Steps once a day and rolls for a price rise once a week.
+    /// The price of energy: a seeded random walk around a seasonal base price, so winter is dearer, plus supplier price
+    /// rises (started by events) that multiply it for a few weeks. Steps once a day.
     /// </summary>
     public sealed class EnergyMarket
     {
@@ -43,7 +43,7 @@ namespace Plantita.Sim.Economy
 
         public bool IsPriceRise => PriceRiseWeeksLeft > 0;
 
-        /// <summary>Raised when a price rise starts, by chance or from StartPriceRise.</summary>
+        /// <summary>Raised when a price rise starts.</summary>
         public event Action PriceRiseStarted;
 
         /// <summary>Starts a price rise for this many weeks, or extends the current one to that length.</summary>
@@ -67,12 +67,8 @@ namespace Plantita.Sim.Economy
 
         private void OnWeekEnded(int week)
         {
-            // Rolled every week, even during a price rise, so the random sequence doesn't depend on when rises happen.
-            var roll = random.NextDouble();
             if (PriceRiseWeeksLeft > 0)
                 PriceRiseWeeksLeft--;
-            else if (roll < settings.EnergyShockChancePerWeek)
-                StartPriceRise(settings.EnergyShockWeeks);
         }
     }
 }

@@ -71,9 +71,10 @@ namespace Plantita.Game.Hud.Ledger
         public void Refresh()
         {
             var weather = nursery.Weather;
+            var outsideTemperature = nursery.OutsideTemperature;
             var zone = Zone;
-            outside.text = HudText.Temperature(weather.OutsideTemperature);
-            inside.text = HudText.Temperature(zone.GetTemperature(weather.OutsideTemperature, weather.Daylight));
+            outside.text = HudText.Temperature(outsideTemperature);
+            inside.text = HudText.Temperature(zone.GetTemperature(outsideTemperature, weather.Daylight));
             target.text = HudText.HeatTarget(zone.HeatTarget);
             DownButton.SetEnabled(zone.HeatTarget.HasValue);
             UpButton.SetEnabled(!zone.HeatTarget.HasValue || zone.HeatTarget.Value < MaxHeatTarget);
@@ -82,12 +83,13 @@ namespace Plantita.Game.Hud.Ledger
             energy.text = HudText.EnergyPrice(market.Price);
             energy.EnableInClassList(PriceRiseClass, market.IsPriceRise);
 
-            perDay.text = HudText.Money(Pence(nursery.Costs.HeatingPerDay(weather.OutsideTemperature, weather.Daylight)));
+            perDay.text = HudText.Money(Pence(nursery.Costs.HeatingPerDay(outsideTemperature, weather.Daylight)));
             thisWeek.text = HudText.Money(Pence(nursery.Costs.HeatingThisWeek));
 
-            note.text = market.IsPriceRise ? HudText.PriceRise(market.PriceRiseWeeksLeft)
+            note.text = !zone.HeatingWorks ? HudText.HeatingBroken(nursery.Effects.DaysLeft(Sim.Events.EventEffectKind.HeatingBreakdown))
+                : market.IsPriceRise ? HudText.PriceRise(market.PriceRiseWeeksLeft)
                 : !zone.HeatTarget.HasValue ? HudText.HeatingOffNote
-                : zone.HeatingDegrees(weather.OutsideTemperature, weather.Daylight) <= 0 ? HudText.HeatingIdleNote
+                : zone.HeatingDegrees(outsideTemperature, weather.Daylight) <= 0 ? HudText.HeatingIdleNote
                 : "";
             note.EnableInClassList(HiddenClass, string.IsNullOrEmpty(note.text));
         }

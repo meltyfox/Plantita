@@ -250,7 +250,6 @@ namespace Plantita.Tests.EditMode
         {
             settings.EnergyVolatility = 0.05;
             settings.EnergyMaxSwing = 0.3;
-            settings.ShockChance = 0.2;
 
             var first = PricesOverAYear(CreateNursery());
             sim = new Simulation();
@@ -290,18 +289,6 @@ namespace Plantita.Tests.EditMode
             RunDays(7);
             Assert.That(nursery.Energy.IsPriceRise, Is.False);
             Assert.That(nursery.Energy.Price, Is.EqualTo(10).Within(1e-9));
-        }
-
-        [Test]
-        public void PriceRises_StartByChance()
-        {
-            settings.ShockChance = 1;
-            var nursery = CreateNursery();
-
-            RunDays(7.1);
-
-            Assert.That(nursery.Energy.IsPriceRise, Is.True);
-            Assert.That(nursery.Energy.PriceRiseWeeksLeft, Is.EqualTo(settings.ShockWeeks));
         }
     }
 }

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08e7b3c54504ed6bdd8a6c4aad882bb, type: 3}
+  m_Name: CustomerMovingAbroad
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Events.EventDefinition
+  id: customer-moving-abroad
+  displayName: "Customer moving abroad"
+  story: "A regular is moving abroad and cannot take their big Monstera. They would love it to go somewhere it will be looked after. It would make a fine mother plant."
+  mood: 0
+  icon: 42
+  timeoutDays: 14
+  weight: 1
+  tier: 3
+  seasons: 0
+  cooldownWeeks: 16
+  arrivalEffects: []
+  choices:
+  - label: "Take the Monstera"
+    cost: 0
+    effects:
+      - kind: 1
+        amount: 0
+        days: 0
+        count: 1
+        species:
+        - {fileID: 11400000, guid: ed7930856f0db6341b2456d81cc0da11, type: 2}
+        stage: 2
+  - label: "Pass"
+    cost: 0
+    effects: []
+  missedEffects: []
