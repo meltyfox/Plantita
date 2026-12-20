@@ -54,6 +54,9 @@ namespace Plantita.Sim.Economy
         /// <summary>Supplier reputation lost for each week that ends overdrawn.</summary>
         int SupplierReputationLostPerWeekOverdrawn { get; }
 
+        /// <summary>0 to 1: the share of each reputation score a Fresh Start costs.</summary>
+        double FreshStartReputationLoss { get; }
+
         /// <summary>Plants the local market takes each week.</summary>
         int MarketPlantsPerWeek { get; }
 

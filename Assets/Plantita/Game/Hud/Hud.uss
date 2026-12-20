@@ -912,6 +912,7 @@
 #hud-root .bubble--dry .glyph { --glyph-color: var(--palette-soft-slate-blue); }
 #hud-root .bubble--toocold .glyph { --glyph-color: var(--palette-soft-slate-blue); }
 #hud-root .bubble--toohot .glyph { --glyph-color: var(--palette-urgent); }
+#hud-root .bubble--stressed .glyph { --glyph-color: var(--palette-attention); }
 
 /* ---------- Drawer buttons ---------- */
 
@@ -1453,6 +1454,76 @@
     border-color: var(--card-edge);
     background-color: var(--palette-paper);
     color: var(--palette-ink);
+    font-size: 15px;
+}
+
+/* Fresh Start: a calm card that says what is cleared and what is kept, with the confirm in the urgent colour. */
+#hud-root .fresh-start {
+    width: 340px;
+    max-width: 90%;
+    align-items: stretch;
+    padding: 16px 20px 16px 20px;
+}
+
+#hud-root .fresh-start__icon {
+    align-self: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 4px;
+    --glyph-color: var(--palette-primary);
+}
+
+#hud-root .fresh-start__title {
+    font-size: 25px;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+
+#hud-root .fresh-start__body {
+    font-size: 15px;
+    margin: 6px 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .fresh-start__keeps {
+    font-size: 14px;
+    color: var(--card-ink-soft);
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
+    margin: 8px 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .fresh-start__confirm {
+    align-self: center;
+    height: 40px;
+    min-width: 140px;
+    margin-top: 14px;
+    padding: 0 18px;
+    border-radius: 5px;
+    border-width: 0;
+    background-color: var(--palette-urgent);
+    color: var(--palette-paper);
+    font-size: 16px;
+}
+
+#hud-root .fresh-start__rule {
+    margin-top: 18px;
+}
+
+#hud-root .fresh-start__button {
+    align-self: center;
+    height: 36px;
+    min-width: 140px;
+    margin: 10px 0 6px 0;
+    padding: 0 16px;
+    border-radius: 5px;
+    border-width: 1px;
+    border-color: var(--palette-urgent);
+    background-color: var(--palette-paper);
+    color: var(--palette-urgent);
     font-size: 15px;
 }
 

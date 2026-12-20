@@ -77,7 +77,25 @@ namespace Plantita.Sim.Plants
         /// <summary>Time-weighted satisfaction while growing. 1 before any growth has happened.</summary>
         public double AverageSatisfaction => daysSpentGrowing > 0 ? satisfactionDaysWhileGrowing / daysSpentGrowing : 1;
 
-        public int QualityStars => HarvestQuality.StarsFor(AverageSatisfaction);
+        public int QualityStars => Math.Max(HarvestQuality.MinStars, HarvestQuality.StarsFor(AverageSatisfaction) - StarsLostToAge);
+
+        /// <summary>Days since the tray became ready to sell.</summary>
+        public double DaysReady { get; private set; }
+
+        /// <summary>Stars an overgrown tray has lost to age.</summary>
+        public int StarsLostToAge
+        {
+            get
+            {
+                var perStar = growthSettings.OvergrownDaysPerStarLost;
+                if (Stage != GrowthStage.Overgrown || perStar <= 0)
+                    return 0;
+                return (int)(Math.Max(0, DaysReady - growthSettings.PrimeDays) / perStar);
+            }
+        }
+
+        /// <summary>Days left before a ready tray becomes overgrown; zero once it is.</summary>
+        public double PrimeDaysLeft => Stage == GrowthStage.Finished ? Math.Max(0, growthSettings.PrimeDays - DaysReady) : 0;
 
         /// <summary>Raised after Stage changes. The argument is the tray, so one handler can serve many trays.</summary>
         public event Action<Tray> StageChanged;
@@ -96,6 +114,12 @@ namespace Plantita.Sim.Plants
             // Sampled before drying so a freshly watered tray gets full credit for the step it was watered in.
             var satisfaction = Needs.Satisfaction;
             Needs.Dry(days);
+
+            if (IsReadyToSell)
+            {
+                Age(days);
+                return;
+            }
 
             if (!IsGrowing)
                 return;
@@ -146,6 +170,17 @@ namespace Plantita.Sim.Plants
             return tray;
         }
 
+        /// <summary>A ready tray stays prime for a while, then becomes overgrown and slowly loses stars.</summary>
+        private void Age(double days)
+        {
+            DaysReady += days;
+            if (Stage != GrowthStage.Finished || DaysReady < growthSettings.PrimeDays)
+                return;
+
+            Stage = GrowthStage.Overgrown;
+            StageChanged?.Invoke(this);
+        }
+
         /// <summary>Moves a ready liner tray into sale pots, keeping finishedCount plants in this slot.</summary>
         internal void PotOn(int finishedCount)
         {
@@ -170,6 +205,7 @@ namespace Plantita.Sim.Plants
             {
                 Stage = Stage,
                 DaysInStage = DaysInStage,
+                DaysReady = DaysReady,
                 satisfactionDaysWhileGrowing = satisfactionDaysWhileGrowing,
                 daysSpentGrowing = daysSpentGrowing,
             };

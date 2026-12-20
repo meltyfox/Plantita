@@ -43,6 +43,21 @@ namespace Plantita.Game.Economy
         [Tooltip("Cuttings lost per day once they're leggy.")]
         [SerializeField, Min(0)] private float leggyCuttingsLostPerDay = 1;
 
+        [Tooltip("0 to 1: a mature plant below this water or temperature satisfaction is unhealthy.")]
+        [SerializeField, Range(0, 1)] private float motherStressSatisfaction = 0.4f;
+
+        [Tooltip("Unhealthy days, net of healthy ones, before a mature plant becomes stressed.")]
+        [SerializeField, Min(0)] private float motherStressDays = 3;
+
+        [Tooltip("Healthy days in a row a stressed mature plant needs to recover.")]
+        [SerializeField, Min(0)] private float motherRecoveryDays = 7;
+
+        [Tooltip("Days a finished tray stays prime once ready to sell, before it becomes overgrown.")]
+        [SerializeField, Min(0)] private float primeDays = 21;
+
+        [Tooltip("Days per star an overgrown tray loses, down to one star. Zero turns the loss off.")]
+        [SerializeField, Min(0)] private float overgrownDaysPerStarLost = 14;
+
         [Header("Prices")]
         [Tooltip("Price multiplier for a 1, 2 and 3 star plant, in every channel.")]
         [SerializeField] private float[] qualityPriceMultipliers = { 1f, 1.25f, 1.6f };
@@ -70,6 +85,9 @@ namespace Plantita.Game.Economy
         [Header("Market and reputation")]
         [Tooltip("Plants the local market takes each week. The allowance comes back every Saturday.")]
         [SerializeField, Min(0)] private int marketPlantsPerWeek = 6;
+
+        [Tooltip("0 to 1: the share of each reputation score a Fresh Start costs.")]
+        [SerializeField, Range(0, 1)] private float freshStartReputationLoss = 0.25f;
 
         [Tooltip("Customer reputation for each plant sold at the market.")]
         [SerializeField, Min(0)] private int reputationGainPerMarketPlant = 1;
@@ -138,6 +156,12 @@ namespace Plantita.Game.Economy
         public double GrowthTimeScale => growthTimeScale;
         public double CuttingHoldDays => cuttingHoldDays;
         public double LeggyCuttingsLostPerDay => leggyCuttingsLostPerDay;
+        public double MotherStressSatisfaction => motherStressSatisfaction;
+        public double MotherStressDays => motherStressDays;
+        public double MotherRecoveryDays => motherRecoveryDays;
+        public double PrimeDays => primeDays;
+        public double OvergrownDaysPerStarLost => overgrownDaysPerStarLost;
+        public double FreshStartReputationLoss => freshStartReputationLoss;
 
         public double GetQualityPriceMultiplier(int stars) =>
             qualityPriceMultipliers[Mathf.Clamp(stars - 1, 0, qualityPriceMultipliers.Length - 1)];

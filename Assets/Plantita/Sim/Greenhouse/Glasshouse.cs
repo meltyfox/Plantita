@@ -263,6 +263,19 @@ namespace Plantita.Sim.Greenhouse
             SlotContentsChanged?.Invoke(slot);
         }
 
+        /// <summary>Takes every tray and mother plant off the benches, for a Fresh Start. Ownership stays.</summary>
+        public void ClearAll()
+        {
+            foreach (var slot in slots)
+            {
+                if (slot.IsEmpty)
+                    continue;
+                slot.Tray = null;
+                slot.Mother = null;
+                SlotContentsChanged?.Invoke(slot);
+            }
+        }
+
         /// <summary>Places a tray without paying, for starter stock and free plants.</summary>
         public bool TryPlaceFreeTray(SlotCoord coord, ISpeciesDefinition species, PropagationSource source, int count)
         {

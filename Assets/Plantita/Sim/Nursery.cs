@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Plantita.Sim.Climate;
 using Plantita.Sim.Economy;
 using Plantita.Sim.Events;
@@ -23,6 +24,7 @@ namespace Plantita.Sim
         public const string MainZoneName = "Glasshouse";
 
         private readonly IEconomySettings settings;
+        private bool wasBust;
 
         // Slots owned when the game began; the price of each extra slot counts up from here.
         private readonly int startingSlots;
@@ -112,6 +114,38 @@ namespace Plantita.Sim
         public int LifetimeSales { get; private set; }
         public Glasshouse Glasshouse { get; }
         public OrderBoard Orders { get; }
+
+        /// <summary>Overdrawn with nothing growing or for sale and no mother plant: offered a Fresh Start.</summary>
+        public bool IsBust => Wallet.IsOverdrawn && Glasshouse.Slots.All(s => s.IsEmpty);
+
+        /// <summary>Share of each reputation track lost on a Fresh Start, from 0 to 1.</summary>
+        public double FreshStartReputationLoss => Math.Max(0, Math.Min(1, settings.FreshStartReputationLoss));
+
+        /// <summary>Fresh Starts taken since the game began.</summary>
+        public int FreshStarts { get; private set; }
+
+        /// <summary>Raised at the start of a day when the nursery has just gone bust.</summary>
+        public event Action BecameBust;
+
+        /// <summary>Raised after a Fresh Start.</summary>
+        public event Action FreshStarted;
+
+        /// <summary>
+        /// Starts again in the same nursery: the benches are cleared, the debt is written off, reputation takes a cut and
+        /// the starter kit goes back on the benches. Bench slots, upgrades, unlocks and the tier are kept.
+        /// </summary>
+        public void FreshStart()
+        {
+            Glasshouse.ClearAll();
+            Wallet.WriteOffOverdraft();
+            var keep = 1 - FreshStartReputationLoss;
+            foreach (ReputationTrack track in Enum.GetValues(typeof(ReputationTrack)))
+                Reputation.Change(track, (int)Math.Round(Reputation[track] * keep) - Reputation[track]);
+            PlaceStarterKit();
+            FreshStarts++;
+            wasBust = false;
+            FreshStarted?.Invoke();
+        }
 
         /// <summary>Raised after an order is filled and paid for.</summary>
         public event Action<Order> OrderFilled;
@@ -240,6 +274,11 @@ namespace Plantita.Sim
             if (Calendar.Weekday == Weekday.Monday)
                 Orders.TopUp();
             Events.OnDayStarted();
+
+            var bust = IsBust;
+            if (bust && !wasBust)
+                BecameBust?.Invoke();
+            wasBust = bust;
         }
 
         private void OnWeekEnded(int week)

@@ -223,6 +223,18 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="fresh-start" class="popup-scrim hidden">
+            <ui:VisualElement class="fresh-start record-card">
+                <hud:GlyphIcon glyph="Leaf" class="fresh-start__icon" />
+                <ui:Label name="fresh-start-title" class="record-card__title fresh-start__title" />
+                <ui:VisualElement class="record-card__rule" picking-mode="Ignore" />
+                <ui:Label name="fresh-start-body" class="fresh-start__body" />
+                <ui:Label name="fresh-start-keeps" class="fresh-start__keeps" />
+                <ui:Button name="fresh-start-confirm" focusable="false" class="fresh-start__confirm" />
+                <ui:Button name="fresh-start-not-now" text="Not now" focusable="false" class="event-popup__not-now" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <ui:VisualElement name="event-popup" class="popup-scrim hidden">
             <ui:VisualElement class="event-popup record-card">
                 <hud:GlyphIcon name="event-icon" class="event-popup__icon" />

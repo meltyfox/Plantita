@@ -31,6 +31,7 @@ namespace Plantita.Game.Hud
     /// Everything done to a slot is a drag from the HUD onto it, through one TrayDrag.
     /// Tapping the money in the ledger strip opens the weekly accounts, and tapping the temperature opens the heating.
     /// Events sit in the alert stack on the right; tapping one opens its popup, which pauses the game like a promotion.
+    /// Going bust offers a Fresh Start, which can also be taken any time from the Nursery drawer.
     /// The sim never sees any of this: the HUD listens to sim events and reads sim state.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -82,6 +83,7 @@ namespace Plantita.Game.Hud
         private NurseryProgressView progress;
         private MarketView market;
         private PromotionPopupView promotion;
+        private FreshStartPopupView freshStart;
         private AlertStackView alertStack;
         private EventPopupView eventPopup;
         private Label supermarketsEmpty;
@@ -116,6 +118,7 @@ namespace Plantita.Game.Hud
         public NurseryProgressView Progress => progress;
         public MarketView Market => market;
         public PromotionPopupView Promotion => promotion;
+        public FreshStartPopupView FreshStart => freshStart;
         public AlertStackView AlertStack => alertStack;
         public EventPopupView EventPopup => eventPopup;
         public string SupermarketsEmptyText => supermarketsEmpty.text;
@@ -187,6 +190,11 @@ namespace Plantita.Game.Hud
             progress = new NurseryProgressView(root.Q("nursery-progress"), root.Q("nursery-reputation"), nursery, UpgradeName);
             promotion = new PromotionPopupView(root.Q("promotion"));
             promotion.Closed += ResumeAfterPopup;
+            freshStart = new FreshStartPopupView(root.Q("fresh-start"));
+            freshStart.Opened += PauseForPopup;
+            freshStart.Closed += ResumeAfterPopup;
+            freshStart.Confirmed += nursery.FreshStart;
+            progress.FreshStartButton.clicked += OfferFreshStart;
             eventPopup = new EventPopupView(root.Q("event-popup"), nursery.Events);
             eventPopup.Opened += PauseForPopup;
             eventPopup.Closed += ResumeAfterPopup;
@@ -215,6 +223,8 @@ namespace Plantita.Game.Hud
             nursery.WeekReported += OnWeekReported;
             nursery.Events.Ended += OnEventEnded;
             nursery.Tiers.Promoted += OnPromoted;
+            nursery.BecameBust += OnBecameBust;
+            nursery.FreshStarted += OnFreshStarted;
             nursery.Calendar.DayStarted += OnDayStarted;
             interaction.SlotTapped += OnSlotTapped;
             interaction.OrderBoardTapped += OpenSellDrawer;
@@ -233,6 +243,8 @@ namespace Plantita.Game.Hud
                 nursery.Events.Ended -= OnEventEnded;
                 alertStack.Unsubscribe();
                 nursery.Tiers.Promoted -= OnPromoted;
+                nursery.BecameBust -= OnBecameBust;
+                nursery.FreshStarted -= OnFreshStarted;
                 nursery.Calendar.DayStarted -= OnDayStarted;
             }
             if (interaction != null)
@@ -461,9 +473,30 @@ namespace Plantita.Game.Hud
             PauseForPopup();
         }
 
+        // ---- Fresh Start ----
+
+        private void OfferFreshStart()
+        {
+            if (nurseryDrawer.IsOpen)
+                nurseryDrawer.Close();
+            freshStart.Open(nursery.IsBust, nursery.FreshStartReputationLoss);
+        }
+
+        private void OnBecameBust()
+        {
+            if (!freshStart.IsOpen)
+                OfferFreshStart();
+        }
+
+        private void OnFreshStarted()
+        {
+            plantStatus.Close();
+            ShowToast(HudText.FreshStarted);
+        }
+
         // ---- Popups ----
 
-        private bool IsPopupOpen => promotion.IsOpen || eventPopup.IsOpen;
+        private bool IsPopupOpen => promotion.IsOpen || eventPopup.IsOpen || freshStart.IsOpen;
 
         private void PauseForPopup()
         {
@@ -491,7 +524,7 @@ namespace Plantita.Game.Hud
 
         private void OpenEvent(ActiveEvent offered)
         {
-            if (offered.IsOpen && !promotion.IsOpen)
+            if (offered.IsOpen && !promotion.IsOpen && !freshStart.IsOpen)
                 eventPopup.Open(offered, IconFor(offered.Definition));
         }
 

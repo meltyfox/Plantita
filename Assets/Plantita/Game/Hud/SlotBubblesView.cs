@@ -107,6 +107,7 @@ namespace Plantita.Game.Hud
             SlotAlert.Thirsty => Glyph.Drop,
             SlotAlert.TooCold => Glyph.Snowflake,
             SlotAlert.TooHot => Glyph.Flame,
+            SlotAlert.Stressed => Glyph.FallingLeaf,
             _ => Glyph.None,
         };
     }

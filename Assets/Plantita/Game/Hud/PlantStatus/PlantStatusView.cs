@@ -154,7 +154,7 @@ namespace Plantita.Game.Hud.PlantStatus
         private void ShowMature(MotherPlant mature)
         {
             title.text = $"{mature.Species.DisplayName} mature plant";
-            statusLine.text = mature.HasCuttingsReady ? $"{mature.CuttingsReady} cuttings ready" : "Growing cuttings";
+            statusLine.text = HudText.MotherStatus(mature);
             ShowStars(0);
             Age.Fill = 1;
             Age.StagesReached = (int)GrowthStage.Finished + 1;

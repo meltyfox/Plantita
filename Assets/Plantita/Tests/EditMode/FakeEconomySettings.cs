@@ -48,6 +48,14 @@ namespace Plantita.Tests.EditMode
         public double HoldDays = 10;
         public double LeggyPerDay = 1;
 
+        // Stress, ageing and Fresh Start, off or harmless unless a test sets them.
+        public double StressBelow = 0.4;
+        public double StressDays = 3;
+        public double RecoveryDays = 7;
+        public double Prime = 10_000;
+        public double DaysPerStar;
+        public double FreshStartLoss = 0.25;
+
         public double EventChancePerWeek => EventChance;
         public int StrugglingBalance => Struggling;
         public double FreePlantWeightWhenStruggling => StrugglingWeight;
@@ -93,5 +101,11 @@ namespace Plantita.Tests.EditMode
         public double GrowthTimeScale => TimeScale;
         public double CuttingHoldDays => HoldDays;
         public double LeggyCuttingsLostPerDay => LeggyPerDay;
+        public double MotherStressSatisfaction => StressBelow;
+        public double MotherStressDays => StressDays;
+        public double MotherRecoveryDays => RecoveryDays;
+        public double PrimeDays => Prime;
+        public double OvergrownDaysPerStarLost => DaysPerStar;
+        public double FreshStartReputationLoss => FreshStartLoss;
     }
 }

@@ -4,12 +4,15 @@ namespace Plantita.Sim.Plants
 {
     /// <summary>
     /// Stock plant kept on a bench for free cuttings. It grows a set of cuttings, holds them for a while, then they
-    /// get leggy and are lost a few at a time. Taking cuttings starts the next set growing.
+    /// get leggy and are lost a few at a time. Taking cuttings starts the next set growing. It never dies: kept dry,
+    /// cold or overheated for a few days it becomes stressed, losing its cuttings and growing none until a run of
+    /// healthy days brings it back.
     /// </summary>
     public sealed class MotherPlant
     {
         private readonly IGrowthSettings growthSettings;
         private double leggyLoss;
+        private double unhealthyDays;
 
         public MotherPlant(ISpeciesDefinition species, IGrowthSettings growthSettings)
         {
@@ -47,6 +50,19 @@ namespace Plantita.Sim.Plants
             }
         }
 
+        /// <summary>Stressed by neglect: it grows no cuttings until it recovers.</summary>
+        public bool IsStressed { get; private set; }
+
+        /// <summary>Healthy days in a row so far towards recovering from stress.</summary>
+        public double RecoveryDays { get; private set; }
+
+        /// <summary>0 to 1 towards recovering; 0 when not stressed.</summary>
+        public double RecoveryProgress =>
+            !IsStressed ? 0 : growthSettings.MotherRecoveryDays <= 0 ? 1 : Math.Min(1, RecoveryDays / growthSettings.MotherRecoveryDays);
+
+        /// <summary>Raised after IsStressed changes.</summary>
+        public event Action<MotherPlant> StressChanged;
+
         /// <summary>Raised after CuttingsReady changes.</summary>
         public event Action<MotherPlant> CuttingsChanged;
 
@@ -58,7 +74,13 @@ namespace Plantita.Sim.Plants
                 return;
 
             var satisfaction = Needs.Satisfaction;
+            // Light isn't counted: a dark winter slows cuttings but isn't neglect.
+            var healthy = Math.Min(Needs.WaterSatisfaction, Needs.TemperatureSatisfaction) >= growthSettings.MotherStressSatisfaction;
             Needs.Dry(days);
+
+            UpdateStress(healthy, days);
+            if (IsStressed)
+                return;
 
             if (HasCuttingsReady)
             {
@@ -84,6 +106,34 @@ namespace Plantita.Sim.Plants
             if (taken > 0)
                 SetCuttingsReady(CuttingsReady - taken);
             return taken;
+        }
+
+        private void UpdateStress(bool healthy, double days)
+        {
+            if (!IsStressed)
+            {
+                unhealthyDays = healthy ? Math.Max(0, unhealthyDays - days) : unhealthyDays + days;
+                if (unhealthyDays < growthSettings.MotherStressDays)
+                    return;
+
+                IsStressed = true;
+                RecoveryDays = 0;
+                DaysGrowingCuttings = 0;
+                DaysCuttingsHeld = 0;
+                leggyLoss = 0;
+                SetCuttingsReady(0);
+                StressChanged?.Invoke(this);
+                return;
+            }
+
+            RecoveryDays = healthy ? RecoveryDays + days : 0;
+            if (RecoveryDays < growthSettings.MotherRecoveryDays)
+                return;
+
+            IsStressed = false;
+            unhealthyDays = 0;
+            RecoveryDays = 0;
+            StressChanged?.Invoke(this);
         }
 
         private void HoldCuttings(double days)
