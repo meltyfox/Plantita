@@ -4,6 +4,8 @@ using Plantita.Game.Greenhouse;
 using Plantita.Game.Hud.Drag;
 using Plantita.Game.Hud.Drawers;
 using Plantita.Game.Hud.Ledger;
+using Plantita.Game.Hud.Market;
+using Plantita.Game.Hud.Progression;
 using Plantita.Game.Hud.Orders;
 using Plantita.Game.Hud.PlantStatus;
 using Plantita.Game.Plants;
@@ -73,6 +75,12 @@ namespace Plantita.Game.Hud
         private TrayDrag trayDrag;
         private DrawerView buyDrawer;
         private DrawerView sellDrawer;
+        private DrawerView nurseryDrawer;
+        private NurseryProgressView progress;
+        private MarketView market;
+        private PromotionPopupView promotion;
+        private Label supermarketsEmpty;
+        private SimSpeed speedBeforePopup = SimSpeed.Normal;
         private BuyDrawerView buyPlants;
         private EquipmentView equipment;
         private IVisualElementScheduledItem toastHide;
@@ -99,6 +107,11 @@ namespace Plantita.Game.Hud
         public TrayDrag TrayDrag => trayDrag;
         public DrawerView BuyDrawer => buyDrawer;
         public DrawerView SellDrawer => sellDrawer;
+        public DrawerView NurseryDrawer => nurseryDrawer;
+        public NurseryProgressView Progress => progress;
+        public MarketView Market => market;
+        public PromotionPopupView Promotion => promotion;
+        public string SupermarketsEmptyText => supermarketsEmpty.text;
         public BuyDrawerView BuyPlants => buyPlants;
         public EquipmentView Equipment => equipment;
         public WeekBar WeekBar => weekBar;
@@ -153,14 +166,25 @@ namespace Plantita.Game.Hud
             sellDrawer = new DrawerView(root.Q("sell-drawer"), root.Q<Button>("sell-button"), root.Q<Label>("sell-title"));
             sellDrawer.AddTab(root.Q<Button>("sell-tab-supermarkets"), root.Q("sell-supermarkets"), "Supermarkets");
             sellDrawer.AddTab(root.Q<Button>("sell-tab-local"), root.Q("sell-local"), "Local shops");
+            sellDrawer.AddTab(root.Q<Button>("sell-tab-market"), root.Q("sell-market"), "Market");
             sellDrawer.AddTab(root.Q<Button>("sell-tab-my-shop"), root.Q("sell-my-shop"), "My shop");
             supermarketOrders = new OrderBoardView(root.Q("sell-supermarkets"), SalesChannel.Supermarket, nursery, SellOrder);
             localShopOrders = new OrderBoardView(root.Q("sell-local"), SalesChannel.IndependentBuyer, nursery, SellOrder);
+            supermarketsEmpty = root.Q<Label>("supermarkets-empty");
+            market = new MarketView(root.Q("sell-market"), nursery, SellAtMarket);
             sellBadge = root.Q("sell-badge");
+
+            nurseryDrawer = new DrawerView(root.Q("nursery-drawer"), root.Q<Button>("nursery-button"), root.Q<Label>("nursery-title"));
+            nurseryDrawer.AddTab(root.Q<Button>("nursery-tab-progress"), root.Q("nursery-progress"), "Progress");
+            nurseryDrawer.AddTab(root.Q<Button>("nursery-tab-reputation"), root.Q("nursery-reputation"), "Reputation");
+            progress = new NurseryProgressView(root.Q("nursery-progress"), root.Q("nursery-reputation"), nursery, UpgradeName);
+            promotion = new PromotionPopupView(root.Q("promotion"));
+            promotion.Closed += ResumeAfterPopup;
             boardBubble = BuildOrderBoardBubble(root.Q("bubble-layer"));
 
             buyDrawer.Opened += OnDrawerOpened;
             sellDrawer.Opened += OnDrawerOpened;
+            nurseryDrawer.Opened += OnDrawerOpened;
             // A press anywhere else on the HUD closes an open drawer; presses on the greenhouse arrive as slot taps.
             root.RegisterCallback<PointerDownEvent>(OnHudPointerDown, TrickleDown.TrickleDown);
 
@@ -178,6 +202,8 @@ namespace Plantita.Game.Hud
             nursery.Unlocks.Grown += OnStockGrown;
             nursery.WeekReported += OnWeekReported;
             nursery.Energy.PriceRiseStarted += OnPriceRiseStarted;
+            nursery.Tiers.Promoted += OnPromoted;
+            nursery.Calendar.DayStarted += OnDayStarted;
             interaction.SlotTapped += OnSlotTapped;
             interaction.OrderBoardTapped += OpenSellDrawer;
         }
@@ -193,6 +219,8 @@ namespace Plantita.Game.Hud
                 nursery.Unlocks.Grown -= OnStockGrown;
                 nursery.WeekReported -= OnWeekReported;
                 nursery.Energy.PriceRiseStarted -= OnPriceRiseStarted;
+                nursery.Tiers.Promoted -= OnPromoted;
+                nursery.Calendar.DayStarted -= OnDayStarted;
             }
             if (interaction != null)
             {
@@ -219,6 +247,13 @@ namespace Plantita.Game.Hud
             bubbles.Refresh();
             if (heating.IsOpen)
                 heating.Refresh();
+            if (sellDrawer.IsOpen)
+                market.Refresh();
+            if (nurseryDrawer.IsOpen)
+                progress.Refresh();
+            supermarketsEmpty.text = nursery.Tiers.SupermarketsOpen
+                ? HudText.NewOrdersOnMonday
+                : HudText.SupermarketsLocked(HudText.TierName(nursery.Tiers, FirstSupermarketTier()));
             priceRiseMark.EnableInClassList("hidden", !nursery.Energy.IsPriceRise);
 
             // Polled rather than driven by GeometryChangedEvent: a rotation, a resized window, a new PanelSettings target
@@ -358,6 +393,74 @@ namespace Plantita.Game.Hud
             ShowToast($"Sold {order.Quantity} {order.Species.DisplayName} to {to} for {HudText.Price(order.Price)}");
         }
 
+        // ---- Market ----
+
+        private void SellAtMarket(SlotCoord coord)
+        {
+            var slot = nursery.Glasshouse.GetSlot(coord);
+            var species = slot?.Tray?.Species;
+            var money = nursery.Wallet.Balance;
+            var sold = nursery.Market.TrySell(coord, int.MaxValue);
+            if (sold > 0)
+                ShowToast(HudText.MarketSold(sold, species.DisplayName, nursery.Wallet.Balance - money));
+            market.Refresh();
+        }
+
+        private void OnDayStarted()
+        {
+            if (nursery.Calendar.Weekday == Weekday.Saturday && nursery.Market.PlantsLeft > 0)
+                ShowToast(HudText.MarketDay(nursery.Market.PlantsLeft));
+        }
+
+        // ---- Tiers ----
+
+        private string UpgradeName(string id)
+        {
+            foreach (var upgrade in nurseryRunner.Upgrades)
+                if (upgrade != null && upgrade.Id == id)
+                    return upgrade.DisplayName;
+            return id;
+        }
+
+        private int FirstSupermarketTier()
+        {
+            foreach (var tier in nursery.Tiers.All)
+                if (tier.OpensSupermarkets)
+                    return tier.Number;
+            return 0;
+        }
+
+        private void OnPromoted(Sim.Progression.ITierDefinition tier)
+        {
+            var species = new List<string>();
+            foreach (var each in nursery.Supplier.Catalogue)
+                if (each.Tier == tier.Number)
+                    species.Add(each.DisplayName);
+            var upgrades = new List<string>();
+            foreach (var each in nurseryRunner.Upgrades)
+                if (each != null && each.Tier == tier.Number)
+                    upgrades.Add(each.DisplayName);
+
+            promotion.Open(HudText.Promoted(tier.DisplayName), new[]
+            {
+                (HudText.NowSelling, string.Join(", ", species)),
+                (HudText.NowEquipment, string.Join(", ", upgrades)),
+                ("", tier.OpensSupermarkets ? HudText.NowSupermarkets : ""),
+            });
+
+            var clock = runner.Simulation.Clock;
+            if (clock.Speed != SimSpeed.Paused)
+                speedBeforePopup = clock.Speed;
+            clock.Speed = SimSpeed.Paused;
+        }
+
+        private void ResumeAfterPopup()
+        {
+            var clock = runner.Simulation.Clock;
+            if (clock.Speed == SimSpeed.Paused)
+                clock.Speed = speedBeforePopup;
+        }
+
         private void OpenSellDrawer()
         {
             if (!sellDrawer.IsOpen)
@@ -409,8 +512,13 @@ namespace Plantita.Game.Hud
 
         private void OnDrawerOpened(DrawerView opened)
         {
-            var other = opened == buyDrawer ? sellDrawer : buyDrawer;
-            other.Close();
+            foreach (var drawer in new[] { buyDrawer, sellDrawer, nurseryDrawer })
+                if (drawer != opened)
+                    drawer.Close();
+            if (opened == nurseryDrawer)
+                progress.Refresh();
+            if (opened == sellDrawer)
+                market.Refresh();
             plantStatus.Close();
             CloseLedgerCards();
             if (opened == buyDrawer)
@@ -427,6 +535,8 @@ namespace Plantita.Game.Hud
                 buyDrawer.Close();
             if (sellDrawer.IsOpen && !sellDrawer.Owns(target))
                 sellDrawer.Close();
+            if (nurseryDrawer.IsOpen && !nurseryDrawer.Owns(target))
+                nurseryDrawer.Close();
             if (accounts.IsOpen && !OwnsOrOpens(accounts.Element, "money-button", target))
                 accounts.Close();
             if (heating.IsOpen && !OwnsOrOpens(heating.Element, "heating-button", target))
@@ -443,7 +553,7 @@ namespace Plantita.Game.Hud
             return false;
         }
 
-        private DrawerView OpenDrawer => buyDrawer.IsOpen ? buyDrawer : sellDrawer.IsOpen ? sellDrawer : null;
+        private DrawerView OpenDrawer => buyDrawer.IsOpen ? buyDrawer : sellDrawer.IsOpen ? sellDrawer : nurseryDrawer.IsOpen ? nurseryDrawer : null;
 
         // Stock and sales are dragged out of a drawer: it steps aside so the benches are clear to drop on.
         private void OnDragStarted(ITrayDrop payload)
@@ -497,6 +607,7 @@ namespace Plantita.Game.Hud
         {
             buyDrawer.Close();
             sellDrawer.Close();
+            nurseryDrawer.Close();
             CloseLedgerCards();
             if (slotView != null)
                 plantStatus.Open(slotView);

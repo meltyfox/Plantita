@@ -28,6 +28,9 @@ namespace Plantita.Sim.Sales
             random = new Random(seed);
         }
 
+        /// <summary>Whether supermarkets post orders yet. They're skipped at each top-up until it says so.</summary>
+        public Func<bool> SupermarketsOpen { get; set; } = () => true;
+
         /// <summary>Extra local shop orders the board tops up to, such as from owning a van.</summary>
         public Func<int> ExtraLocalShopOrders { get; set; } = () => 0;
 
@@ -55,7 +58,8 @@ namespace Plantita.Sim.Sales
             if (species == null || species.Count == 0)
                 return;
 
-            TopUp(SalesChannel.Supermarket, settings.MaxSupermarketOrders, species);
+            if (SupermarketsOpen())
+                TopUp(SalesChannel.Supermarket, settings.MaxSupermarketOrders, species);
             TopUp(SalesChannel.IndependentBuyer, settings.MaxLocalShopOrders + Math.Max(0, ExtraLocalShopOrders()), species);
         }
 

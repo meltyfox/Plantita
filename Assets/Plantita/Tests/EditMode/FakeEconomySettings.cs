@@ -21,6 +21,11 @@ namespace Plantita.Tests.EditMode
         public int LocalShopPlants = 5;
         public int SupermarketGain = 2;
         public int LocalShopGain = 1;
+        public int MarketGain = 1;
+        public int SupplierPerPurchase;
+        public int SupplierPerWeek;
+        public int SupplierLostPerWeek;
+        public int MarketPlants = 6;
 
         // No bills and a flat, steady energy price unless a test sets them, so other tests' money adds up by hand.
         public int Overheads;
@@ -61,6 +66,11 @@ namespace Plantita.Tests.EditMode
         public int MaxLocalShopOrderPlants => LocalShopPlants;
         public int ReputationGainPerSupermarketOrder => SupermarketGain;
         public int ReputationGainPerLocalShopOrder => LocalShopGain;
+        public int ReputationGainPerMarketPlant => MarketGain;
+        public int SupplierReputationPerPurchase => SupplierPerPurchase;
+        public int SupplierReputationPerWeekPaid => SupplierPerWeek;
+        public int SupplierReputationLostPerWeekOverdrawn => SupplierLostPerWeek;
+        public int MarketPlantsPerWeek => MarketPlants;
         public int WeeklyOverheads => Overheads;
         public int WaterCostPerWatering => WaterCost;
         public double HeatLossPerDegreePerSlot => HeatLoss;

@@ -49,6 +49,7 @@ namespace Plantita.Game.Hud
         Van,
         Person,
         Tick,
+        Rosette,
     }
 
     /// <summary>
@@ -666,6 +667,39 @@ namespace Plantita.Game.Hud
                     painter.LineTo(P(0.42f, 0.76f));
                     painter.LineTo(P(0.84f, 0.26f));
                     painter.Stroke();
+                    break;
+
+                case Glyph.Rosette:
+                    // A prize rosette: a scalloped disc with two ribbon tails.
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.36f, 0.56f));
+                    painter.LineTo(P(0.24f, 0.96f));
+                    painter.LineTo(P(0.36f, 0.88f));
+                    painter.LineTo(P(0.44f, 0.98f));
+                    painter.LineTo(P(0.5f, 0.6f));
+                    painter.LineTo(P(0.56f, 0.98f));
+                    painter.LineTo(P(0.64f, 0.88f));
+                    painter.LineTo(P(0.76f, 0.96f));
+                    painter.LineTo(P(0.64f, 0.56f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    painter.BeginPath();
+                    for (var i = 0; i < 24; i++)
+                    {
+                        var radius = i % 2 == 0 ? 0.34f : 0.28f;
+                        var angle = Mathf.Deg2Rad * (i * 15);
+                        var point = P(0.5f + Mathf.Cos(angle) * radius, 0.38f + Mathf.Sin(angle) * radius);
+                        if (i == 0)
+                            painter.MoveTo(point);
+                        else
+                            painter.LineTo(point);
+                    }
+                    painter.ClosePath();
+                    painter.Fill();
+                    painter.fillColor = new Color(1, 1, 1, 0.5f);
+                    Circle(painter, P(0.5f, 0.38f), size * 0.16f);
+                    painter.Fill();
+                    painter.fillColor = color;
                     break;
 
                 case Glyph.ChevronLeft:

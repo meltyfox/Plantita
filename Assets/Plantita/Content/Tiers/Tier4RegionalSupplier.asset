@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99995ba69d954ed8ae55102094fe06f3, type: 3}
+  m_Name: Tier4RegionalSupplier
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Progression.TierDefinition
+  number: 4
+  displayName: Regional Supplier
+  opensSupermarkets: 0
+  requirements:
+  - kind: 0
+    track: 0
+    target: 60
+    anyOfUpgrades: []
+  - kind: 0
+    track: 1
+    target: 60
+    anyOfUpgrades: []
+  - kind: 0
+    track: 2
+    target: 40
+    anyOfUpgrades: []
+  - kind: 0
+    track: 3
+    target: 60
+    anyOfUpgrades: []
+  - kind: 1
+    track: 0
+    target: 0
+    anyOfUpgrades: 
+    - {fileID: 11400000, guid: 1fd9e0da682a4f15b07ead75436278ae, type: 2}
+  - kind: 1
+    track: 0
+    target: 0
+    anyOfUpgrades: 
+    - {fileID: 11400000, guid: ca4fcb126f194c8aaf1138c93b86a320, type: 2}
+  - kind: 3
+    track: 0
+    target: 1000000
+    anyOfUpgrades: []

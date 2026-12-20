@@ -21,6 +21,8 @@ namespace Plantita.Game.Hud.Drawers
         private const string CantAffordClass = "buy-card--cant-afford";
         private const string OwnedClass = "buy-card--owned";
         private const string SelectedClass = "buy-card--selected";
+        private const string LockedClass = "buy-card--locked";
+        private const string TierLockedClass = "buy-card--tier-locked";
         private const string HiddenClass = "hidden";
 
         private readonly Nursery nursery;
@@ -38,6 +40,7 @@ namespace Plantita.Game.Hud.Drawers
             public UpgradeDefinition Upgrade;
             public VisualElement Element;
             public Label Price;
+            public GlyphIcon Icon;
         }
 
         public EquipmentView(VisualElement page, Nursery nursery, IEnumerable<UpgradeDefinition> upgrades, TrayDrag drag)
@@ -75,11 +78,13 @@ namespace Plantita.Game.Hud.Drawers
                 {
                     var card = new UpgradeCard { Upgrade = upgrade };
                     card.Element = BuildCard($"upgrade-{upgrade.Id}", upgrade.Icon, upgrade.DisplayName, out card.Price);
+                    card.Icon = card.Element.Q<GlyphIcon>();
                     card.Element.tooltip = upgrade.Description;
                     cardRow.Add(card.Element);
                     cards.Add(card);
                     if (upgrade.Scope == UpgradeScope.Bench)
-                        drag.RegisterSource(card.Element, () => FreeBenches(upgrade) > 0 ? new BenchUpgradeDrop(upgrade, nursery) : null);
+                        drag.RegisterSource(card.Element, () =>
+                            FreeBenches(upgrade) > 0 && nursery.Upgrades.IsTierAllowed(upgrade) ? new BenchUpgradeDrop(upgrade, nursery) : null);
                     OnTap(card.Element, drag, () => Select(upgrade));
                 }
             }
@@ -140,6 +145,19 @@ namespace Plantita.Game.Hud.Drawers
         private void RefreshCard(UpgradeCard card)
         {
             var upgrade = card.Upgrade;
+            var tierLocked = !nursery.Upgrades.IsTierAllowed(upgrade);
+            card.Element.EnableInClassList(LockedClass, tierLocked);
+            card.Element.EnableInClassList(TierLockedClass, tierLocked);
+            card.Element.EnableInClassList(SelectedClass, Selected == upgrade);
+            card.Icon.Glyph = tierLocked ? Glyph.Lock : upgrade.Icon;
+            if (tierLocked)
+            {
+                card.Price.text = HudText.TierLockedPrice(upgrade.Tier);
+                card.Element.RemoveFromClassList(OwnedClass);
+                card.Element.RemoveFromClassList(CantAffordClass);
+                return;
+            }
+
             bool done;
             if (upgrade.Scope == UpgradeScope.Bench)
             {
@@ -154,7 +172,6 @@ namespace Plantita.Game.Hud.Drawers
 
             card.Element.EnableInClassList(OwnedClass, done);
             card.Element.EnableInClassList(CantAffordClass, !done && nursery.Wallet.Money < upgrade.Price);
-            card.Element.EnableInClassList(SelectedClass, Selected == upgrade);
         }
 
         private void SelectBenchSpace()
@@ -183,6 +200,13 @@ namespace Plantita.Game.Hud.Drawers
             }
 
             detailName.text = upgrade.DisplayName;
+            if (!nursery.Upgrades.IsTierAllowed(upgrade))
+            {
+                detailText.text = $"{upgrade.Description} {HudText.TierLockedTooltip("it", HudText.TierName(nursery.Tiers, upgrade.Tier))}.";
+                detailAction.AddToClassList(HiddenClass);
+                return;
+            }
+
             if (upgrade.Scope == UpgradeScope.Bench)
             {
                 var benches = nursery.Glasshouse.Depth;

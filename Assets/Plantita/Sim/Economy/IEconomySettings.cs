@@ -42,6 +42,21 @@ namespace Plantita.Sim.Economy
         int ReputationGainPerSupermarketOrder { get; }
         int ReputationGainPerLocalShopOrder { get; }
 
+        /// <summary>Customer reputation for each plant sold at the market.</summary>
+        int ReputationGainPerMarketPlant { get; }
+
+        /// <summary>Supplier reputation for each purchase of plants or seed.</summary>
+        int SupplierReputationPerPurchase { get; }
+
+        /// <summary>Supplier reputation for each week that ends without an overdraft.</summary>
+        int SupplierReputationPerWeekPaid { get; }
+
+        /// <summary>Supplier reputation lost for each week that ends overdrawn.</summary>
+        int SupplierReputationLostPerWeekOverdrawn { get; }
+
+        /// <summary>Plants the local market takes each week.</summary>
+        int MarketPlantsPerWeek { get; }
+
         /// <summary>Width and depth of the block of bench slots, from the front-left corner, a new nursery owns.</summary>
         int StartingBenchWidth { get; }
         int StartingBenchDepth { get; }

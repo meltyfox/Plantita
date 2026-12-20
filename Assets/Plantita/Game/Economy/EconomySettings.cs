@@ -67,6 +67,22 @@ namespace Plantita.Game.Economy
         [SerializeField, Min(0)] private int reputationGainPerSupermarketOrder = 2;
         [SerializeField, Min(0)] private int reputationGainPerLocalShopOrder = 1;
 
+        [Header("Market and reputation")]
+        [Tooltip("Plants the local market takes each week. The allowance comes back every Saturday.")]
+        [SerializeField, Min(0)] private int marketPlantsPerWeek = 6;
+
+        [Tooltip("Customer reputation for each plant sold at the market.")]
+        [SerializeField, Min(0)] private int reputationGainPerMarketPlant = 1;
+
+        [Tooltip("Supplier reputation for each purchase of plants or seed.")]
+        [SerializeField, Min(0)] private int supplierReputationPerPurchase = 1;
+
+        [Tooltip("Supplier reputation for each week that ends without an overdraft.")]
+        [SerializeField, Min(0)] private int supplierReputationPerWeekPaid = 1;
+
+        [Tooltip("Supplier reputation lost for each week that ends overdrawn.")]
+        [SerializeField, Min(0)] private int supplierReputationLostPerWeekOverdrawn = 2;
+
         [Header("Weekly bills")]
         [Tooltip("Pence of rent and sundries charged every week.")]
         [SerializeField, Min(0)] private int weeklyOverheads = 300;
@@ -126,6 +142,11 @@ namespace Plantita.Game.Economy
         public int MaxLocalShopOrderPlants => maxLocalShopOrderPlants;
         public int ReputationGainPerSupermarketOrder => reputationGainPerSupermarketOrder;
         public int ReputationGainPerLocalShopOrder => reputationGainPerLocalShopOrder;
+        public int MarketPlantsPerWeek => marketPlantsPerWeek;
+        public int ReputationGainPerMarketPlant => reputationGainPerMarketPlant;
+        public int SupplierReputationPerPurchase => supplierReputationPerPurchase;
+        public int SupplierReputationPerWeekPaid => supplierReputationPerWeekPaid;
+        public int SupplierReputationLostPerWeekOverdrawn => supplierReputationLostPerWeekOverdrawn;
 
         public int WeeklyOverheads => weeklyOverheads;
         public int WaterCostPerWatering => waterCostPerWatering;
