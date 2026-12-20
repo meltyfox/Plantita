@@ -1112,6 +1112,11 @@
     white-space: normal;
 }
 
+#hud-root.portrait .order-card__status {
+    font-size: 13px;
+    white-space: normal;
+}
+
 #hud-root.portrait .drawer-tab {
     width: 40px;
     height: 48px;
