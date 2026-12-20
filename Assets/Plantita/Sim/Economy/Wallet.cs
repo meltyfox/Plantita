@@ -2,7 +2,10 @@ using System;
 
 namespace Plantita.Sim.Economy
 {
-    /// <summary>The player's money in pence. Never negative: spending more than there is fails rather than going into debt.</summary>
+    /// <summary>
+    /// The player's money in pence. Purchases can't take cash below zero, but bills can: what cash can't cover goes on
+    /// an overdraft, which every later payment in clears first.
+    /// </summary>
     public sealed class Wallet
     {
         public Wallet(int startingMoney)
@@ -13,25 +16,41 @@ namespace Plantita.Sim.Economy
             Money = startingMoney;
         }
 
+        /// <summary>Cash in hand. Zero while overdrawn.</summary>
         public int Money { get; private set; }
 
-        /// <summary>Raised after Money changes, with the new amount.</summary>
+        /// <summary>Pence owed on the overdraft. Zero while there's cash in hand.</summary>
+        public int Overdraft { get; private set; }
+
+        public bool IsOverdrawn => Overdraft > 0;
+
+        /// <summary>Cash less the overdraft: what the HUD shows, negative while overdrawn.</summary>
+        public int Balance => Money - Overdraft;
+
+        /// <summary>Raised after Balance changes, with the new balance.</summary>
         public event Action<int> MoneyChanged;
+
+        /// <summary>Raised for every payment in or out: positive for money in, negative for money out.</summary>
+        public event Action<MoneyReason, int> Transacted;
 
         public bool CanAfford(int amount) => amount <= Money;
 
-        public void Earn(int amount)
+        /// <summary>Pays money in. Any overdraft is cleared first.</summary>
+        public void Earn(int amount, MoneyReason reason = MoneyReason.Other)
         {
             if (amount < 0)
-                throw new ArgumentOutOfRangeException(nameof(amount), "Use TrySpend to take money away.");
+                throw new ArgumentOutOfRangeException(nameof(amount), "Use TrySpend or Charge to take money away.");
             if (amount == 0)
                 return;
 
-            Money += amount;
-            MoneyChanged?.Invoke(Money);
+            var repaid = Math.Min(amount, Overdraft);
+            Overdraft -= repaid;
+            Money += amount - repaid;
+            Changed(reason, amount);
         }
 
-        public bool TrySpend(int amount)
+        /// <summary>A purchase: only from cash in hand, and fails without taking anything if there isn't enough.</summary>
+        public bool TrySpend(int amount, MoneyReason reason = MoneyReason.Other)
         {
             if (amount < 0)
                 throw new ArgumentOutOfRangeException(nameof(amount), "Use Earn to add money.");
@@ -41,8 +60,28 @@ namespace Plantita.Sim.Economy
                 return true;
 
             Money -= amount;
-            MoneyChanged?.Invoke(Money);
+            Changed(reason, -amount);
             return true;
+        }
+
+        /// <summary>A bill: always paid, from cash first and then the overdraft.</summary>
+        public void Charge(int amount, MoneyReason reason)
+        {
+            if (amount < 0)
+                throw new ArgumentOutOfRangeException(nameof(amount), "Use Earn to add money.");
+            if (amount == 0)
+                return;
+
+            var fromCash = Math.Min(amount, Money);
+            Money -= fromCash;
+            Overdraft += amount - fromCash;
+            Changed(reason, -amount);
+        }
+
+        private void Changed(MoneyReason reason, int signedAmount)
+        {
+            Transacted?.Invoke(reason, signedAmount);
+            MoneyChanged?.Invoke(Balance);
         }
     }
 }

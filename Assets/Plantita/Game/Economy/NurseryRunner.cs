@@ -25,6 +25,7 @@ namespace Plantita.Game.Economy
 
         public Nursery Nursery { get; private set; }
         public SpeciesDefinition[] Catalogue => catalogue;
+        public EconomySettings Settings => settings;
 
         private void Awake()
         {

@@ -1,3 +1,4 @@
+using Plantita.Sim.Economy;
 using Plantita.Sim.Greenhouse;
 using Plantita.Sim.Plants;
 using Plantita.Sim.Timing;
@@ -75,6 +76,50 @@ namespace Plantita.Game.Hud
 
         /// <summary>Whole degrees, e.g. "12°C".</summary>
         public static string Temperature(double celsius) => $"{System.Math.Round(celsius):0}°C";
+
+        /// <summary>A line in the weekly accounts.</summary>
+        public static string MoneyReason(MoneyReason reason) => reason switch
+        {
+            Sim.Economy.MoneyReason.Sales => "Sales",
+            Sim.Economy.MoneyReason.Stock => "Plants and seed",
+            Sim.Economy.MoneyReason.Potting => "Pots and compost",
+            Sim.Economy.MoneyReason.BenchSlots => "Bench space",
+            Sim.Economy.MoneyReason.Heating => "Heating",
+            Sim.Economy.MoneyReason.Water => "Water",
+            Sim.Economy.MoneyReason.Overheads => "Rent and sundries",
+            Sim.Economy.MoneyReason.Interest => "Overdraft interest",
+            _ => "Other",
+        };
+
+        /// <summary>Money in or out with its sign: "+£42" or "-£7". Whole pounds, as every bill and sale is.</summary>
+        public static string SignedPrice(int pence) => pence < 0 ? $"-{Price(-pence)}" : $"+{Price(pence)}";
+
+        public static string AccountsTitle(int weekNumber) => $"Week {weekNumber} accounts";
+
+        public const string NoAccountsYet = "The first accounts come on Sunday night.";
+
+        public static string Overdrawn(double weeklyInterest) =>
+            $"Overdrawn: your next sales pay it off first. Interest is {weeklyInterest * 100:0.#}% a week.";
+
+        /// <summary>Toast at the end of each week.</summary>
+        public static string WeekClosed(WeekReport report) =>
+            $"Week {report.WeekNumber}: {SignedPrice(report.Net)}. Tap £ for the accounts";
+
+        /// <summary>Energy price in pence per kWh, e.g. "12.4p/kWh".</summary>
+        public static string EnergyPrice(double pencePerKWh) => $"{pencePerKWh:0.0}p/kWh";
+
+        public static string PriceRise(int weeksLeft) =>
+            weeksLeft == 1 ? "Price rise: 1 more week" : $"Price rise: {weeksLeft} more weeks";
+
+        public static string PriceRiseStarted(double multiplier, int weeks) =>
+            $"Energy price rise: +{(multiplier - 1) * 100:0}% for {weeks} weeks";
+
+        /// <summary>The heating's target, or "Off".</summary>
+        public static string HeatTarget(double? celsius) => celsius.HasValue ? Temperature(celsius.Value) : "Off";
+
+        public const string HeatingOffNote = "Heating is off: the glasshouse follows the weather.";
+
+        public const string HeatingIdleNote = "The sun is keeping it warm enough today.";
 
         /// <summary>Why an action didn't happen, or null for results that need no message.</summary>
         public static string Failure(SlotActionResult result, StockChoice choice) => result switch
