@@ -925,7 +925,7 @@ namespace Plantita.Tests.PlayMode
             Assert.That(hud.AlertStack.Cards.Count, Is.EqualTo(2));
             var top = hud.AlertStack.Cards[0];
             Assert.That(top.Event, Is.SameAs(newest), "New cards go on top.");
-            Assert.That(top.Glyph, Is.EqualTo(boiler.Icon));
+            Assert.That(top.Icon, Is.EqualTo(boiler.Icon));
             Assert.That(top.ShowsRing, Is.True);
             Assert.That(top.TimeLeft, Is.EqualTo(1).Within(0.05f));
             Assert.That(top.ClassListContains("alert-card--bad"), Is.True);

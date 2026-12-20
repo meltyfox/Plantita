@@ -1,6 +1,7 @@
 using Plantita.Sim.Events;
 using UnityEngine;
 using UnityEngine.UIElements;
+using HudGlyph = Plantita.Game.Hud.Glyph;
 
 namespace Plantita.Game.Hud.Events
 {
@@ -22,7 +23,7 @@ namespace Plantita.Game.Hud.Events
         private Color ringColor = Color.red;
         private float timeLeft = 1;
 
-        public AlertCard(ActiveEvent offered, Glyph glyph)
+        public AlertCard(ActiveEvent offered, HudGlyph glyph)
         {
             Event = offered;
             focusable = false;
@@ -33,7 +34,7 @@ namespace Plantita.Game.Hud.Events
             icon = new GlyphIcon { Glyph = glyph };
             icon.AddToClassList("alert-card__icon");
             Add(icon);
-            tick = new GlyphIcon { Glyph = Glyph.Tick };
+            tick = new GlyphIcon { Glyph = HudGlyph.Tick };
             tick.AddToClassList("alert-card__tick");
             Add(tick);
 
@@ -48,7 +49,7 @@ namespace Plantita.Game.Hud.Events
 
         public ActiveEvent Event { get; }
 
-        public Glyph Glyph => icon.Glyph;
+        public HudGlyph Icon => icon.Glyph;
 
         /// <summary>1 to 0: how much of the ring is left.</summary>
         public float TimeLeft
