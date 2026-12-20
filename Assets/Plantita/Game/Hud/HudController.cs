@@ -445,13 +445,14 @@ namespace Plantita.Game.Hud
             {
                 (HudText.NowSelling, string.Join(", ", species)),
                 (HudText.NowEquipment, string.Join(", ", upgrades)),
-                ("", tier.OpensSupermarkets ? HudText.NowSupermarkets : ""),
+                (HudText.NowSupermarketsHeading, tier.OpensSupermarkets ? HudText.NowSupermarkets : ""),
             });
 
             var clock = runner.Simulation.Clock;
             if (clock.Speed != SimSpeed.Paused)
                 speedBeforePopup = clock.Speed;
             clock.Speed = SimSpeed.Paused;
+            RefreshSpeedButtons();
         }
 
         private void ResumeAfterPopup()
@@ -459,6 +460,7 @@ namespace Plantita.Game.Hud
             var clock = runner.Simulation.Clock;
             if (clock.Speed == SimSpeed.Paused)
                 clock.Speed = speedBeforePopup;
+            RefreshSpeedButtons();
         }
 
         private void OpenSellDrawer()

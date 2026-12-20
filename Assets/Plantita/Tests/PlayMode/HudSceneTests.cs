@@ -930,6 +930,8 @@ namespace Plantita.Tests.PlayMode
             Assert.That(hud.Promotion.IsOpen, Is.True);
             Assert.That(hud.Promotion.TitleText, Does.Contain(nursery.Tiers.Current.DisplayName));
             Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Paused));
+            Assert.That(Q<Button>("speed-pause").ClassListContains("speed-button--selected"), Is.True, "The top bar shows the pause.");
+            Assert.That(hud.Promotion.Lines, Has.Member(HudText.NowSupermarketsHeading), "Supermarkets get a heading of their own.");
 
             Click(hud.Promotion.Button);
             yield return null;

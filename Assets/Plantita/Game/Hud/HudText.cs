@@ -213,6 +213,7 @@ namespace Plantita.Game.Hud
 
         public const string NowSelling = "New plants to grow";
         public const string NowEquipment = "New equipment";
+        public const string NowSupermarketsHeading = "New buyers";
         public const string NowSupermarkets = "Supermarkets now send orders, from next Monday.";
 
         // ---- Market ----

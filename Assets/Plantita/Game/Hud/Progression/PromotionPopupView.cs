@@ -26,6 +26,17 @@ namespace Plantita.Game.Hud.Progression
         public bool IsOpen => !element.ClassListContains("hidden");
         public string TitleText => title.text;
 
+        /// <summary>The headings and items shown, top to bottom.</summary>
+        public IEnumerable<string> Lines
+        {
+            get
+            {
+                foreach (var child in lines.Children())
+                    if (child is Label label)
+                        yield return label.text;
+            }
+        }
+
         /// <summary>Raised after the popup closes.</summary>
         public event System.Action Closed;
 
