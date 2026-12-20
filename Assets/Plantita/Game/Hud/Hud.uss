@@ -1,34 +1,40 @@
-/* Palette: warm paper panels over the greenhouse and deep leaf-green text; record cards use the Heritage Glasshouse shades. */
+/* Heritage Glasshouse: ivory cardstock and manila folders over the greenhouse, deep forest ink, fine printed green rules,
+   copper for attention and brass for value. Base colours come from Palette.uss (--palette-*); the shades below derive from them.
+   Headings are EB Garamond; everything functional is Lato. Each weight is its own font file, so font-style stays normal. */
 :root {
-    --paper: rgba(252, 248, 239, 0.94);
-    --paper-solid: rgb(252, 248, 239);
-    --paper-edge: rgba(122, 98, 66, 0.18);
-    --ink: rgb(47, 74, 58);
-    --ink-soft: rgb(104, 124, 108);
-    --leaf: rgb(94, 156, 90);
-    --leaf-light: rgb(226, 239, 216);
-    --terracotta: rgb(212, 124, 84);
-    --terracotta-dark: rgb(180, 98, 62);
-    --gold: rgb(226, 169, 59);
-    --rose: rgb(217, 100, 91);
-    --water: rgb(74, 155, 209);
-    --sun: rgb(232, 179, 60);
-    --track: rgba(47, 74, 58, 0.12);
-
-    /* Heritage Glasshouse shades derived from the palette's --palette-paper, --palette-ink and --palette-primary. */
+    /* Cardstock and manila */
+    --card-light: rgb(251, 247, 239);
     --card-edge: rgb(222, 207, 184);
     --card-muted: rgb(230, 222, 207);
+    --manila: rgb(228, 211, 180);
+    --manila-edge: rgb(203, 182, 146);
+
+    /* Ink at lower strengths */
     --card-ink-soft: rgba(35, 63, 52, 0.78);
     --card-ink-faint: rgba(35, 63, 52, 0.38);
     --card-star-unlit: rgba(35, 63, 52, 0.18);
+    --track: rgba(35, 63, 52, 0.12);
+    --rule-soft: rgba(56, 99, 77, 0.35);
+
+    /* Primary green states */
     --primary-hover: rgb(66, 115, 90);
     --primary-edge: rgb(38, 70, 54);
+
+    /* Accents darkened enough to read as small symbols on ivory */
+    --brass-ink: rgb(158, 121, 58);
+    --locked-ink: rgb(98, 110, 130);
+    --sage-tint: rgba(166, 182, 155, 0.35);
+
+    /* Season symbols and the sun, carried over from the prototype */
+    --season-spring: rgb(232, 140, 170);
+    --sun: rgb(232, 179, 60);
 }
 
 #hud-root {
     flex-grow: 1;
-    color: var(--ink);
+    color: var(--palette-ink);
     font-size: 16px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Regular.ttf");
     -unity-font-style: normal;
 }
 
@@ -42,54 +48,25 @@
 
 /* ---------- Shared pieces ---------- */
 
-#hud-root .panel {
-    background-color: var(--paper);
-    border-radius: 14px;
-    border-width: 1px;
-    border-color: var(--paper-edge);
-    padding: 8px 10px;
-}
-
-#hud-root .panel__title {
-    font-size: 13px;
-    -unity-font-style: bold;
-    color: var(--ink-soft);
-    letter-spacing: 1px;
-    margin: 0 0 6px 2px;
-}
-
-#hud-root .panel__title--section {
-    margin-top: 8px;
-}
-
 #hud-root .glyph {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
-    --glyph-color: rgb(47, 74, 58);
+    --glyph-color: var(--palette-ink);
 }
 
-#hud-root .glyph--coin { --glyph-color: rgb(226, 169, 59); }
-#hud-root .glyph--heart { --glyph-color: rgb(217, 100, 91); }
-#hud-root .glyph--sun { --glyph-color: rgb(232, 179, 60); }
-#hud-root .glyph--drop { --glyph-color: rgb(74, 155, 209); }
-#hud-root .glyph--leaf { --glyph-color: rgb(94, 156, 90); }
-#hud-root .glyph--clock { --glyph-color: rgb(104, 124, 108); }
-#hud-root .glyph--pot { --glyph-color: rgb(212, 124, 84); }
+#hud-root .glyph--sun { --glyph-color: var(--sun); }
+#hud-root .glyph--leaf { --glyph-color: var(--palette-primary); }
+#hud-root .glyph--pot { --glyph-color: var(--palette-attention); }
+#hud-root .glyph--water { --glyph-color: var(--palette-soft-slate-blue); }
 
 #hud-root .species-icon {
     width: 44px;
     height: 44px;
     flex-shrink: 0;
     border-radius: 22px;
-    background-color: var(--leaf-light);
+    background-color: var(--sage-tint);
     -unity-background-scale-mode: scale-to-fit;
-}
-
-#hud-root .species-icon--large {
-    width: 54px;
-    height: 54px;
-    border-radius: 27px;
 }
 
 #hud-root .stars {
@@ -100,27 +77,28 @@
     width: 16px;
     height: 16px;
     margin-right: 1px;
-    --glyph-color: rgba(47, 74, 58, 0.18);
+    --glyph-color: var(--card-star-unlit);
 }
 
 #hud-root .star--lit {
-    --glyph-color: rgb(226, 169, 59);
+    --glyph-color: var(--palette-reward);
 }
 
 #hud-root .stars--small .star {
-    width: 13px;
-    height: 13px;
+    width: 14px;
+    height: 14px;
 }
 
 /* Every rule below starts with #hud-root so it outranks the default runtime theme's
-   .unity-button / .unity-progress-bar rules on specificity, whatever their pseudo-states. */
+   .unity-button / .unity-scroller rules on specificity, whatever their pseudo-states. */
 
 #hud-root .unity-button {
     margin: 0;
     padding: 0;
     border-width: 0;
     background-color: rgba(0, 0, 0, 0);
-    color: var(--ink);
+    color: var(--palette-ink);
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
     transition-property: background-color, scale;
     transition-duration: 0.12s;
 }
@@ -133,7 +111,74 @@
     scale: 0.94 0.94;
 }
 
-/* ---------- Top bar: nursery status ---------- */
+/* Scroll bars: a slim ink thumb on a faint track, without the arrow buttons. */
+#hud-root .unity-scroller--vertical {
+    width: 8px;
+    margin-left: 4px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+#hud-root .unity-scroller--vertical .unity-repeat-button {
+    display: none;
+}
+
+#hud-root .unity-scroller--vertical .unity-slider {
+    margin: 0;
+}
+
+#hud-root .unity-scroller--vertical .unity-base-slider__tracker {
+    left: 0;
+    right: 0;
+    width: auto;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: var(--track);
+}
+
+#hud-root .unity-scroller--vertical .unity-base-slider__dragger {
+    left: 0;
+    width: 8px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: var(--card-ink-faint);
+}
+
+/* ---------- Record card ---------- */
+/* Ivory cardstock with a shallow manila edge, ink text and fine printed green rules. */
+
+#hud-root .record-card {
+    background-color: var(--palette-paper);
+    color: var(--palette-ink);
+    border-radius: 4px;
+    border-width: 1px;
+    border-bottom-width: 4px;
+    border-color: var(--card-edge);
+}
+
+#hud-root .record-card__title {
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/EBGaramond/EBGaramond-Medium.ttf");
+    color: var(--palette-ink);
+}
+
+#hud-root .record-card__rule {
+    height: 1px;
+    flex-shrink: 0;
+    background-color: var(--palette-primary);
+    margin: 8px 0;
+}
+
+/* Two hairlines under a heading, as on a printed nursery card. */
+#hud-root .record-card__rule--double {
+    height: 4px;
+    background-color: rgba(0, 0, 0, 0);
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-color: var(--palette-primary);
+}
+
+/* ---------- Top bar: nursery ledger ---------- */
 
 /* Landscape: floats in the top right, out of the drawers' way, so they can run the full height of the screen. */
 #hud-root .top-bar {
@@ -150,42 +195,55 @@
     flex-grow: 1;
 }
 
-#hud-root .nursery-status {
+/* A slim ledger strip: one row of entries separated by fine printed rules. */
+#hud-root .ledger {
     flex-direction: row;
     align-items: center;
-    padding: 5px 14px 5px 5px;
+    padding: 5px 16px 5px 6px;
+    background-color: var(--palette-paper);
+    border-radius: 4px;
+    border-width: 1px;
+    border-bottom-width: 3px;
+    border-color: var(--card-edge);
+}
+
+#hud-root .ledger__rule {
+    width: 1px;
+    height: 30px;
+    margin: 0 14px;
+    flex-shrink: 0;
+    background-color: var(--rule-soft);
 }
 
 #hud-root .stat {
     flex-direction: row;
     align-items: center;
-    margin-left: 18px;
 }
 
 #hud-root .stat__icon {
     width: 22px;
     height: 22px;
-    margin-right: 4px;
+    margin-right: 5px;
 }
 
 /* The £ is the icon, so it is drawn as large as the figure beside it. */
 #hud-root .glyph--money {
-    width: 26px;
-    height: 26px;
-    --glyph-color: var(--palette-eucalyptus-green);
+    width: 24px;
+    height: 24px;
+    --glyph-color: var(--brass-ink);
 }
 
-#hud-root .glyph--thermometer { --glyph-color: var(--palette-terracotta); }
+#hud-root .glyph--thermometer { --glyph-color: var(--palette-cool-accent); }
 
 #hud-root .stat__value {
-    font-size: 20px;
-    -unity-font-style: bold;
+    font-size: 21px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
     margin: 0;
     padding: 0;
 }
 
 #hud-root .stat__value--small {
-    font-size: 16px;
+    font-size: 17px;
 }
 
 #hud-root .controls {
@@ -193,31 +251,42 @@
     align-items: center;
 }
 
+/* Secondary buttons: ivory cardstock with a fine edge. The current speed is a primary button. */
 #hud-root .speed-button {
     width: 40px;
     height: 40px;
-    border-radius: 10px;
+    margin: 0 2px;
+    border-radius: 5px;
+    border-width: 1px;
+    border-bottom-width: 2px;
+    border-color: var(--card-edge);
+    background-color: var(--card-light);
     align-items: center;
     justify-content: center;
 }
 
+#hud-root .speed-button .glyph {
+    width: 18px;
+    height: 18px;
+}
+
 #hud-root .speed-button:hover {
-    background-color: var(--leaf-light);
+    background-color: var(--card-muted);
 }
 
 #hud-root .speed-button--selected,
 #hud-root .speed-button--selected:hover {
-    background-color: var(--palette-eucalyptus-green);
+    background-color: var(--palette-primary);
+    border-color: var(--primary-edge);
 }
 
 #hud-root .speed-button--selected .glyph {
-    --glyph-color: rgb(255, 255, 255);
+    --glyph-color: var(--palette-paper);
 }
 
 #hud-root .calendar {
     flex-direction: row;
     align-items: center;
-    margin-left: 10px;
 }
 
 #hud-root .calendar__season {
@@ -226,30 +295,32 @@
     margin-right: 8px;
 }
 
-#hud-root .season--spring { --glyph-color: rgb(232, 140, 170); }
+#hud-root .season--spring { --glyph-color: var(--season-spring); }
 #hud-root .season--summer { --glyph-color: var(--sun); }
 #hud-root .season--autumn { --glyph-color: var(--palette-dried-olive-ochre); }
 #hud-root .season--winter { --glyph-color: var(--palette-soft-slate-blue); }
 
 #hud-root .calendar__week {
-    width: 120px;
+    width: 112px;
 }
 
+/* The date is printed like a ledger heading. */
 #hud-root .calendar__label {
-    font-size: 15px;
+    font-size: 18px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/EBGaramond/EBGaramond-Medium.ttf");
 }
 
 #hud-root .week-bar {
     flex-direction: row;
-    height: 7px;
-    margin-top: 3px;
+    height: 6px;
+    margin-top: 2px;
 }
 
 #hud-root .week-bar__segment {
     flex-grow: 1;
     flex-basis: 0;
     margin-right: 2px;
-    border-radius: 2px;
+    border-radius: 1px;
     background-color: var(--track);
     overflow: hidden;
 }
@@ -260,10 +331,10 @@
 
 #hud-root .week-bar__fill {
     height: 100%;
-    background-color: var(--sun);
+    background-color: var(--palette-primary);
 }
 
-/* ---------- Drawers ---------- */
+/* ---------- Drawers: manila folders ---------- */
 
 /* The drawer buttons, then whichever drawer is open, side by side down the left edge at full height. */
 #hud-root .middle {
@@ -275,42 +346,73 @@
     margin: 12px;
 }
 
-/* Its body on the left, the tab strip down its right edge. */
+/* The folder on the left, its tabs sticking out of its right edge. */
 #hud-root .drawer {
     flex-direction: row;
-    width: 380px;
+    width: 392px;
     min-height: 0;
     margin-left: 8px;
-    padding: 10px 6px 6px 10px;
-}
-
-#hud-root .drawer__body {
-    flex-grow: 1;
-    flex-shrink: 1;
-    min-height: 0;
 }
 
 #hud-root .drawer--dragging {
     visibility: hidden;
 }
 
+#hud-root .drawer__folder {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+/* The folder's back sheet, peeking out below and to the right of the front card. */
+#hud-root .drawer__sheet {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    right: -5px;
+    bottom: -5px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: var(--manila-edge);
+    background-color: var(--manila);
+}
+
+#hud-root .drawer__body {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    padding: 12px 10px 10px 14px;
+    border-bottom-width: 1px;
+}
+
 #hud-root .drawer__title {
-    font-size: 18px;
-    -unity-font-style: bold;
-    margin: 0 0 8px 4px;
+    font-size: 27px;
+    margin: 0 0 0 2px;
     padding: 0;
+}
+
+#hud-root .drawer__rule {
+    margin: 4px 0 10px 0;
 }
 
 #hud-root .drawer__tabs {
     flex-direction: column;
-    margin-left: 6px;
+    align-items: flex-start;
+    margin-left: -1px;
+    padding-top: 18px;
 }
 
+/* Inactive tabs sit behind the folder, in the back sheet's manila. */
 #hud-root .drawer-tab {
     width: 46px;
-    height: 46px;
-    margin-bottom: 6px;
-    border-radius: 10px;
+    height: 54px;
+    margin-bottom: 4px;
+    border-width: 1px;
+    border-left-width: 0;
+    border-color: var(--manila-edge);
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    background-color: var(--manila);
     align-items: center;
     justify-content: center;
 }
@@ -318,20 +420,23 @@
 #hud-root .drawer-tab .glyph {
     width: 26px;
     height: 26px;
-    --glyph-color: var(--ink-soft);
+    --glyph-color: var(--card-ink-soft);
 }
 
 #hud-root .drawer-tab:hover {
-    background-color: var(--leaf-light);
+    background-color: var(--card-muted);
 }
 
+/* The active tab joins the front card: same ivory, no seam, and it sticks out further. */
 #hud-root .drawer-tab--selected,
 #hud-root .drawer-tab--selected:hover {
-    background-color: var(--palette-eucalyptus-green);
+    width: 52px;
+    background-color: var(--palette-paper);
+    border-color: var(--card-edge);
 }
 
 #hud-root .drawer-tab--selected .glyph {
-    --glyph-color: rgb(255, 255, 255);
+    --glyph-color: var(--palette-primary);
 }
 
 #hud-root .drawer__page {
@@ -349,46 +454,52 @@
     width: 40px;
     height: 40px;
     margin-bottom: 8px;
-    --glyph-color: var(--palette-muted-lavender-grey);
+    --glyph-color: var(--locked-ink);
 }
 
 #hud-root .drawer__empty {
-    color: var(--ink-soft);
-    font-size: 14px;
-    -unity-font-style: italic;
+    color: var(--card-ink-soft);
+    font-size: 15px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
     margin: 2px 2px 6px 2px;
     white-space: normal;
 }
 
+/* ---------- Stock cards ---------- */
+
+/* A catalogue entry: the species, then a stock card per way to buy it. */
 #hud-root .buy-row {
-    background-color: var(--paper-solid);
-    border-radius: 10px;
+    background-color: var(--card-light);
+    border-radius: 4px;
     border-width: 1px;
-    border-color: var(--paper-edge);
-    padding: 6px 8px 8px 8px;
-    margin-bottom: 6px;
+    border-color: var(--card-edge);
+    padding: 8px 10px 10px 10px;
+    margin-bottom: 8px;
 }
 
 #hud-root .buy-row__header {
     flex-direction: row;
     align-items: center;
-    margin-bottom: 4px;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    border-bottom-width: 1px;
+    border-color: var(--rule-soft);
 }
 
 #hud-root .buy-row__header .species-icon {
-    width: 32px;
-    height: 32px;
-    margin-right: 8px;
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    margin-right: 9px;
 }
 
 #hud-root .buy-row__name {
-    font-size: 15px;
-    -unity-font-style: bold;
+    font-size: 21px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/EBGaramond/EBGaramond-Medium.ttf");
     margin: 0;
     padding: 0;
 }
 
-/* The cards' side margins overhang by half a gap so the outer cards line up with the header. */
 /* Each card takes a third of the row whether the species has one, two or three, so a short row leaves space on the
    right instead of stretching its cards. The row reaches 2% past the left edge to take the first card's gap. */
 #hud-root .buy-row__cards {
@@ -402,26 +513,29 @@
     width: 31.333%;
     align-items: center;
     margin: 0 0 0 2%;
-    padding: 6px 4px;
-    border-radius: 8px;
-    background-color: var(--leaf-light);
+    padding: 7px 4px 6px 4px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-bottom-width: 3px;
+    border-color: var(--card-edge);
+    background-color: var(--palette-paper);
 }
 
 #hud-root .buy-card__icon {
-    width: 26px;
-    height: 26px;
-    --glyph-color: var(--palette-eucalyptus-green);
+    width: 30px;
+    height: 30px;
+    --glyph-color: var(--palette-primary);
 }
 
 #hud-root .buy-card__kind {
-    font-size: 12px;
-    margin: 2px 0 0 0;
+    font-size: 14px;
+    margin: 3px 0 0 0;
     padding: 0;
 }
 
 #hud-root .buy-card__price {
-    font-size: 13px;
-    -unity-font-style: bold;
+    font-size: 16px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
     margin: 0;
     padding: 0;
 }
@@ -433,44 +547,52 @@
 }
 
 #hud-root .buy-card--cant-afford .buy-card__price {
-    color: var(--palette-terracotta);
+    color: var(--palette-urgent);
 }
 
+/* Not unlocked yet: a muted card with a padlock and the reason. */
 #hud-root .buy-card--locked {
-    background-color: var(--track);
+    background-color: var(--card-muted);
+    border-bottom-width: 1px;
+    padding-bottom: 8px;
 }
 
 #hud-root .buy-card--locked .buy-card__icon {
-    --glyph-color: var(--palette-muted-lavender-grey);
+    --glyph-color: var(--locked-ink);
+}
+
+#hud-root .buy-card--locked .buy-card__kind {
+    color: var(--card-ink-soft);
 }
 
 #hud-root .buy-card--locked .buy-card__price {
-    -unity-font-style: italic;
-    font-size: 11px;
-    color: var(--ink-soft);
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
+    font-size: 13px;
+    color: var(--card-ink-soft);
 }
 
-/* An order: plant, quantity, stars and price, with whether the ready trays can fill it. */
+/* ---------- Order cards: printed order forms ---------- */
+
 #hud-root .order-card {
     flex-direction: row;
     align-items: center;
-    background-color: var(--paper-solid);
-    border-radius: 10px;
+    background-color: var(--card-light);
+    border-radius: 4px;
     border-width: 1px;
-    border-color: var(--paper-edge);
-    padding: 7px 7px 7px 7px;
-    margin-bottom: 6px;
-    transition-property: border-color, background-color;
+    border-bottom-width: 3px;
+    border-color: var(--card-edge);
+    padding: 8px 6px 8px 8px;
+    margin-bottom: 8px;
+    transition-property: border-color;
     transition-duration: 0.3s;
 }
 
 #hud-root .order-card--ready {
-    border-color: var(--palette-eucalyptus-green);
-    background-color: var(--leaf-light);
+    border-color: var(--palette-primary);
 }
 
 #hud-root .order-card .species-icon {
-    margin-right: 9px;
+    margin-right: 10px;
 }
 
 #hud-root .order-card__body {
@@ -484,8 +606,8 @@
 }
 
 #hud-root .order-card__title {
-    -unity-font-style: bold;
-    font-size: 15px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/EBGaramond/EBGaramond-Medium.ttf");
+    font-size: 19px;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -493,49 +615,85 @@
 }
 
 #hud-root .order-card__price {
-    -unity-font-style: bold;
-    font-size: 15px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    font-size: 16px;
     margin: 0 0 0 8px;
     padding: 0;
 }
 
 #hud-root .order-card__status {
-    font-size: 12px;
-    color: var(--ink-soft);
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
+    font-size: 14px;
+    color: var(--card-ink-soft);
     margin: 0;
     padding: 0;
 }
 
 #hud-root .order-card--ready .order-card__status {
-    color: var(--palette-eucalyptus-green);
-    -unity-font-style: bold;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    color: var(--palette-primary);
 }
 
+/* Primary button: forest green with ivory text. */
 #hud-root .order-card__sell {
-    height: 34px;
-    min-width: 58px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    min-width: 66px;
     margin: 0 4px 0 6px;
-    border-radius: 9px;
-    border-width: 0;
-    background-color: var(--palette-eucalyptus-green);
-    color: rgb(255, 255, 255);
-    -unity-font-style: bold;
-    font-size: 14px;
+    padding: 0 10px;
+    border-radius: 5px;
+    border-bottom-width: 2px;
+    border-color: var(--primary-edge);
+    background-color: var(--palette-primary);
 }
 
+#hud-root .order-card__sell:hover {
+    background-color: var(--primary-hover);
+}
+
+#hud-root .order-card__sell-label {
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    font-size: 15px;
+    color: var(--palette-paper);
+    margin: 0;
+    padding: 0;
+}
+
+#hud-root .order-card__sell-lock {
+    display: none;
+    width: 14px;
+    height: 14px;
+    margin-right: 5px;
+}
+
+/* Disabled: a muted card surface with a padlock and readable ink; the status line says what's missing. */
 #hud-root .order-card__sell:disabled {
     opacity: 1;
-    background-color: var(--track);
-    color: var(--ink-soft);
+    background-color: var(--card-muted);
+    border-width: 1px;
+    border-color: var(--card-edge);
+}
+
+#hud-root .order-card__sell:disabled .order-card__sell-label {
+    opacity: 1;
+    color: var(--card-ink-soft);
+}
+
+#hud-root .order-card__sell:disabled .order-card__sell-lock {
+    display: flex;
+    opacity: 1;
+    --glyph-color: var(--locked-ink);
 }
 
 #hud-root .order-card__bin {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     margin: 0;
     padding: 0;
     border-width: 0;
-    border-radius: 13px;
+    border-radius: 14px;
     background-color: rgba(0, 0, 0, 0);
     align-items: center;
     justify-content: center;
@@ -544,7 +702,7 @@
 #hud-root .order-card__bin .glyph {
     width: 14px;
     height: 14px;
-    --glyph-color: var(--ink-soft);
+    --glyph-color: var(--card-ink-soft);
 }
 
 #hud-root .order-list {
@@ -560,8 +718,8 @@
     height: 16px;
     border-radius: 8px;
     border-width: 2px;
-    border-color: var(--paper-solid);
-    background-color: var(--palette-terracotta);
+    border-color: var(--palette-paper);
+    background-color: var(--palette-attention);
 }
 
 /* ---------- Bubbles over slots ---------- */
@@ -582,13 +740,15 @@
     transform-origin: 50% 100%;
 }
 
+/* A cream centre with a ring that says what kind of need it is: green for something ready,
+   copper for care the tray wants, brick red (and thicker) for urgent. */
 #hud-root .bubble__circle {
     width: 36px;
     height: 36px;
     border-radius: 18px;
     border-width: 3px;
-    border-color: var(--palette-terracotta);
-    background-color: var(--paper-solid);
+    border-color: var(--palette-attention);
+    background-color: var(--palette-paper);
     align-items: center;
     justify-content: center;
 }
@@ -597,7 +757,7 @@
     width: 12px;
     height: 8px;
     margin-top: -1px;
-    border-color: var(--palette-terracotta);
+    border-color: var(--palette-attention);
 }
 
 #hud-root .bubble .glyph {
@@ -605,23 +765,51 @@
     height: 20px;
 }
 
-/* The ring says "needs you"; the icon keeps the colour of what it's about. */
-#hud-root .bubble--readytosell .glyph { --glyph-color: rgb(226, 169, 59); }
-#hud-root .bubble--readytopoton .glyph { --glyph-color: rgb(212, 124, 84); }
-#hud-root .bubble--cuttingsready .glyph { --glyph-color: rgb(94, 156, 90); }
+#hud-root .bubble__mark {
+    display: none;
+    position: absolute;
+    top: -7px;
+    right: -9px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--palette-paper);
+    background-color: var(--palette-urgent);
+    color: var(--palette-paper);
+    font-size: 12px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    -unity-text-align: middle-center;
+}
+
+#hud-root .bubble--readytosell .bubble__circle,
+#hud-root .bubble--readytopoton .bubble__circle,
+#hud-root .bubble--cuttingsready .bubble__circle,
+#hud-root .bubble--order-ready .bubble__circle { border-color: var(--palette-primary); }
+#hud-root .bubble--readytosell .bubble__tail,
+#hud-root .bubble--readytopoton .bubble__tail,
+#hud-root .bubble--cuttingsready .bubble__tail,
+#hud-root .bubble--order-ready .bubble__tail { border-color: var(--palette-primary); }
+
+#hud-root .bubble--dry .bubble__circle { border-width: 4px; border-color: var(--palette-urgent); }
+#hud-root .bubble--dry .bubble__tail { border-color: var(--palette-urgent); }
+#hud-root .bubble--dry .bubble__mark { display: flex; }
+
+/* The icon keeps the colour of what it's about. */
+#hud-root .bubble--readytosell .glyph { --glyph-color: var(--brass-ink); }
+#hud-root .bubble--order-ready .glyph { --glyph-color: var(--brass-ink); }
+#hud-root .bubble--readytopoton .glyph { --glyph-color: var(--palette-attention); }
+#hud-root .bubble--cuttingsready .glyph { --glyph-color: var(--palette-primary); }
 #hud-root .bubble--thirsty .glyph { --glyph-color: var(--palette-soft-slate-blue); }
 #hud-root .bubble--dry .glyph { --glyph-color: var(--palette-soft-slate-blue); }
 #hud-root .bubble--toocold .glyph { --glyph-color: var(--palette-soft-slate-blue); }
-#hud-root .bubble--toohot .glyph { --glyph-color: rgb(212, 124, 84); }
-
-/* Over the order board: good news, so the ring is green rather than "needs you" terracotta. */
-#hud-root .bubble--order-ready .bubble__circle { border-color: var(--palette-eucalyptus-green); }
-#hud-root .bubble--order-ready .bubble__tail { border-color: var(--palette-eucalyptus-green); }
-#hud-root .bubble--order-ready .glyph { --glyph-color: rgb(226, 169, 59); }
+#hud-root .bubble--toohot .glyph { --glyph-color: var(--palette-urgent); }
 
 /* ---------- Drawer buttons ---------- */
 
-/* Stacked in the bottom left, big enough for a thumb. */
+/* Stacked in the bottom left, big enough for a thumb: secondary ivory cards with a manila edge. */
 #hud-root .drawer-buttons {
     flex-shrink: 0;
     flex-direction: column;
@@ -632,30 +820,31 @@
     width: 72px;
     height: 72px;
     margin-top: 8px;
-    border-radius: 18px;
+    border-radius: 6px;
     border-width: 1px;
-    border-color: var(--paper-edge);
-    background-color: var(--paper);
+    border-bottom-width: 4px;
+    border-color: var(--card-edge);
+    background-color: var(--palette-paper);
     align-items: center;
     justify-content: center;
 }
 
-#hud-root .drawer-button .glyph {
-    width: 48px;
-    height: 48px;
+#hud-root .drawer-button:hover {
+    background-color: var(--card-light);
 }
 
-#hud-root .drawer-button--buy .glyph { --glyph-color: var(--palette-tender-spring-shoot); }
-#hud-root .drawer-button--sell .glyph { --glyph-color: var(--palette-eucalyptus-green); }
+#hud-root .drawer-button .glyph {
+    width: 46px;
+    height: 46px;
+    --glyph-color: var(--palette-primary);
+}
 
 /* Open: a quiet close chevron rather than the drawer's own icon. */
 #hud-root .drawer-button--open .glyph {
     width: 30px;
     height: 30px;
-    --glyph-color: var(--ink-soft);
+    --glyph-color: var(--card-ink-soft);
 }
-
-#hud-root .glyph--sell { --glyph-color: var(--palette-eucalyptus-green); }
 
 /* ---------- Toast ---------- */
 
@@ -663,11 +852,11 @@
     position: absolute;
     bottom: 40px;
     align-self: center;
-    background-color: rgba(47, 74, 58, 0.92);
-    color: rgb(255, 255, 255);
-    font-size: 15px;
-    padding: 8px 16px;
-    border-radius: 18px;
+    background-color: rgba(35, 63, 52, 0.94);
+    color: var(--palette-paper);
+    font-size: 16px;
+    padding: 8px 18px;
+    border-radius: 4px;
     opacity: 0;
     translate: 0 8px;
     transition-property: opacity, translate;
@@ -677,43 +866,6 @@
 #hud-root .toast--visible {
     opacity: 1;
     translate: 0 0;
-}
-
-/* ---------- Record card ---------- */
-/* Heritage Glasshouse stationery: ivory cardstock with a shallow manila edge, ink text, fine printed green rules.
-   Headings are EB Garamond; everything functional is Lato. Each weight is its own font file, so font-style stays normal. */
-
-#hud-root .record-card {
-    background-color: var(--palette-paper);
-    color: var(--palette-ink);
-    border-radius: 4px;
-    border-width: 1px;
-    border-bottom-width: 4px;
-    border-color: var(--card-edge);
-    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Regular.ttf");
-    -unity-font-style: normal;
-}
-
-#hud-root .record-card__title {
-    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/EBGaramond/EBGaramond-Medium.ttf");
-    -unity-font-style: normal;
-    color: var(--palette-ink);
-}
-
-#hud-root .record-card__rule {
-    height: 1px;
-    flex-shrink: 0;
-    background-color: var(--palette-primary);
-    margin: 8px 0;
-}
-
-/* Two hairlines under a heading, as on a printed nursery card. */
-#hud-root .record-card__rule--double {
-    height: 4px;
-    background-color: rgba(0, 0, 0, 0);
-    border-top-width: 1px;
-    border-bottom-width: 1px;
-    border-color: var(--palette-primary);
 }
 
 /* ---------- Plant status popup ---------- */
@@ -747,7 +899,6 @@
 
 #hud-root .plant-status__line {
     -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
-    -unity-font-style: normal;
     font-size: 14px;
     color: var(--card-ink-soft);
     margin: 1px 0 0 0;
@@ -757,14 +908,6 @@
 
 #hud-root .plant-status__stars {
     margin: 5px 0 0 6px;
-}
-
-#hud-root .plant-status .star {
-    --glyph-color: var(--card-star-unlit);
-}
-
-#hud-root .plant-status .star--lit {
-    --glyph-color: var(--palette-reward);
 }
 
 /* As tall as the two bars they stand in for, side by side: age on the left, water on the right. */
@@ -843,40 +986,7 @@
     --glyph-color: var(--card-ink-faint);
 }
 
-#hud-root .glyph--water { --glyph-color: var(--palette-soft-slate-blue); }
-
-#hud-root .action-button {
-    flex-direction: row;
-    align-items: center;
-    height: 30px;
-    padding: 0 10px 0 7px;
-    margin: 6px 5px 0 0;
-    border-radius: 8px;
-    background-color: var(--leaf-light);
-    font-size: 13px;
-    -unity-font-style: bold;
-}
-
-#hud-root .action-button:hover {
-    background-color: rgb(207, 228, 192);
-}
-
-#hud-root .action-button:disabled {
-    opacity: 0.45;
-}
-
-#hud-root .action-button .glyph {
-    width: 16px;
-    height: 16px;
-    margin-right: 5px;
-}
-
-#hud-root .action-button Label {
-    margin: 0;
-    padding: 0;
-}
-
-/* ---------- Dragged action ---------- */
+/* ---------- Dragged action or stock ---------- */
 
 #hud-root .drag-layer {
     position: absolute;
@@ -886,18 +996,24 @@
     bottom: 0;
 }
 
-/* Centred on the pointer, a little lifted so a finger doesn't hide it. */
+/* Centred on the pointer, a little lifted so a finger doesn't hide it. An ivory disc with a green ring keeps the icon
+   readable over busy planting; the icon takes the colour class of what is being dragged. */
 #hud-root .drag-ghost {
     position: absolute;
-    width: 44px;
-    height: 44px;
+    width: 64px;
+    height: 64px;
+    padding: 11px;
+    border-radius: 32px;
+    border-width: 2px;
+    border-color: var(--palette-primary);
+    background-color: rgba(244, 235, 221, 0.92);
     translate: -50% -80%;
 }
 
 /* ---------- Portrait (phones held upright) ---------- */
 /* The panel scales by height, so portrait gives a narrow ~405 x 720 canvas: stack everything in one column. */
 
-/* Portrait: the status bar spans the top, so the drawers start below it. */
+/* Portrait: the ledger spans the top, so the drawers start below it. */
 #hud-root.portrait .top-bar {
     position: relative;
     flex-shrink: 0;
@@ -908,20 +1024,27 @@
     display: none;
 }
 
-#hud-root.portrait .nursery-status {
+/* Too narrow for the rules: the entries spread out across the strip instead. */
+#hud-root.portrait .ledger {
     flex-grow: 1;
     flex-wrap: wrap;
     justify-content: space-between;
     padding: 4px 10px 4px 4px;
 }
 
+#hud-root.portrait .ledger__rule {
+    display: none;
+}
+
 #hud-root.portrait .speed-button {
     width: 34px;
     height: 34px;
+    margin: 0 1px;
 }
 
-#hud-root.portrait .calendar {
-    margin-left: 4px;
+#hud-root.portrait .speed-button .glyph {
+    width: 16px;
+    height: 16px;
 }
 
 #hud-root.portrait .calendar__season {
@@ -931,11 +1054,7 @@
 }
 
 #hud-root.portrait .calendar__week {
-    width: 84px;
-}
-
-#hud-root.portrait .stat {
-    margin-left: 8px;
+    width: 80px;
 }
 
 #hud-root.portrait .stat__value {
@@ -943,7 +1062,7 @@
 }
 
 #hud-root.portrait .stat__value--small {
-    font-size: 12px;
+    font-size: 14px;
 }
 
 #hud-root.portrait .stat__icon {
@@ -953,12 +1072,12 @@
 }
 
 #hud-root.portrait .calendar__label {
-    font-size: 11px;
+    font-size: 14px;
 }
 
 #hud-root.portrait .glyph--money {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
 }
 
 #hud-root.portrait .middle {
@@ -970,33 +1089,104 @@
     flex-grow: 1;
     flex-shrink: 1;
     margin-left: 6px;
-    padding: 8px 4px 4px 8px;
+}
+
+#hud-root.portrait .drawer__body {
+    padding: 10px 8px 8px 10px;
+}
+
+#hud-root.portrait .drawer__title {
+    font-size: 24px;
 }
 
 #hud-root.portrait .drawer-tab {
     width: 40px;
-    height: 40px;
+    height: 48px;
+}
+
+#hud-root.portrait .drawer-tab--selected {
+    width: 45px;
 }
 
 #hud-root.portrait .drawer-button {
     width: 60px;
     height: 60px;
     margin-top: 6px;
-    border-radius: 15px;
 }
 
 #hud-root.portrait .drawer-button .glyph {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
 }
 
+/* Compact in portrait, so it covers well under half the width beside the tray: smaller gauges and type, tiles kept at 48. */
 #hud-root.portrait .plant-status {
-    width: 214px;
-    padding: 10px 12px;
+    width: 172px;
+    padding: 8px 8px 8px 8px;
 }
 
 #hud-root.portrait .plant-status__title {
-    font-size: 20px;
+    font-size: 18px;
+}
+
+#hud-root.portrait .plant-status__line {
+    font-size: 12px;
+}
+
+#hud-root.portrait .plant-status__stars {
+    margin: 3px 0 0 4px;
+}
+
+#hud-root.portrait .plant-status .star {
+    width: 12px;
+    height: 12px;
+}
+
+#hud-root.portrait .plant-status .record-card__rule {
+    margin: 6px 0;
+}
+
+#hud-root.portrait .plant-status__readings {
+    height: 44px;
+    margin-bottom: 4px;
+}
+
+#hud-root.portrait .plant-status__reading {
+    width: 44px;
+    height: 44px;
+}
+
+#hud-root.portrait .plant-status__light {
+    height: 22px;
+    margin-bottom: 4px;
+}
+
+#hud-root.portrait .plant-status__sun {
+    width: 14px;
+    height: 14px;
+    margin-right: 5px;
+}
+
+#hud-root.portrait .plant-status__lozenges {
+    height: 22px;
+}
+
+#hud-root.portrait .plant-status__temperature {
+    height: 13px;
+}
+
+/* The row reaches past the card's padding by one gap, so three tiles and their gaps fit. */
+#hud-root.portrait .slot-actions {
+    margin-right: -6px;
+}
+
+#hud-root.portrait .action-icon {
+    margin-right: 5px;
+}
+
+#hud-root.portrait .plant-status .action-icon .glyph {
+    width: 26px;
+    height: 26px;
 }
 
 /* Portrait beds are small; full-size bubbles would hide the tray behind them. */
@@ -1007,6 +1197,10 @@
     border-width: 2px;
 }
 
+#hud-root.portrait .bubble--dry .bubble__circle {
+    border-width: 3px;
+}
+
 #hud-root.portrait .bubble__tail {
     width: 8px;
     height: 6px;
@@ -1015,6 +1209,22 @@
 #hud-root.portrait .bubble .glyph {
     width: 13px;
     height: 13px;
+}
+
+#hud-root.portrait .bubble__mark {
+    top: -6px;
+    right: -8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    font-size: 9px;
+}
+
+#hud-root.portrait .drag-ghost {
+    width: 56px;
+    height: 56px;
+    padding: 10px;
+    border-radius: 28px;
 }
 
 /* Above the drawer buttons, which take the bottom left. */

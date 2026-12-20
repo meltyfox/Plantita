@@ -7,12 +7,13 @@
 
             <ui:VisualElement name="top-bar" class="top-bar" picking-mode="Ignore">
                 <ui:VisualElement class="top-bar__spacer" picking-mode="Ignore" />
-                <ui:VisualElement name="nursery-status" class="nursery-status panel">
+                <ui:VisualElement name="nursery-status" class="nursery-status ledger">
                     <ui:VisualElement class="controls">
                         <ui:Button name="speed-pause" focusable="false" class="speed-button" tooltip="Pause (Space)"><hud:GlyphIcon glyph="Pause" /></ui:Button>
                         <ui:Button name="speed-normal" focusable="false" class="speed-button" tooltip="Normal speed (1)"><hud:GlyphIcon glyph="Play" /></ui:Button>
                         <ui:Button name="speed-fast" focusable="false" class="speed-button" tooltip="Fast (3)"><hud:GlyphIcon glyph="Fast" /></ui:Button>
                     </ui:VisualElement>
+                    <ui:VisualElement class="ledger__rule" picking-mode="Ignore" />
                     <ui:VisualElement class="calendar">
                         <hud:GlyphIcon name="season-icon" glyph="Blossom" class="calendar__season season--spring" />
                         <ui:VisualElement class="calendar__week">
@@ -24,6 +25,7 @@
                             <ui:VisualElement name="week-bar" class="week-bar" />
                         </ui:VisualElement>
                     </ui:VisualElement>
+                    <ui:VisualElement class="ledger__rule" picking-mode="Ignore" />
                     <ui:VisualElement class="stat" tooltip="Money">
                         <hud:GlyphIcon glyph="Pound" class="stat__icon glyph--money" />
                         <ui:Label name="money" class="stat__value">
@@ -32,7 +34,8 @@
                             </Bindings>
                         </ui:Label>
                     </ui:VisualElement>
-                    <ui:VisualElement class="stat stat--weather" tooltip="Outside temperature">
+                    <ui:VisualElement class="ledger__rule" picking-mode="Ignore" />
+                    <ui:VisualElement class="stat" tooltip="Outside temperature">
                         <hud:GlyphIcon glyph="Thermometer" class="stat__icon glyph--thermometer" />
                         <ui:Label name="outside-temperature" class="stat__value stat__value--small">
                             <Bindings>
@@ -48,12 +51,16 @@
                     <ui:Button name="buy-button" focusable="false" class="drawer-button drawer-button--buy" tooltip="Buy"><hud:GlyphIcon glyph="BuyStock" /></ui:Button>
                     <ui:Button name="sell-button" focusable="false" class="drawer-button drawer-button--sell" tooltip="Sell"><hud:GlyphIcon glyph="PlantForSale" /><ui:VisualElement name="sell-badge" class="badge hidden" picking-mode="Ignore" /></ui:Button>
                 </ui:VisualElement>
-                <ui:VisualElement name="buy-drawer" class="drawer panel hidden">
-                    <ui:VisualElement class="drawer__body">
-                        <ui:Label name="buy-title" class="drawer__title" />
-                        <ui:ScrollView name="buy-plants" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page" />
-                        <ui:VisualElement name="buy-equipment" class="drawer__page">
-                            <ui:Label name="equipment-empty" text="Nothing to buy yet" class="drawer__empty" />
+                <ui:VisualElement name="buy-drawer" class="drawer hidden">
+                    <ui:VisualElement class="drawer__folder">
+                        <ui:VisualElement class="drawer__sheet" picking-mode="Ignore" />
+                        <ui:VisualElement class="drawer__body record-card">
+                            <ui:Label name="buy-title" class="record-card__title drawer__title" />
+                            <ui:VisualElement class="record-card__rule drawer__rule" picking-mode="Ignore" />
+                            <ui:ScrollView name="buy-plants" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page" />
+                            <ui:VisualElement name="buy-equipment" class="drawer__page">
+                                <ui:Label name="equipment-empty" text="Nothing to buy yet" class="drawer__empty" />
+                            </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="drawer__tabs">
@@ -61,20 +68,24 @@
                         <ui:Button name="buy-tab-equipment" focusable="false" class="drawer-tab" tooltip="Equipment"><hud:GlyphIcon glyph="ForkAndTrowel" /></ui:Button>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement name="sell-drawer" class="drawer panel hidden">
-                    <ui:VisualElement class="drawer__body">
-                        <ui:Label name="sell-title" class="drawer__title" />
-                        <ui:ScrollView name="sell-supermarkets" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
-                            <ui:VisualElement class="order-list" />
-                            <ui:Label text="New orders arrive on Monday" class="drawer__empty" />
-                        </ui:ScrollView>
-                        <ui:ScrollView name="sell-local" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
-                            <ui:VisualElement class="order-list" />
-                            <ui:Label text="New orders arrive on Monday" class="drawer__empty" />
-                        </ui:ScrollView>
-                        <ui:VisualElement name="sell-my-shop" class="drawer__page drawer__page--locked">
-                            <hud:GlyphIcon glyph="Lock" class="drawer__lock" />
-                            <ui:Label text="Your own shop opens later" class="drawer__empty" />
+                <ui:VisualElement name="sell-drawer" class="drawer hidden">
+                    <ui:VisualElement class="drawer__folder">
+                        <ui:VisualElement class="drawer__sheet" picking-mode="Ignore" />
+                        <ui:VisualElement class="drawer__body record-card">
+                            <ui:Label name="sell-title" class="record-card__title drawer__title" />
+                            <ui:VisualElement class="record-card__rule drawer__rule" picking-mode="Ignore" />
+                            <ui:ScrollView name="sell-supermarkets" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
+                                <ui:VisualElement class="order-list" />
+                                <ui:Label text="New orders arrive on Monday" class="drawer__empty" />
+                            </ui:ScrollView>
+                            <ui:ScrollView name="sell-local" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
+                                <ui:VisualElement class="order-list" />
+                                <ui:Label text="New orders arrive on Monday" class="drawer__empty" />
+                            </ui:ScrollView>
+                            <ui:VisualElement name="sell-my-shop" class="drawer__page drawer__page--locked">
+                                <hud:GlyphIcon glyph="Lock" class="drawer__lock" />
+                                <ui:Label text="Your own shop opens later" class="drawer__empty" />
+                            </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="drawer__tabs">

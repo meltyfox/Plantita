@@ -8,6 +8,7 @@ namespace Plantita.Game.Hud.Orders
     /// <summary>
     /// One order on the board: the plant, how many, the minimum stars and what it pays, with whether the ready trays
     /// can fill it. Sell fills it in one go and only lights up once they can; the bin takes it off the board.
+    /// Styled as a printed order form.
     /// </summary>
     public sealed class OrderCardView
     {
@@ -61,8 +62,15 @@ namespace Plantita.Game.Hud.Orders
             body.Add(status);
             Element.Add(body);
 
-            SellButton = new Button(() => sell(Order)) { name = "sell", text = "Sell", focusable = false };
+            // A padlock beside the label while the order can't be filled yet; the status line gives the reason.
+            SellButton = new Button(() => sell(Order)) { name = "sell", focusable = false };
             SellButton.AddToClassList("order-card__sell");
+            var sellLock = new GlyphIcon { Glyph = Glyph.Lock, pickingMode = PickingMode.Ignore };
+            sellLock.AddToClassList("order-card__sell-lock");
+            SellButton.Add(sellLock);
+            var sellLabel = new Label("Sell") { pickingMode = PickingMode.Ignore };
+            sellLabel.AddToClassList("order-card__sell-label");
+            SellButton.Add(sellLabel);
             Element.Add(SellButton);
 
             BinButton = new Button(() => bin(Order)) { name = "bin", focusable = false, tooltip = "Bin this order" };

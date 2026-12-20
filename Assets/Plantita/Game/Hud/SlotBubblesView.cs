@@ -44,6 +44,10 @@ namespace Plantita.Game.Hud
                 circle.AddToClassList("bubble__circle");
                 var icon = new GlyphIcon();
                 circle.Add(icon);
+                // An exclamation mark that only a dry tray's bubble shows, so dry reads differently from thirsty without colour.
+                var mark = new Label("!") { pickingMode = PickingMode.Ignore };
+                mark.AddToClassList("bubble__mark");
+                circle.Add(mark);
                 element.Add(circle);
                 element.Add(new BubbleTail());
                 layer.Add(element);
