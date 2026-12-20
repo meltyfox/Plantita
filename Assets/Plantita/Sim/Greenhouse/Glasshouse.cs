@@ -274,6 +274,18 @@ namespace Plantita.Sim.Greenhouse
             return true;
         }
 
+        /// <summary>Places a tray of plants grown elsewhere without paying, for free plants from events.</summary>
+        public bool TryPlaceFreeGrownTray(SlotCoord coord, ISpeciesDefinition species, GrowthStage stage, int count,
+            double pastSatisfaction)
+        {
+            var slot = GetSlot(coord);
+            if (slot == null || !slot.IsFree || species == null || count < 1)
+                return false;
+
+            Place(slot, Tray.Grown(species, stage, count, growthSettings, pastSatisfaction));
+            return true;
+        }
+
         /// <summary>Places a mother plant without paying, for starter stock and free plants.</summary>
         public bool TryPlaceFreeMotherPlant(SlotCoord coord, ISpeciesDefinition species)
         {

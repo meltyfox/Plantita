@@ -177,6 +177,7 @@
                         <ui:Button name="nursery-tab-reputation" focusable="false" class="drawer-tab" tooltip="Reputation"><hud:GlyphIcon glyph="Heart" /></ui:Button>
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:VisualElement name="alert-stack" class="alert-stack" picking-mode="Ignore" />
             </ui:VisualElement>
 
             <ui:Label name="toast" class="toast" picking-mode="Ignore" />
@@ -219,6 +220,17 @@
                 <ui:VisualElement class="record-card__rule record-card__rule--double" picking-mode="Ignore" />
                 <ui:VisualElement name="promotion-lines" class="promotion__lines" />
                 <ui:Button name="promotion-close" text="Carry on" focusable="false" class="promotion__close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="event-popup" class="popup-scrim hidden">
+            <ui:VisualElement class="event-popup record-card">
+                <hud:GlyphIcon name="event-icon" class="event-popup__icon" />
+                <ui:Label name="event-title" class="record-card__title event-popup__title" />
+                <ui:VisualElement class="record-card__rule" picking-mode="Ignore" />
+                <ui:Label name="event-story" class="event-popup__story" />
+                <ui:VisualElement name="event-choices" class="event-popup__choices" />
+                <ui:Button name="event-not-now" text="Not now" focusable="false" class="event-popup__not-now" />
             </ui:VisualElement>
         </ui:VisualElement>
 

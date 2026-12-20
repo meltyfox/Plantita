@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08e7b3c54504ed6bdd8a6c4aad882bb, type: 3}
+  m_Name: EnergyPriceSpike
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Events.EventDefinition
+  id: energy-price-spike
+  displayName: "Energy price spike"
+  story: "Your energy supplier has put prices up by 40% for six weeks. Insulation, a fixed tariff or a lower heat target will soften the blow."
+  mood: 1
+  icon: 33
+  timeoutDays: 7
+  weight: 0.5
+  tier: 1
+  seasons: 0
+  cooldownWeeks: 26
+  arrivalEffects:
+    - kind: 3
+      amount: 0
+      days: 42
+      count: 1
+      species: []
+      stage: 2
+  choices: []
+  missedEffects: []

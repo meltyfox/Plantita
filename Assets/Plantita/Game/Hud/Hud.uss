@@ -1274,6 +1274,172 @@
     background-color: var(--primary-hover);
 }
 
+/* Alert stack: icon-only event cards down the right edge, newest on top, each with a timer ring. */
+#hud-root .alert-stack {
+    position: absolute;
+    top: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: center;
+}
+
+#hud-root .alert-card {
+    width: 56px;
+    height: 56px;
+    margin: 0 0 8px 0;
+    padding: 6px;
+    border-radius: 28px;
+    border-width: 1px;
+    border-color: var(--card-edge);
+    background-color: var(--palette-paper);
+    --ring-color: var(--palette-urgent);
+    transition-property: rotate, opacity, scale, background-color;
+    transition-duration: 0.12s, 0.35s, 0.35s, 0.2s;
+}
+
+#hud-root .alert-card:hover {
+    background-color: var(--card-light);
+}
+
+#hud-root .alert-card__icon {
+    flex-grow: 1;
+}
+
+#hud-root .alert-card--good .alert-card__icon { --glyph-color: var(--palette-primary); }
+#hud-root .alert-card--bad .alert-card__icon { --glyph-color: var(--palette-urgent); }
+#hud-root .alert-card--opportunity .alert-card__icon { --glyph-color: var(--palette-reward); }
+
+#hud-root .alert-card__tick {
+    display: none;
+    flex-grow: 1;
+    --glyph-color: var(--palette-paper);
+}
+
+#hud-root .alert-card--jiggle {
+    rotate: 12deg;
+}
+
+#hud-root .alert-card--done {
+    background-color: var(--palette-primary);
+}
+
+#hud-root .alert-card--done .alert-card__icon {
+    display: none;
+}
+
+#hud-root .alert-card--done .alert-card__tick {
+    display: flex;
+}
+
+#hud-root .alert-card--gone {
+    opacity: 0;
+    scale: 0.6 0.6;
+}
+
+#hud-root .alert-stack__more {
+    font-size: 15px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    padding: 2px 8px;
+    border-radius: 10px;
+    background-color: var(--palette-paper);
+    color: var(--palette-ink);
+}
+
+#hud-root.portrait .alert-card {
+    width: 44px;
+    height: 44px;
+    padding: 5px;
+    border-radius: 22px;
+    margin-bottom: 6px;
+}
+
+/* Event popup: the story and a button per choice. */
+#hud-root .event-popup {
+    width: 380px;
+    max-width: 92%;
+    align-items: stretch;
+    padding: 16px 20px 16px 20px;
+}
+
+#hud-root .event-popup__icon {
+    align-self: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 4px;
+}
+
+#hud-root .event-popup__icon--good { --glyph-color: var(--palette-primary); }
+#hud-root .event-popup__icon--bad { --glyph-color: var(--palette-urgent); }
+#hud-root .event-popup__icon--opportunity { --glyph-color: var(--palette-reward); }
+
+#hud-root .event-popup__title {
+    font-size: 24px;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .event-popup__story {
+    font-size: 15px;
+    color: var(--card-ink-soft);
+    margin: 6px 0 4px 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .event-popup__choices {
+    margin-top: 6px;
+}
+
+#hud-root .event-choice {
+    align-items: flex-start;
+    margin: 6px 0 0 0;
+    padding: 8px 12px;
+    border-radius: 5px;
+    border-bottom-width: 2px;
+    border-color: var(--primary-edge);
+    background-color: var(--palette-primary);
+}
+
+#hud-root .event-choice:hover {
+    background-color: var(--primary-hover);
+}
+
+#hud-root .event-choice:disabled {
+    opacity: 0.5;
+}
+
+#hud-root .event-choice__label {
+    font-size: 16px;
+    color: var(--palette-paper);
+    margin: 0;
+    padding: 0;
+}
+
+#hud-root .event-choice__detail {
+    font-size: 13px;
+    color: var(--palette-paper);
+    opacity: 0.85;
+    margin: 2px 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .event-popup__not-now {
+    align-self: center;
+    height: 36px;
+    min-width: 110px;
+    margin-top: 12px;
+    padding: 0 16px;
+    border-radius: 5px;
+    border-width: 1px;
+    border-color: var(--card-edge);
+    background-color: var(--palette-paper);
+    color: var(--palette-ink);
+    font-size: 15px;
+}
+
 /* Locked by tier: a muted card with a padlock and the tier it needs. */
 #hud-root .buy-card--tier-locked .buy-card__icon {
     --glyph-color: var(--locked-ink);

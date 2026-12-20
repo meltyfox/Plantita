@@ -1,4 +1,5 @@
 using Plantita.Game.Climate;
+using Plantita.Game.Events;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Plants;
 using Plantita.Game.Progression;
@@ -28,6 +29,9 @@ namespace Plantita.Game.Economy
         [Tooltip("The nursery tiers, from Hobby Grower up. Leave empty to play with nothing gated.")]
         [SerializeField] private TierDefinition[] tiers;
 
+        [Tooltip("The events the director can put in the alert stack.")]
+        [SerializeField] private EventDefinition[] events;
+
         [Tooltip("Seeds every random stream (weather, orders, germination), so a seed gives a repeatable game.")]
         [SerializeField] private int seed = 2026;
 
@@ -36,10 +40,11 @@ namespace Plantita.Game.Economy
         public EconomySettings Settings => settings;
         public UpgradeDefinition[] Upgrades => upgrades;
         public TierDefinition[] Tiers => tiers;
+        public EventDefinition[] Events => events;
 
         private void Awake()
         {
-            Nursery = new Nursery(runner.Simulation, greenhouse.Width, greenhouse.Depth, settings, climate, catalogue, seed, upgrades, tiers);
+            Nursery = new Nursery(runner.Simulation, greenhouse.Width, greenhouse.Depth, settings, climate, catalogue, seed, upgrades, tiers, events);
             greenhouse.Bind(Nursery, runner.Simulation);
         }
     }

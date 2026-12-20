@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08e7b3c54504ed6bdd8a6c4aad882bb, type: 3}
+  m_Name: Heatwave
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Events.EventDefinition
+  id: heatwave
+  displayName: "Heatwave"
+  story: "A heatwave is coming: a week of hot days that dry trays out fast. Shading and drip lines will earn their keep."
+  mood: 1
+  icon: 5
+  timeoutDays: 7
+  weight: 1
+  tier: 1
+  seasons: 2
+  cooldownWeeks: 6
+  arrivalEffects:
+    - kind: 4
+      amount: 8
+      days: 7
+      count: 1
+      species: []
+      stage: 2
+    - kind: 5
+      amount: 1.6
+      days: 7
+      count: 1
+      species: []
+      stage: 2
+  choices: []
+  missedEffects: []

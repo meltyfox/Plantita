@@ -50,6 +50,8 @@ namespace Plantita.Game.Hud
         Person,
         Tick,
         Rosette,
+        Box,
+        Tag,
     }
 
     /// <summary>
@@ -698,6 +700,44 @@ namespace Plantita.Game.Hud
                     painter.Fill();
                     painter.fillColor = new Color(1, 1, 1, 0.5f);
                     Circle(painter, P(0.5f, 0.38f), size * 0.16f);
+                    painter.Fill();
+                    painter.fillColor = color;
+                    break;
+
+                case Glyph.Box:
+                    // A cardboard box with its flaps open: a clear-out.
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.14f, 0.42f));
+                    painter.LineTo(P(0.86f, 0.42f));
+                    painter.LineTo(P(0.86f, 0.9f));
+                    painter.LineTo(P(0.14f, 0.9f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    Triangle(painter, P(0.14f, 0.38f), P(0.48f, 0.38f), P(0.04f, 0.18f));
+                    Triangle(painter, P(0.52f, 0.38f), P(0.86f, 0.38f), P(0.96f, 0.18f));
+                    painter.fillColor = new Color(1, 1, 1, 0.5f);
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.4f, 0.42f));
+                    painter.LineTo(P(0.6f, 0.42f));
+                    painter.LineTo(P(0.6f, 0.56f));
+                    painter.LineTo(P(0.4f, 0.56f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    painter.fillColor = color;
+                    break;
+
+                case Glyph.Tag:
+                    // A price tag with its string hole: a discount.
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.08f, 0.5f));
+                    painter.LineTo(P(0.36f, 0.16f));
+                    painter.LineTo(P(0.92f, 0.16f));
+                    painter.LineTo(P(0.92f, 0.84f));
+                    painter.LineTo(P(0.36f, 0.84f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    painter.fillColor = new Color(1, 1, 1, 0.6f);
+                    Circle(painter, P(0.32f, 0.5f), size * 0.07f);
                     painter.Fill();
                     painter.fillColor = color;
                     break;

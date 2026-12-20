@@ -83,6 +83,22 @@ namespace Plantita.Game.Economy
         [Tooltip("Supplier reputation lost for each week that ends overdrawn.")]
         [SerializeField, Min(0)] private int supplierReputationLostPerWeekOverdrawn = 2;
 
+        [Header("Events")]
+        [Tooltip("Chance each Monday of a new event in the alert stack.")]
+        [SerializeField, Range(0, 1)] private float eventChancePerWeek = 0.5f;
+
+        [Tooltip("Pence: below this balance, with at most one tray growing, the nursery is struggling.")]
+        [SerializeField, Min(0)] private int strugglingBalance = 5000;
+
+        [Tooltip("Multiplies the chance of free-plant events while the nursery is struggling.")]
+        [SerializeField, Min(0)] private float freePlantWeightWhenStruggling = 3;
+
+        [Tooltip("Pence: above this balance the nursery is comfortable.")]
+        [SerializeField, Min(0)] private int comfortableBalance = 300000;
+
+        [Tooltip("Multiplies the chance of bad events and opportunities while the nursery is comfortable.")]
+        [SerializeField, Min(0)] private float hardTimesWeightWhenComfortable = 2;
+
         [Header("Weekly bills")]
         [Tooltip("Pence of rent and sundries charged every week.")]
         [SerializeField, Min(0)] private int weeklyOverheads = 300;
@@ -107,14 +123,8 @@ namespace Plantita.Game.Economy
         [Tooltip("Furthest the market wanders from the base price either way, as a fraction of it.")]
         [SerializeField, Range(0, 1)] private float energyPriceMaxSwing = 0.25f;
 
-        [Tooltip("Chance each week of a supplier price rise.")]
-        [SerializeField, Range(0, 1)] private float energyShockChancePerWeek = 0.03f;
-
         [Tooltip("Multiplies the energy price during a price rise.")]
         [SerializeField, Min(1)] private float energyShockMultiplier = 1.4f;
-
-        [Tooltip("Weeks a price rise lasts.")]
-        [SerializeField, Min(1)] private int energyShockWeeks = 6;
 
         public int StartingMoney => startingMoney;
         public double DayLengthSeconds => dayLengthSeconds;
@@ -143,6 +153,11 @@ namespace Plantita.Game.Economy
         public int ReputationGainPerSupermarketOrder => reputationGainPerSupermarketOrder;
         public int ReputationGainPerLocalShopOrder => reputationGainPerLocalShopOrder;
         public int MarketPlantsPerWeek => marketPlantsPerWeek;
+        public double EventChancePerWeek => eventChancePerWeek;
+        public int StrugglingBalance => strugglingBalance;
+        public double FreePlantWeightWhenStruggling => freePlantWeightWhenStruggling;
+        public int ComfortableBalance => comfortableBalance;
+        public double HardTimesWeightWhenComfortable => hardTimesWeightWhenComfortable;
         public int ReputationGainPerMarketPlant => reputationGainPerMarketPlant;
         public int SupplierReputationPerPurchase => supplierReputationPerPurchase;
         public int SupplierReputationPerWeekPaid => supplierReputationPerWeekPaid;
@@ -155,9 +170,7 @@ namespace Plantita.Game.Economy
         public double GetBaseEnergyPrice(double yearFraction) => baseEnergyPrice.Evaluate((float)yearFraction);
         public double EnergyPriceDailyVolatility => energyPriceDailyVolatility;
         public double EnergyPriceMaxSwing => energyPriceMaxSwing;
-        public double EnergyShockChancePerWeek => energyShockChancePerWeek;
         public double EnergyShockMultiplier => energyShockMultiplier;
-        public int EnergyShockWeeks => energyShockWeeks;
 
         // Both arrays are indexed by an enum or star count, so keep exactly one entry each even if resized in the Inspector.
         private void OnValidate()

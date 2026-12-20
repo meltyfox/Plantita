@@ -8,6 +8,7 @@ using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Hud;
 using Plantita.Game.Hud.Drawers;
+using Plantita.Game.Hud.Events;
 using Plantita.Game.Hud.Ledger;
 using Plantita.Game.Hud.PlantStatus;
 using Plantita.Game.Plants;
@@ -15,6 +16,7 @@ using Plantita.Game.Sales;
 using Plantita.Game.Upgrades;
 using Plantita.Sim;
 using Plantita.Sim.Greenhouse;
+using Plantita.Sim.Events;
 using Plantita.Sim.Progression;
 using Plantita.Sim.Sales;
 using Plantita.Sim.Timing;
@@ -907,6 +909,150 @@ namespace Plantita.Tests.PlayMode
             hud.SellDrawer.Open();
             yield return null;
             Assert.That(hud.NurseryDrawer.IsOpen, Is.False, "Only one drawer is open at a time.");
+        }
+
+        private Game.Events.EventDefinition EventAsset(string id) => nurseryRunner.Events.First(e => e.Id == id);
+
+        [UnityTest]
+        public IEnumerator AlertStack_ShowsAnIconCardPerEvent_NewestOnTop_WithARingThatEmpties()
+        {
+            var donation = EventAsset("break-up-donation");
+            var boiler = EventAsset("boiler-breakdown");
+            nursery.Events.Offer(donation);
+            var newest = nursery.Events.Offer(boiler);
+            yield return null;
+
+            Assert.That(hud.AlertStack.Cards.Count, Is.EqualTo(2));
+            var top = hud.AlertStack.Cards[0];
+            Assert.That(top.Event, Is.SameAs(newest), "New cards go on top.");
+            Assert.That(top.Glyph, Is.EqualTo(boiler.Icon));
+            Assert.That(top.ShowsRing, Is.True);
+            Assert.That(top.TimeLeft, Is.EqualTo(1).Within(0.05f));
+            Assert.That(top.ClassListContains("alert-card--bad"), Is.True);
+
+            RunDays(boiler.TimeoutDays * 0.75);
+            yield return null;
+            Assert.That(top.TimeLeft, Is.EqualTo(0.25f).Within(0.05f));
+
+            hud.AlertStack.Refresh(10.1f);
+            Assert.That(top.ClassListContains(AlertCard.JiggleClass), Is.True, "Under a third left, it jiggles.");
+            hud.AlertStack.Refresh(10.6f);
+            Assert.That(top.ClassListContains(AlertCard.JiggleClass), Is.False, "Once a second, not all the time.");
+        }
+
+        [UnityTest]
+        public IEnumerator TappingAnAlertCard_OpensItsStory_Paused_AndClaimingPlacesTheTrays()
+        {
+            var clock = Runner.Simulation.Clock;
+            clock.Speed = SimSpeed.Normal;
+            var offered = nursery.Events.Offer(EventAsset("break-up-donation"));
+            yield return null;
+            var card = hud.AlertStack.CardFor(offered);
+            var empty = nursery.Glasshouse.CountEmptySlots();
+
+            Click(card);
+            yield return null;
+            Assert.That(hud.EventPopup.IsOpen, Is.True);
+            Assert.That(hud.EventPopup.TitleText, Is.EqualTo(offered.Definition.DisplayName));
+            Assert.That(hud.EventPopup.StoryText, Is.EqualTo(offered.Definition.Story));
+            Assert.That(hud.EventPopup.ChoiceButtons.Count, Is.EqualTo(offered.Definition.Choices.Count));
+            Assert.That(IsShown(hud.EventPopup.NotNowButton), Is.True);
+            Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Paused));
+
+            Click(hud.EventPopup.NotNowButton);
+            yield return null;
+            Assert.That(hud.EventPopup.IsOpen, Is.False);
+            Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Normal));
+            Assert.That(offered.IsOpen, Is.True, "Not now leaves it in the stack.");
+
+            Click(card);
+            yield return null;
+            Click(hud.EventPopup.ChoiceButtons[0]);
+            yield return null;
+
+            Assert.That(offered.State, Is.EqualTo(ActiveEventState.Chosen));
+            Assert.That(nursery.Glasshouse.CountEmptySlots(), Is.EqualTo(empty - offered.SlotsNeeded(0)));
+            Assert.That(hud.EventPopup.IsOpen, Is.False);
+            Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Normal));
+            Assert.That(card.ClassListContains(AlertCard.DoneClass), Is.True, "The card fills green with a tick.");
+
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.That(hud.AlertStack.Cards, Has.No.Member(card), "Then it fades away.");
+            Assert.That(card.parent, Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator AWarning_HasNoRing_AndOneGotItButton()
+        {
+            var offered = nursery.Events.Offer(EventAsset("frost-warning"));
+            yield return null;
+            var card = hud.AlertStack.CardFor(offered);
+            Assert.That(card.ShowsRing, Is.False);
+
+            Click(card);
+            yield return null;
+            Assert.That(hud.EventPopup.ChoiceButtons.Count, Is.EqualTo(1));
+            Assert.That(hud.EventPopup.ChoiceButtons[0].Q<Label>().text, Is.EqualTo(HudText.EventGotIt));
+            Assert.That(IsShown(hud.EventPopup.NotNowButton), Is.False);
+
+            Click(hud.EventPopup.ChoiceButtons[0]);
+            yield return null;
+            Assert.That(offered.State, Is.EqualTo(ActiveEventState.Acknowledged));
+        }
+
+        [UnityTest]
+        public IEnumerator AnEventChoice_YouCantAffordOrFit_IsGreyedOut_WithTheReason()
+        {
+            nursery.Wallet.Charge(nursery.Wallet.Money, Sim.Economy.MoneyReason.Other);
+            var boiler = nursery.Events.Offer(EventAsset("boiler-breakdown"));
+            hud.EventPopup.Open(boiler, Glyph.Boiler);
+            yield return null;
+            var repair = hud.EventPopup.ChoiceButtons[0];
+            Assert.That(repair.enabledSelf, Is.False);
+            Assert.That(repair.Q<Label>(className: "event-choice__detail").text, Does.Contain("Not enough money"));
+            Assert.That(hud.EventPopup.ChoiceButtons[1].enabledSelf, Is.True, "Going without is always possible.");
+            hud.EventPopup.Close();
+
+            foreach (var slot in nursery.Glasshouse.Slots.Where(s => s.IsFree).ToList())
+                greenhouse.Glasshouse.TryPlaceFreeTray(slot.Coord, YoungPlantSpecies, Sim.Plants.PropagationSource.Plug, 1);
+            var donation = nursery.Events.Offer(EventAsset("break-up-donation"));
+            hud.EventPopup.Open(donation, Glyph.Heart);
+            yield return null;
+            Assert.That(hud.EventPopup.ChoiceButtons[0].enabledSelf, Is.False);
+            Assert.That(hud.EventPopup.ChoiceButtons[0].Q<Label>(className: "event-choice__detail").text, Does.Contain(HudText.EventNoRoom));
+            hud.EventPopup.Close();
+        }
+
+        [UnityTest]
+        public IEnumerator AlertStack_ShowsSixCards_ThenAMoreTab()
+        {
+            var frost = EventAsset("frost-warning");
+            for (var i = 0; i < AlertStackView.MostShown + 2; i++)
+                nursery.Events.Offer(frost);
+            yield return null;
+
+            Assert.That(hud.AlertStack.Cards.Count(IsShown), Is.EqualTo(AlertStackView.MostShown));
+            Assert.That(hud.AlertStack.MoreText, Is.EqualTo("+2"));
+        }
+
+        [UnityTest]
+        public IEnumerator AlertStack_SitsAtTheRightEdge_OnScreen([Values(1920, 1080)] int width)
+        {
+            var height = width == 1920 ? 1080 : 1920;
+            yield return SimulateScreen(width, height);
+            for (var i = 0; i < AlertStackView.MostShown; i++)
+                nursery.Events.Offer(EventAsset("frost-warning"));
+            yield return null;
+            yield return null;
+
+            var panelRect = hud.Root.panel.visualTree.worldBound;
+            foreach (var card in hud.AlertStack.Cards)
+            {
+                var rect = card.worldBound;
+                Assert.That(rect.xMax, Is.LessThanOrEqualTo(panelRect.xMax + 0.5f));
+                Assert.That(rect.yMax, Is.LessThanOrEqualTo(panelRect.yMax + 0.5f));
+                Assert.That(rect.xMin, Is.GreaterThan(panelRect.width * 0.8f), "The stack runs down the right edge.");
+            }
         }
 
         [UnityTest]

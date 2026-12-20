@@ -19,9 +19,10 @@ namespace Plantita.Sim.Economy
         public static int OrderPrice(ISpeciesDefinition species, int quantity, int minStars, SalesChannel channel, IEconomySettings settings) =>
             RoundToPounds(quantity * species.BasePrice * settings.GetQualityPriceMultiplier(minStars) * settings.GetChannelPriceMultiplier(channel));
 
-        public static int TrayStockCost(ISpeciesDefinition species, PropagationSource source, int count) => source switch
+        /// <param name="plugPriceMultiplier">Multiplies the price of plugs, for a discount.</param>
+        public static int TrayStockCost(ISpeciesDefinition species, PropagationSource source, int count, double plugPriceMultiplier = 1) => source switch
         {
-            PropagationSource.Plug => RoundToPounds(species.PlugPrice * count),
+            PropagationSource.Plug => RoundToPounds(species.PlugPrice * count * Math.Max(0, plugPriceMultiplier)),
             PropagationSource.Seed => RoundToPounds(species.SeedTrayPrice),
             _ => 0,
         };

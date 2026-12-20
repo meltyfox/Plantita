@@ -44,6 +44,13 @@ namespace Plantita.Sim.Economy
 
         public bool IsTierAllowed(ISpeciesDefinition species) => species != null && (TierAllows == null || TierAllows(species.Tier));
 
+        /// <summary>Multiplies the price of plugs, for a discount. One when there isn't one.</summary>
+        public Func<double> PlugPriceMultiplier { get; set; } = () => 1;
+
+        /// <summary>What a tray of this stock costs today, discounts included.</summary>
+        public int TrayStockCost(ISpeciesDefinition species, PropagationSource source, int count) =>
+            Pricing.TrayStockCost(species, source, count, PlugPriceMultiplier());
+
         public bool IsAvailable(ISpeciesDefinition species) => species != null && catalogue.Contains(species);
 
         public StockPurchase TryBuyTrayStock(ISpeciesDefinition species, PropagationSource source, int count)
@@ -53,7 +60,7 @@ namespace Plantita.Sim.Economy
             if (!IsTierAllowed(species) || source == PropagationSource.Plug && !IsUnlocked(species, StockKind.Plug))
                 return StockPurchase.Locked;
 
-            return Pay(Pricing.TrayStockCost(species, source, count), MoneyReason.Stock);
+            return Pay(TrayStockCost(species, source, count), MoneyReason.Stock);
         }
 
         public StockPurchase TryBuyMotherPlant(ISpeciesDefinition species) =>

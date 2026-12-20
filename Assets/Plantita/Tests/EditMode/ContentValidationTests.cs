@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Plantita.Game.Economy;
+using Plantita.Game.Events;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Plants;
 using Plantita.Game.Progression;
 using Plantita.Game.Upgrades;
 using Plantita.Sim.Upgrades;
 using Plantita.Sim.Economy;
+using Plantita.Sim.Events;
 using Plantita.Sim.Plants;
 using Plantita.Sim.Progression;
 using Plantita.Sim.Sales;
@@ -90,6 +92,74 @@ namespace Plantita.Tests.EditMode
                 Assert.That(numbers, Has.Member(species.Tier), $"{species.name} needs tier {species.Tier}.");
             foreach (var upgrade in AllUpgrades())
                 Assert.That(numbers, Has.Member(upgrade.Tier), $"{upgrade.name} needs tier {upgrade.Tier}.");
+        }
+
+        private static List<EventDefinition> AllEvents() =>
+            AssetDatabase.FindAssets("t:EventDefinition", new[] { "Assets/Plantita/Content" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<EventDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+
+        [Test]
+        public void EveryEvent_HasAUniqueId_AStory_AndDoesSomething()
+        {
+            var events = AllEvents();
+            Assert.That(events, Is.Not.Empty);
+            Assert.That(events.Select(e => e.Id).Distinct().Count(), Is.EqualTo(events.Count), "Event ids must be unique.");
+
+            foreach (var definition in events)
+            {
+                Assert.That(definition.Id, Is.Not.Empty, $"{definition.name} has no id.");
+                Assert.That(definition.DisplayName, Is.Not.Empty, $"{definition.name} has no name.");
+                Assert.That(definition.Story, Is.Not.Empty, $"{definition.name} has no story.");
+                Assert.That(definition.Icon, Is.Not.EqualTo(Plantita.Game.Hud.Glyph.None), $"{definition.name} has no icon.");
+                Assert.That(definition.Weight, Is.GreaterThan(0), $"{definition.name} can never happen.");
+                Assert.That(definition.Choices.Count > 0 || definition.ArrivalEffects.Count > 0, Is.True,
+                    $"{definition.name} is a warning about nothing.");
+                foreach (var choice in definition.Choices)
+                    Assert.That(choice.Label, Is.Not.Empty, $"{definition.name} has a choice with no label.");
+            }
+        }
+
+        [Test]
+        public void EveryEventEffect_HasWhatItsKindNeeds_AndFreePlantsAreOpenAtItsTier()
+        {
+            foreach (var definition in AllEvents())
+            {
+                var effects = definition.ArrivalEffects.Concat(definition.MissedEffects)
+                    .Concat(definition.Choices.SelectMany(c => c.Effects));
+                foreach (var effect in effects)
+                {
+                    if (effect.PlacesPlants)
+                    {
+                        Assert.That(effect.Species, Is.Not.Empty, $"{definition.name} gives plants of no species.");
+                        foreach (var species in effect.Species)
+                            Assert.That(species.Tier, Is.LessThanOrEqualTo(definition.Tier),
+                                $"{definition.name} gives {species.DisplayName} before its tier.");
+                        if (effect.Kind == EventEffectKind.FreeTrays)
+                            Assert.That(effect.Stage, Is.EqualTo(GrowthStage.Liner).Or.EqualTo(GrowthStage.Finished),
+                                $"{definition.name} gives trays at a stage they can't arrive at.");
+                    }
+                    else
+                    {
+                        Assert.That(effect.Days, Is.GreaterThan(0), $"{definition.name} has a {effect.Kind} that lasts no time.");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void EveryEvent_IsInTheGreenhouseScene()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Plantita/Scenes/Greenhouse.unity",
+                UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            try
+            {
+                var runner = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<NurseryRunner>(true)).Single();
+                Assert.That(runner.Events, Is.EquivalentTo(AllEvents()));
+            }
+            finally
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+            }
         }
 
         [Test]

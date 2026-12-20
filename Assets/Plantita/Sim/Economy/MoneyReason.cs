@@ -16,5 +16,8 @@ namespace Plantita.Sim.Economy
 
         /// <summary>Weekly costs of running upgrades, such as staff wages and a fixed tariff's premium.</summary>
         UpgradeRunning,
+
+        /// <summary>Paid to answer an event, such as a boiler repair.</summary>
+        Events,
     }
 }
