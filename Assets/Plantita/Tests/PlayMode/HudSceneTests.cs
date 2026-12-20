@@ -514,6 +514,7 @@ namespace Plantita.Tests.PlayMode
             var slot = greenhouse.Glasshouse.Slots.First(s => s.IsEmpty && s.LightFactor >= 1);
             Assert.That(greenhouse.Glasshouse.TryPlaceFreeGrownTray(slot.Coord, species, Sim.Plants.GrowthStage.Finished, 4, 1), Is.True);
             var tray = slot.Tray;
+            GrowTrayWatered(tray, () => tray.IsReadyToSell);
             var view = greenhouse.GetSlotView(slot.Coord);
             Assert.That(interaction.TryTapAt(ScreenPointOf(view)), Is.True);
             yield return null;
