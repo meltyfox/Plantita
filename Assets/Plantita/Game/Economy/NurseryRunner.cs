@@ -2,6 +2,7 @@ using Plantita.Game.Climate;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Plants;
 using Plantita.Game.Timing;
+using Plantita.Game.Upgrades;
 using Plantita.Sim;
 using UnityEngine;
 
@@ -20,16 +21,20 @@ namespace Plantita.Game.Economy
         [Tooltip("Every species the supplier sells, in stock tray order.")]
         [SerializeField] private SpeciesDefinition[] catalogue;
 
+        [Tooltip("Every upgrade on sale in Buy → Equipment, in display order within each category.")]
+        [SerializeField] private UpgradeDefinition[] upgrades;
+
         [Tooltip("Seeds every random stream (weather, orders, germination), so a seed gives a repeatable game.")]
         [SerializeField] private int seed = 2026;
 
         public Nursery Nursery { get; private set; }
         public SpeciesDefinition[] Catalogue => catalogue;
         public EconomySettings Settings => settings;
+        public UpgradeDefinition[] Upgrades => upgrades;
 
         private void Awake()
         {
-            Nursery = new Nursery(runner.Simulation, greenhouse.Width, greenhouse.Depth, settings, climate, catalogue, seed);
+            Nursery = new Nursery(runner.Simulation, greenhouse.Width, greenhouse.Depth, settings, climate, catalogue, seed, upgrades);
             greenhouse.Bind(Nursery, runner.Simulation);
         }
     }

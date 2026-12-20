@@ -12,6 +12,7 @@ using Plantita.Game.Hud.Ledger;
 using Plantita.Game.Hud.PlantStatus;
 using Plantita.Game.Plants;
 using Plantita.Game.Sales;
+using Plantita.Game.Upgrades;
 using Plantita.Sim;
 using Plantita.Sim.Greenhouse;
 using Plantita.Sim.Sales;
@@ -565,13 +566,92 @@ namespace Plantita.Tests.PlayMode
             Assert.That(IsShown(buy.Page(0)), Is.False);
             Assert.That(IsShown(hud.Equipment.BenchSpaceCard), Is.True);
             Assert.That(hud.Equipment.PriceText, Is.EqualTo(HudText.Price(nursery.NextBenchSlotPrice)));
-            Assert.That(IsShown(buy.Page(1).Q<Label>("equipment-empty")), Is.False);
 
             greenhouse.Glasshouse.KeepOwnedBlock(99, 99);
             hud.Equipment.Refresh();
-            Assert.That(IsShown(hud.Equipment.BenchSpaceCard), Is.False, "Nothing left to buy once the whole bench is owned.");
-            Assert.That(buy.Page(1).Q<Label>("equipment-empty").text, Is.EqualTo("Nothing to buy yet"));
-            Assert.That(IsShown(buy.Page(1).Q<Label>("equipment-empty")), Is.True);
+            Assert.That(hud.Equipment.BenchSpaceCard.ClassListContains("buy-card--owned"), Is.True, "Marked done once the whole bench is owned.");
+            Assert.That(hud.Equipment.PriceText, Is.EqualTo(HudText.AllBenches));
+        }
+
+        private UpgradeDefinition UpgradeWith(Sim.Upgrades.UpgradeScope scope, int maxPrice = int.MaxValue) =>
+            nurseryRunner.Upgrades.First(u => u.Scope == scope && u.Price > 0 && u.Price <= maxPrice);
+
+        [UnityTest]
+        public IEnumerator Equipment_ListsEveryUpgrade_AndTappingANurseryUpgradeShowsItsBuyButton()
+        {
+            hud.BuyDrawer.Open();
+            Click(hud.BuyDrawer.TabButton(1));
+            yield return null;
+
+            foreach (var upgrade in nurseryRunner.Upgrades)
+                Assert.That(hud.Equipment.CardFor(upgrade), Is.Not.Null, $"{upgrade.DisplayName} has no card.");
+            Assert.That(hud.Equipment.ShowsDetail, Is.False);
+
+            var upgrade = UpgradeWith(Sim.Upgrades.UpgradeScope.Nursery, nursery.Wallet.Money);
+            hud.Equipment.Select(upgrade);
+            yield return null;
+            Assert.That(hud.Equipment.ShowsDetail, Is.True);
+            Assert.That(hud.Equipment.DetailText, Is.EqualTo(upgrade.Description));
+            Assert.That(hud.Equipment.DetailAction.text, Is.EqualTo(HudText.BuyUpgrade(upgrade.Price, upgrade.WeeklyCost)));
+
+            var money = nursery.Wallet.Money;
+            Click(hud.Equipment.DetailAction);
+            yield return null;
+            Assert.That(nursery.Upgrades.Owns(upgrade), Is.True);
+            Assert.That(nursery.Wallet.Money, Is.EqualTo(money - upgrade.Price));
+            Assert.That(hud.Equipment.PriceTextFor(upgrade), Is.EqualTo(HudText.Owned));
+            Assert.That(IsShown(hud.Equipment.DetailAction), Is.False, "Nothing more to do with an owned upgrade.");
+        }
+
+        [UnityTest]
+        public IEnumerator DraggingABenchUpgradeOntoASlot_FitsItToThatWholeBench_AndShowsItThere()
+        {
+            nursery.Wallet.Earn(1_000_000);
+            var upgrade = nurseryRunner.Upgrades.First(u => u.Scope == Sim.Upgrades.UpgradeScope.Bench &&
+                u.Modifiers.Any(m => m.Effect == Sim.Upgrades.UpgradeEffect.Warmth));
+            hud.BuyDrawer.Open();
+            Click(hud.BuyDrawer.TabButton(1));
+            yield return null;
+
+            var target = greenhouse.GetSlotView(new SlotCoord(2, 1));
+            var drop = new BenchUpgradeDrop(upgrade, nursery);
+            hud.TrayDrag.Begin(drop, Vector2.zero);
+            Assert.That(greenhouse.SlotViews.Count(v => v.ShowsDropOutline), Is.EqualTo(greenhouse.Width * greenhouse.Depth),
+                "Every bench without it is hinted.");
+            Assert.That(hud.TrayDrag.Drop(PanelPointOf(target)), Is.EqualTo(SlotActionResult.UpgradeFitted));
+            yield return null;
+
+            Assert.That(nursery.Upgrades.IsFitted(upgrade, 1), Is.True);
+            Assert.That(nursery.Upgrades.IsFitted(upgrade, 0), Is.False);
+            Assert.That(hud.ToastText, Is.EqualTo(HudText.UpgradeFitted(upgrade.DisplayName)));
+            for (var x = 0; x < greenhouse.Width; x++)
+            {
+                Assert.That(greenhouse.Equipment.CountOn(greenhouse.GetSlotView(new SlotCoord(x, 1))), Is.GreaterThan(0));
+                Assert.That(greenhouse.Equipment.CountOn(greenhouse.GetSlotView(new SlotCoord(x, 0))), Is.EqualTo(0));
+            }
+
+            hud.TrayDrag.Begin(new BenchUpgradeDrop(upgrade, nursery), Vector2.zero);
+            Assert.That(greenhouse.GetSlotView(new SlotCoord(0, 1)).ShowsDropOutline, Is.False, "A bench that has it isn't hinted.");
+            hud.TrayDrag.Cancel();
+        }
+
+        [UnityTest]
+        public IEnumerator EquipmentTab_FitsOnScreen_WithItsDetailShowing(
+            [Values(1920, 1080)] int width)
+        {
+            var height = width == 1080 ? 1920 : 1080;
+            yield return SimulateScreen(width, height);
+            hud.BuyDrawer.Open();
+            Click(hud.BuyDrawer.TabButton(1));
+            hud.Equipment.Select(UpgradeWith(Sim.Upgrades.UpgradeScope.Nursery));
+            yield return null;
+            yield return null;
+
+            var drawer = Q<VisualElement>("buy-drawer").worldBound;
+            var detail = Q<VisualElement>("equipment-detail").worldBound;
+            Assert.That(detail.height, Is.GreaterThan(0));
+            Assert.That(Contains(drawer, detail), Is.True, $"The detail {detail} spills out of the drawer {drawer}.");
+            Assert.That(Q<VisualElement>("equipment-list").worldBound.height, Is.GreaterThan(100), "The cards keep room to scroll.");
         }
 
         [UnityTest]

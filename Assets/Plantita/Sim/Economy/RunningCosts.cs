@@ -32,13 +32,23 @@ namespace Plantita.Sim.Economy
         /// <summary>Pence of water used so far this week, not yet billed.</summary>
         public double WaterThisWeek { get; private set; }
 
-        /// <summary>Pence a day of heating would cost at these conditions and today's energy price.</summary>
+        /// <summary>The nursery's equipment, which changes how much energy it uses. Null for none.</summary>
+        public IEnergyUse EnergyUse { get; set; }
+
+        /// <summary>
+        /// Pence a day of energy would cost at these conditions and today's price: heating the zones, less what
+        /// insulation saves, plus fitted equipment such as heat mats and grow lights.
+        /// </summary>
         public double HeatingPerDay(double outsideTemperature, double daylight)
         {
-            var kWh = 0.0;
+            var degreeSlots = 0.0;
             foreach (var zone in glasshouse.Zones)
-                kWh += zone.HeatingDegrees(outsideTemperature, daylight) * CountOwnedSlots(zone);
-            return kWh * Math.Max(0, settings.HeatLossPerDegreePerSlot) * energy.Price;
+                degreeSlots += zone.HeatingDegrees(outsideTemperature, daylight) * CountOwnedSlots(zone);
+
+            var kWh = degreeSlots * Math.Max(0, settings.HeatLossPerDegreePerSlot);
+            if (EnergyUse != null)
+                kWh = kWh * Math.Max(0, EnergyUse.HeatLossMultiplier) + EnergyUse.EquipmentEnergyPerDay(glasshouse.Slots, daylight);
+            return kWh * energy.Price;
         }
 
         /// <summary>Runs up the heating for part of a day.</summary>
@@ -48,14 +58,18 @@ namespace Plantita.Sim.Economy
                 HeatingThisWeek += HeatingPerDay(outsideTemperature, daylight) * days;
         }
 
-        /// <summary>Called at the end of each week: charges interest, heating, water and overheads, then starts a new week.</summary>
-        public void BillWeek()
+        /// <summary>
+        /// Called at the end of each week: charges interest, heating, water, overheads and the running costs of
+        /// upgrades, then starts a new week.
+        /// </summary>
+        public void BillWeek(int upgradeRunningCosts = 0)
         {
             // Interest is on what was owed through the week, before this week's bills add to it.
             wallet.Charge(Pricing.RoundToPounds(wallet.Overdraft * Math.Max(0, settings.OverdraftWeeklyInterest)), MoneyReason.Interest);
             wallet.Charge(Pricing.RoundToPounds(HeatingThisWeek), MoneyReason.Heating);
             wallet.Charge(Pricing.RoundToPounds(WaterThisWeek), MoneyReason.Water);
             wallet.Charge(Pricing.RoundToPounds(settings.WeeklyOverheads), MoneyReason.Overheads);
+            wallet.Charge(Pricing.RoundToPounds(upgradeRunningCosts), MoneyReason.UpgradeRunning);
             HeatingThisWeek = 0;
             WaterThisWeek = 0;
         }

@@ -43,6 +43,9 @@ namespace Plantita.Sim.Greenhouse
         /// <summary>Pays for stock and pots. Null makes everything free.</summary>
         public IStockSupplier Supplier { get; set; }
 
+        /// <summary>Equipment that changes each slot's conditions. Null grows everything under the plain weather.</summary>
+        public IBenchModifiers Modifiers { get; set; }
+
         /// <summary>Raised after a slot gains, loses or changes what it holds, including a tray's count changing.</summary>
         public event Action<BenchSlot> SlotContentsChanged;
 
@@ -105,12 +108,25 @@ namespace Plantita.Sim.Greenhouse
                 if (needs == null)
                     continue;
 
-                needs.Conditions = new GrowingConditions(
-                    daylight * slot.LightFactor,
-                    slot.Zone.GetTemperature(outsideTemperature, daylight),
-                    dryingRate);
+                var light = daylight * slot.LightFactor;
+                var temperature = slot.Zone.GetTemperature(outsideTemperature, daylight);
+                var drying = dryingRate;
+                if (Modifiers != null)
+                {
+                    light = Modifiers.AdjustLight(slot, light);
+                    temperature = Modifiers.AdjustTemperature(slot, temperature);
+                    drying = Modifiers.AdjustDrying(slot, drying);
+                }
+
+                needs.Conditions = new GrowingConditions(light, temperature, drying);
                 slot.Tray?.Grow(days);
                 slot.Mother?.Grow(days);
+
+                if (needs.IsDry && Modifiers != null && Modifiers.AutoWaters(slot))
+                {
+                    needs.Water();
+                    Watered?.Invoke(slot);
+                }
             }
         }
 

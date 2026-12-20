@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9534d1ba53ef4fb3a425fa6072aecce6, type: 3}
+  m_Name: Van
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Upgrades.UpgradeDefinition
+  id: van
+  displayName: Delivery van
+  description: "Reach more local shops: two more orders on the board each week."
+  category: Business
+  icon: 41
+  price: 200000
+  weeklyCost: 0
+  energyPerSlotPerDay: 0
+  tier: 2
+  scope: 0
+  modifiers:
+  - effect: 7
+    value: 2

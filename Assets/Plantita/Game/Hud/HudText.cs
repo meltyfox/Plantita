@@ -88,6 +88,8 @@ namespace Plantita.Game.Hud
             Sim.Economy.MoneyReason.Water => "Water",
             Sim.Economy.MoneyReason.Overheads => "Rent and sundries",
             Sim.Economy.MoneyReason.Interest => "Overdraft interest",
+            Sim.Economy.MoneyReason.Upgrades => "Upgrades",
+            Sim.Economy.MoneyReason.UpgradeRunning => "Wages and tariff",
             _ => "Other",
         };
 
@@ -120,6 +122,28 @@ namespace Plantita.Game.Hud
         public const string HeatingOffNote = "Heating is off: the glasshouse follows the weather.";
 
         public const string HeatingIdleNote = "The sun is keeping it warm enough today.";
+
+        /// <summary>An upgrade's price on its card: "£300", or "£4/wk" for one that only costs by the week.</summary>
+        public static string UpgradePrice(int price, int weeklyCost) =>
+            price <= 0 && weeklyCost > 0 ? $"{Price(weeklyCost)}/wk" : Price(price);
+
+        public const string Owned = "Owned";
+        public const string AllBenches = "All benches";
+
+        public static string BuyUpgrade(int price, int weeklyCost) =>
+            price <= 0 && weeklyCost > 0 ? $"Start · {Price(weeklyCost)}/wk" : $"Buy · {Price(price)}";
+
+        public const string StopUpgrade = "Stop";
+
+        public const string FitByDragging = "Hold and drag onto a bench to fit it.";
+
+        public const string BenchSpaceDetail = "One more slot on the bench. Hold and drag onto empty floor to buy it; each costs a little more than the last.";
+
+        public static string BenchesFitted(int fitted, int benches) => $"Fitted to {fitted} of {benches} benches.";
+
+        public static string UpgradeBought(string name) => $"{name} bought";
+
+        public static string UpgradeFitted(string name) => $"{name} fitted";
 
         /// <summary>Why an action didn't happen, or null for results that need no message.</summary>
         public static string Failure(SlotActionResult result, StockChoice choice) => result switch

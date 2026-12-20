@@ -148,7 +148,7 @@ namespace Plantita.Game.Hud
             buyDrawer.AddTab(root.Q<Button>("buy-tab-plants"), root.Q("buy-plants"), "Plants");
             buyDrawer.AddTab(root.Q<Button>("buy-tab-equipment"), root.Q("buy-equipment"), "Equipment");
             buyPlants = new BuyDrawerView(root.Q("buy-plants"), nurseryRunner.Catalogue, nursery, trayDrag);
-            equipment = new EquipmentView(root.Q("buy-equipment"), nursery, trayDrag);
+            equipment = new EquipmentView(root.Q("buy-equipment"), nursery, nurseryRunner.Upgrades, trayDrag);
 
             sellDrawer = new DrawerView(root.Q("sell-drawer"), root.Q<Button>("sell-button"), root.Q<Label>("sell-title"));
             sellDrawer.AddTab(root.Q<Button>("sell-tab-supermarkets"), root.Q("sell-supermarkets"), "Supermarkets");
@@ -449,15 +449,15 @@ namespace Plantita.Game.Hud
         private void OnDragStarted(ITrayDrop payload)
         {
             OpenDrawer?.HideForDrag();
-            if (payload is BenchSpaceDrop)
+            if (payload is IHintedDrop hinted)
                 foreach (var view in interaction.Greenhouse.SlotViews)
-                    if (!view.Slot.IsOwned)
+                    if (hinted.Hints(view.Slot))
                         view.ShowDropHint(palette.TenderSpringShoot);
         }
 
         private void OnDragEnded(ITrayDrop payload, BenchSlotView target, SlotActionResult? result)
         {
-            if (payload is BenchSpaceDrop)
+            if (payload is IHintedDrop)
                 foreach (var view in interaction.Greenhouse.SlotViews)
                     view.HideDropHint();
 
@@ -470,7 +470,9 @@ namespace Plantita.Game.Hud
                     drawer.Open();
             }
 
-            if (result.HasValue)
+            if (result == SlotActionResult.UpgradeFitted && payload is BenchUpgradeDrop fitted)
+                ShowToast(HudText.UpgradeFitted(fitted.Upgrade.DisplayName));
+            else if (result.HasValue)
                 ShowFailure(result.Value, payload is StockDrop stock ? stock.Choice : StockChoice.None);
         }
 

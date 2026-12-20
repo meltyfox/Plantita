@@ -12,5 +12,9 @@ namespace Plantita.Sim.Economy
         Water,
         Overheads,
         Interest,
+        Upgrades,
+
+        /// <summary>Weekly costs of running upgrades, such as staff wages and a fixed tariff's premium.</summary>
+        UpgradeRunning,
     }
 }

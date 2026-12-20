@@ -43,6 +43,9 @@ namespace Plantita.Game.Greenhouse
         public Color DropOutlineColor => dropOutline != null ? dropOutline.startColor : Color.clear;
         public bool ShowsOwned { get; private set; } = true;
 
+        /// <summary>World bounds of the compost in the tray: where fitted equipment is placed around.</summary>
+        public Bounds TrayBounds => soilRenderer.bounds;
+
         public void Bind(BenchSlot slot)
         {
             Slot = slot;

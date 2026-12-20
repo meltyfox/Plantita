@@ -6,6 +6,7 @@ using Plantita.Sim.Greenhouse;
 using Plantita.Sim.Plants;
 using Plantita.Sim.Sales;
 using Plantita.Sim.Timing;
+using Plantita.Sim.Upgrades;
 
 namespace Plantita.Sim
 {
@@ -24,7 +25,8 @@ namespace Plantita.Sim
         private readonly int startingSlots;
 
         public Nursery(Simulation simulation, int benchWidth, int benchDepth, IEconomySettings settings,
-            IClimateSettings climateSettings, IEnumerable<ISpeciesDefinition> catalogue, int seed)
+            IClimateSettings climateSettings, IEnumerable<ISpeciesDefinition> catalogue, int seed,
+            IEnumerable<IUpgradeDefinition> upgrades = null)
         {
             if (simulation == null)
                 throw new ArgumentNullException(nameof(simulation));
@@ -51,6 +53,12 @@ namespace Plantita.Sim
             Energy = new EnergyMarket(settings, Calendar, seeds.Next());
             Costs = new RunningCosts(settings, Wallet, Glasshouse, Energy);
 
+            Upgrades = new OwnedUpgrades(Wallet, upgrades);
+            Glasshouse.Modifiers = Upgrades;
+            Costs.EnergyUse = Upgrades;
+            Energy.HasFixedPrice = () => Upgrades.HasFixedEnergyPrice;
+            Orders.ExtraLocalShopOrders = () => (int)Math.Round(Upgrades.NurseryTotal(UpgradeEffect.LocalShopOrders));
+
             Glasshouse.TrayStageReached += tray => Unlocks.RecordGrown(tray.Species, tray.Stage);
             Calendar.DayStarted += OnDayStarted;
             Calendar.WeekEnded += OnWeekEnded;
@@ -72,6 +80,7 @@ namespace Plantita.Sim
         public EnergyMarket Energy { get; }
         public RunningCosts Costs { get; }
         public WeeklyLedger Ledger { get; }
+        public OwnedUpgrades Upgrades { get; }
         public Glasshouse Glasshouse { get; }
         public OrderBoard Orders { get; }
 
@@ -105,6 +114,20 @@ namespace Plantita.Sim
 
             Glasshouse.SetOwned(slot, true);
             return SlotActionResult.SlotBought;
+        }
+
+        /// <summary>Fits a bench upgrade, such as heat mats, to the bench (row of slots) this slot is on.</summary>
+        public SlotActionResult TryFitUpgrade(IUpgradeDefinition upgrade, SlotCoord coord)
+        {
+            if (Glasshouse.GetSlot(coord) == null)
+                return SlotActionResult.OutOfBounds;
+
+            return Upgrades.TryFit(upgrade, coord.Z) switch
+            {
+                UpgradePurchase.Bought => SlotActionResult.UpgradeFitted,
+                UpgradePurchase.NotEnoughMoney => SlotActionResult.NotEnoughMoney,
+                _ => SlotActionResult.NotAvailable,
+            };
         }
 
         /// <summary>Plants on ready trays that an order would take.</summary>
@@ -180,7 +203,7 @@ namespace Plantita.Sim
 
         private void OnWeekEnded(int week)
         {
-            Costs.BillWeek();
+            Costs.BillWeek(Upgrades.WeeklyCost);
             LastWeek = Ledger.Close(week);
             WeekReported?.Invoke(LastWeek);
         }

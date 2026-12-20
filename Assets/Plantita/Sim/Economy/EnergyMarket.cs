@@ -26,8 +26,14 @@ namespace Plantita.Sim.Economy
             calendar.WeekEnded += OnWeekEnded;
         }
 
-        /// <summary>Pence per kWh today, including any price rise.</summary>
-        public double Price => Math.Max(0, BasePrice * (1 + swing) * (IsPriceRise ? settings.EnergyShockMultiplier : 1));
+        /// <summary>Pence per kWh the nursery pays today: the market price, or the base price on a fixed tariff.</summary>
+        public double Price => HasFixedPrice() ? BasePrice : MarketPrice;
+
+        /// <summary>Pence per kWh on the open market today, including any price rise.</summary>
+        public double MarketPrice => Math.Max(0, BasePrice * (1 + swing) * (IsPriceRise ? settings.EnergyShockMultiplier : 1));
+
+        /// <summary>Whether the nursery is on a fixed tariff, which pays the base price whatever the market does.</summary>
+        public Func<bool> HasFixedPrice { get; set; } = () => false;
 
         /// <summary>Today's seasonal price before market swings and price rises.</summary>
         public double BasePrice => Math.Max(0, settings.GetBaseEnergyPrice(calendar.YearFraction));
