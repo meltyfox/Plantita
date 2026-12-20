@@ -20,7 +20,7 @@ Code is organised by feature, with one assembly per layer:
 | `Assets/Plantita/Tests/PlayMode` | `Plantita.Tests.PlayMode` | Smoke tests that need the player loop. |
 | `Assets/Plantita/Content` | | Data and art per feature, such as species definitions with their stage prefabs and materials. |
 | `Assets/Plantita/Scenes` | | Scenes. `Greenhouse` is the game scene (first in the build list). |
-| `Assets/ThirdParty` | | Imported CC0 asset packs, with a README per pack giving source and licence. |
+| `Assets/ThirdParty` | | Imported CC0 asset packs and OFL fonts, with a README per pack giving source and licence. |
 | `Assets/Settings` | | URP pipeline and renderer assets. |
 
 Dependencies point one way: `Game` and `Editor` depend on `Sim`, never the reverse.

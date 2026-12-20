@@ -1,4 +1,4 @@
-/* Palette: warm paper panels over the greenhouse, deep leaf-green text, terracotta for actions. */
+/* Palette: warm paper panels over the greenhouse and deep leaf-green text; record cards use the Heritage Glasshouse shades. */
 :root {
     --paper: rgba(252, 248, 239, 0.94);
     --paper-solid: rgb(252, 248, 239);
@@ -14,6 +14,15 @@
     --water: rgb(74, 155, 209);
     --sun: rgb(232, 179, 60);
     --track: rgba(47, 74, 58, 0.12);
+
+    /* Heritage Glasshouse shades derived from the palette's --palette-paper, --palette-ink and --palette-primary. */
+    --card-edge: rgb(222, 207, 184);
+    --card-muted: rgb(230, 222, 207);
+    --card-ink-soft: rgba(35, 63, 52, 0.78);
+    --card-ink-faint: rgba(35, 63, 52, 0.38);
+    --card-star-unlit: rgba(35, 63, 52, 0.18);
+    --primary-hover: rgb(66, 115, 90);
+    --primary-edge: rgb(38, 70, 54);
 }
 
 #hud-root {
@@ -670,12 +679,49 @@
     translate: 0 0;
 }
 
+/* ---------- Record card ---------- */
+/* Heritage Glasshouse stationery: ivory cardstock with a shallow manila edge, ink text, fine printed green rules.
+   Headings are EB Garamond; everything functional is Lato. Each weight is its own font file, so font-style stays normal. */
+
+#hud-root .record-card {
+    background-color: var(--palette-paper);
+    color: var(--palette-ink);
+    border-radius: 4px;
+    border-width: 1px;
+    border-bottom-width: 4px;
+    border-color: var(--card-edge);
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Regular.ttf");
+    -unity-font-style: normal;
+}
+
+#hud-root .record-card__title {
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/EBGaramond/EBGaramond-Medium.ttf");
+    -unity-font-style: normal;
+    color: var(--palette-ink);
+}
+
+#hud-root .record-card__rule {
+    height: 1px;
+    flex-shrink: 0;
+    background-color: var(--palette-primary);
+    margin: 8px 0;
+}
+
+/* Two hairlines under a heading, as on a printed nursery card. */
+#hud-root .record-card__rule--double {
+    height: 4px;
+    background-color: rgba(0, 0, 0, 0);
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-color: var(--palette-primary);
+}
+
 /* ---------- Plant status popup ---------- */
 
 #hud-root .plant-status {
     position: absolute;
-    width: 230px;
-    padding: 10px 12px;
+    width: 248px;
+    padding: 12px 14px 12px 14px;
 }
 
 #hud-root .plant-status--dragging {
@@ -685,7 +731,6 @@
 #hud-root .plant-status__header {
     flex-direction: row;
     align-items: flex-start;
-    margin-bottom: 6px;
 }
 
 #hud-root .plant-status__titles {
@@ -694,22 +739,32 @@
 }
 
 #hud-root .plant-status__title {
-    font-size: 17px;
-    -unity-font-style: bold;
-    margin: 0;
-    padding: 0;
-}
-
-#hud-root .plant-status__line {
-    font-size: 13px;
-    color: var(--ink-soft);
+    font-size: 23px;
     margin: 0;
     padding: 0;
     white-space: normal;
 }
 
+#hud-root .plant-status__line {
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
+    -unity-font-style: normal;
+    font-size: 14px;
+    color: var(--card-ink-soft);
+    margin: 1px 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
 #hud-root .plant-status__stars {
-    margin-top: 2px;
+    margin: 5px 0 0 6px;
+}
+
+#hud-root .plant-status .star {
+    --glyph-color: var(--card-star-unlit);
+}
+
+#hud-root .plant-status .star--lit {
+    --glyph-color: var(--palette-reward);
 }
 
 /* As tall as the two bars they stand in for, side by side: age on the left, water on the right. */
@@ -717,7 +772,7 @@
     flex-direction: row;
     justify-content: space-around;
     height: 56px;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
 }
 
 #hud-root .plant-status__reading {
@@ -729,13 +784,14 @@
     flex-direction: row;
     align-items: flex-end;
     height: 28px;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
 }
 
 #hud-root .plant-status__sun {
     width: 18px;
     height: 18px;
     margin-right: 8px;
+    --glyph-color: var(--palette-ink);
 }
 
 #hud-root .plant-status__lozenges {
@@ -745,7 +801,6 @@
 
 #hud-root .plant-status__temperature {
     height: 16px;
-    margin-bottom: 6px;
 }
 
 #hud-root .slot-actions {
@@ -754,27 +809,38 @@
     align-items: center;
 }
 
+/* Primary controls: forest-green fill with an ivory glyph. */
 #hud-root .action-icon {
     width: 48px;
     height: 48px;
     margin-right: 8px;
-    border-radius: 12px;
-    background-color: var(--leaf-light);
+    border-radius: 6px;
+    border-bottom-width: 2px;
+    border-color: var(--primary-edge);
+    background-color: var(--palette-primary);
     align-items: center;
     justify-content: center;
 }
 
 #hud-root .action-icon:hover {
-    background-color: rgb(207, 228, 192);
+    background-color: var(--primary-hover);
 }
 
-#hud-root .action-icon .glyph {
+#hud-root .plant-status .action-icon .glyph {
     width: 30px;
     height: 30px;
+    --glyph-color: var(--palette-paper);
 }
 
-#hud-root .action-icon--disabled {
-    opacity: 0.4;
+/* Unavailable: a muted card surface with a faint ink glyph, so the tool is still recognisable. */
+#hud-root .action-icon--disabled,
+#hud-root .action-icon--disabled:hover {
+    background-color: var(--card-muted);
+    border-color: var(--card-edge);
+}
+
+#hud-root .plant-status .action-icon--disabled .glyph {
+    --glyph-color: var(--card-ink-faint);
 }
 
 #hud-root .glyph--water { --glyph-color: var(--palette-soft-slate-blue); }
@@ -925,8 +991,12 @@
 }
 
 #hud-root.portrait .plant-status {
-    width: 200px;
-    padding: 8px 10px;
+    width: 214px;
+    padding: 10px 12px;
+}
+
+#hud-root.portrait .plant-status__title {
+    font-size: 20px;
 }
 
 /* Portrait beds are small; full-size bubbles would hide the tray behind them. */

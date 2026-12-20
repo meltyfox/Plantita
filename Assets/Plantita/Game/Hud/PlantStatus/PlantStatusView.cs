@@ -43,10 +43,13 @@ namespace Plantita.Game.Hud.PlantStatus
             Light = element.Q<LightLozenges>("light-lozenges");
             Temperature = element.Q<TemperatureTrack>("temperature-track");
 
+            // Printed in the record card's inks: forest green for a good reading, copper for too much, brick red when dry.
             Water.FillColor = palette.SoftSlateBlue;
-            Light.HeartColor = palette.EucalyptusGreen;
+            Light.HeartColor = palette.Primary;
+            Light.EmptyColor = WithAlpha(palette.Ink, 0.14f);
             Temperature.ColdColor = palette.MutedLavenderGrey;
-            Temperature.HotColor = palette.Terracotta;
+            Temperature.HotColor = palette.Attention;
+            Temperature.TickColor = palette.Ink;
         }
 
         public VisualElement Element { get; }
@@ -120,12 +123,12 @@ namespace Plantita.Game.Hud.PlantStatus
             Position();
         }
 
-        /// <summary>Colour for a growth stage: tender shoots while young, eucalyptus once finished, ochre when overgrown.</summary>
+        /// <summary>Colour for a growth stage: sage while young, glasshouse green once finished, ochre when overgrown.</summary>
         public static Color StageColor(UiPalette palette, GrowthStage stage) => stage switch
         {
-            GrowthStage.Finished => palette.EucalyptusGreen,
+            GrowthStage.Finished => palette.Primary,
             GrowthStage.Overgrown => palette.DriedOliveOchre,
-            _ => palette.TenderSpringShoot,
+            _ => palette.Secondary,
         };
 
         /// <summary>0 to 1 through rooting, young plants and finished growth; full once ready or overgrown.</summary>
@@ -161,7 +164,7 @@ namespace Plantita.Game.Hud.PlantStatus
         private void ShowWater(PlantNeeds needs)
         {
             Water.Fill = (float)needs.WaterReserve;
-            Water.OutlineColor = needs.IsDry ? palette.Terracotta : palette.SoftSlateBlue;
+            Water.OutlineColor = needs.IsDry ? palette.Urgent : palette.SoftSlateBlue;
         }
 
         private void ShowLight(ISpeciesDefinition species, double light)
@@ -171,8 +174,8 @@ namespace Plantita.Game.Hud.PlantStatus
             Light.FillColor = LightBands.Judge(species, light) switch
             {
                 LightFit.TooLittle => palette.MutedLavenderGrey,
-                LightFit.TooMuch => palette.Terracotta,
-                _ => palette.EucalyptusGreen,
+                LightFit.TooMuch => palette.Attention,
+                _ => palette.Primary,
             };
         }
 
@@ -192,6 +195,8 @@ namespace Plantita.Game.Hud.PlantStatus
             stars.style.display = count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             StarRow.Show(stars, count);
         }
+
+        private static Color WithAlpha(Color colour, float alpha) => new Color(colour.r, colour.g, colour.b, alpha);
 
         private void Position()
         {

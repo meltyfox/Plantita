@@ -99,7 +99,7 @@ namespace Plantita.Game.Hud.PlantStatus
                 _ => Glyph.Scissors,
             };
 
-            // The same colour classes as the popup's icons, so the dragged copy looks like the icon that was picked up.
+            // Coloured by what the action does, so the dragged icon stands out against the greenhouse.
             public string ColorClass => action switch
             {
                 TrayAction.Water => "glyph--water",
