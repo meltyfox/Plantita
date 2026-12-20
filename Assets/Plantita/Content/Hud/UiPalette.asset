@@ -12,6 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e109eeb413ad96f4d8f31e9602ff28a0, type: 3}
   m_Name: UiPalette
   m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Hud.UiPalette
+  paper: {r: 0.95686275, g: 0.92156863, b: 0.8666667, a: 1}
+  ink: {r: 0.13725491, g: 0.24705882, b: 0.20392157, a: 1}
+  primary: {r: 0.21960784, g: 0.3882353, b: 0.3019608, a: 1}
+  secondary: {r: 0.6509804, g: 0.7137255, b: 0.60784316, a: 1}
+  attention: {r: 0.72156864, g: 0.43529412, b: 0.32156864, a: 1}
+  coolAccent: {r: 0.40784314, g: 0.5372549, b: 0.6039216, a: 1}
+  reward: {r: 0.7490196, g: 0.59607846, b: 0.33333334, a: 1}
+  urgent: {r: 0.7294118, g: 0.28627452, b: 0.23921569, a: 1}
   mutedLavenderGrey: {r: 0.5529412, g: 0.6, b: 0.68235296, a: 1}
   eucalyptusGreen: {r: 0.32156864, g: 0.7176471, b: 0.53333336, a: 1}
   terracotta: {r: 0.8392157, g: 0.40784314, b: 0.3254902, a: 1}

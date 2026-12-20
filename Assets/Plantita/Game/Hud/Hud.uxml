@@ -88,10 +88,10 @@
             <ui:Label name="toast" class="toast" picking-mode="Ignore" />
         </ui:VisualElement>
 
-        <ui:VisualElement name="plant-status" class="plant-status panel hidden">
+        <ui:VisualElement name="plant-status" class="plant-status record-card hidden">
             <ui:VisualElement class="plant-status__header">
                 <ui:VisualElement class="plant-status__titles">
-                    <ui:Label name="plant-status-title" class="plant-status__title" />
+                    <ui:Label name="plant-status-title" class="record-card__title plant-status__title" />
                     <ui:Label name="plant-status-line" class="plant-status__line" />
                 </ui:VisualElement>
                 <ui:VisualElement name="plant-status-stars" class="stars plant-status__stars">
@@ -100,6 +100,7 @@
                     <hud:GlyphIcon glyph="Star" class="star" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement class="record-card__rule record-card__rule--double" picking-mode="Ignore" />
             <ui:VisualElement class="plant-status__readings">
                 <status:AgeLeafIcon name="age-icon" class="plant-status__reading" />
                 <status:WaterDropIcon name="water-icon" class="plant-status__reading" />
@@ -109,6 +110,7 @@
                 <status:LightLozenges name="light-lozenges" class="plant-status__lozenges" />
             </ui:VisualElement>
             <status:TemperatureTrack name="temperature-track" class="plant-status__temperature" />
+            <ui:VisualElement class="record-card__rule" picking-mode="Ignore" />
             <ui:VisualElement name="slot-actions" class="slot-actions">
                 <ui:VisualElement name="action-water" class="action-icon" tooltip="Hold and drag onto the tray to water"><hud:GlyphIcon glyph="WateringCan" class="glyph--water" /></ui:VisualElement>
                 <ui:VisualElement name="action-pot-on" class="action-icon" tooltip="Hold and drag onto the tray to pot on"><hud:GlyphIcon glyph="Pot" class="glyph--pot" /></ui:VisualElement>

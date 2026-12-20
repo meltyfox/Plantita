@@ -6,4 +6,12 @@
     --palette-tender-spring-shoot: #B7D68A;
     --palette-dried-olive-ochre: #A68A4C;
     --palette-soft-slate-blue: #5B8FB9;
+    --palette-paper: #F4EBDD;
+    --palette-ink: #233F34;
+    --palette-primary: #38634D;
+    --palette-secondary: #A6B69B;
+    --palette-attention: #B86F52;
+    --palette-cool-accent: #68899A;
+    --palette-reward: #BF9855;
+    --palette-urgent: #BA493D;
 }

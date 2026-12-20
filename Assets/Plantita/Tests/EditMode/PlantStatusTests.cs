@@ -80,14 +80,14 @@ namespace Plantita.Tests.EditMode
         }
 
         [Test]
-        public void StageColours_AreShootGreenWhileYoung_EucalyptusWhenFinished_OchreWhenOvergrown()
+        public void StageColours_AreSageWhileYoung_GlasshouseGreenWhenFinished_OchreWhenOvergrown()
         {
             var palette = ScriptableObject.CreateInstance<UiPalette>();
             try
             {
-                Assert.That(PlantStatusView.StageColor(palette, GrowthStage.Propagating), Is.EqualTo(palette.TenderSpringShoot));
-                Assert.That(PlantStatusView.StageColor(palette, GrowthStage.Liner), Is.EqualTo(palette.TenderSpringShoot));
-                Assert.That(PlantStatusView.StageColor(palette, GrowthStage.Finished), Is.EqualTo(palette.EucalyptusGreen));
+                Assert.That(PlantStatusView.StageColor(palette, GrowthStage.Propagating), Is.EqualTo(palette.Secondary));
+                Assert.That(PlantStatusView.StageColor(palette, GrowthStage.Liner), Is.EqualTo(palette.Secondary));
+                Assert.That(PlantStatusView.StageColor(palette, GrowthStage.Finished), Is.EqualTo(palette.Primary));
                 Assert.That(PlantStatusView.StageColor(palette, GrowthStage.Overgrown), Is.EqualTo(palette.DriedOliveOchre));
             }
             finally

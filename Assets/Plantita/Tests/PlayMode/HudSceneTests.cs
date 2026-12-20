@@ -381,7 +381,7 @@ namespace Plantita.Tests.PlayMode
             yield return null;
 
             Assert.That(popup.Water.Fill, Is.EqualTo(0));
-            Assert.That(popup.Water.OutlineColor, Is.EqualTo(hud.Palette.Terracotta), "A dry plant's droplet outline turns terracotta.");
+            Assert.That(popup.Water.OutlineColor, Is.EqualTo(hud.Palette.Urgent), "A dry plant's droplet outline turns brick red.");
         }
 
         [UnityTest]

@@ -37,6 +37,28 @@ namespace Plantita.Tests.EditMode
         }
 
         [Test]
+        public void NewPalette_PublishesTheHeritageColours_AsUssVariables()
+        {
+            var palette = ScriptableObject.CreateInstance<UiPalette>();
+            try
+            {
+                var uss = palette.ToUss();
+                Assert.That(uss, Does.Contain("--palette-paper: #F4EBDD;"));
+                Assert.That(uss, Does.Contain("--palette-ink: #233F34;"));
+                Assert.That(uss, Does.Contain("--palette-primary: #38634D;"));
+                Assert.That(uss, Does.Contain("--palette-secondary: #A6B69B;"));
+                Assert.That(uss, Does.Contain("--palette-attention: #B86F52;"));
+                Assert.That(uss, Does.Contain("--palette-cool-accent: #68899A;"));
+                Assert.That(uss, Does.Contain("--palette-reward: #BF9855;"));
+                Assert.That(uss, Does.Contain("--palette-urgent: #BA493D;"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(palette);
+            }
+        }
+
+        [Test]
         public void ProjectPalette_GeneratedStyleSheet_MatchesItsColours()
         {
             // Fails if a colour was edited without the stylesheet being rewritten, e.g. by hand-editing the asset file.

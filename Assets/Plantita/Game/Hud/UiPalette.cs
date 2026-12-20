@@ -15,6 +15,32 @@ namespace Plantita.Game.Hud
     [CreateAssetMenu(menuName = "Plantita/UI Palette", fileName = "UiPalette")]
     public sealed class UiPalette : ScriptableObject
     {
+        [Header("Heritage Glasshouse")]
+        [Tooltip("Warm ivory cardstock: the main surface of record cards.")]
+        [SerializeField] private Color paper = Hex("#F4EBDD");
+
+        [Tooltip("Deep forest: text, fine printed rules and functional glyphs on cardstock.")]
+        [SerializeField] private Color ink = Hex("#233F34");
+
+        [Tooltip("Glasshouse green: primary and selected controls, a healthy reading, a finished batch.")]
+        [SerializeField] private Color primary = Hex("#38634D");
+
+        [Tooltip("Soft sage: secondary surfaces and supporting accents, young growth.")]
+        [SerializeField] private Color secondary = Hex("#A6B69B");
+
+        [Tooltip("Antique copper: warnings and attention accents, the warm end of the temperature track.")]
+        [SerializeField] private Color attention = Hex("#B86F52");
+
+        [Tooltip("Dusty blue: cool decorative accents.")]
+        [SerializeField] private Color coolAccent = Hex("#68899A");
+
+        [Tooltip("Aged brass: currency, quality stars, positive opportunities.")]
+        [SerializeField] private Color reward = Hex("#BF9855");
+
+        [Tooltip("Brick red: urgent problems, such as a dry tray.")]
+        [SerializeField] private Color urgent = Hex("#BA493D");
+
+        [Header("Status")]
         [Tooltip("Too little light; the cold end of the temperature track.")]
         [SerializeField] private Color mutedLavenderGrey = Hex("#8D99AE");
 
@@ -43,6 +69,14 @@ namespace Plantita.Game.Hud
         private void OnValidate() => Edited?.Invoke(this);
 #endif
 
+        public Color Paper => paper;
+        public Color Ink => ink;
+        public Color Primary => primary;
+        public Color Secondary => secondary;
+        public Color Attention => attention;
+        public Color CoolAccent => coolAccent;
+        public Color Reward => reward;
+        public Color Urgent => urgent;
         public Color MutedLavenderGrey => mutedLavenderGrey;
         public Color EucalyptusGreen => eucalyptusGreen;
         public Color Terracotta => terracotta;
@@ -60,6 +94,14 @@ namespace Plantita.Game.Hud
             yield return ("--palette-tender-spring-shoot", tenderSpringShoot);
             yield return ("--palette-dried-olive-ochre", driedOliveOchre);
             yield return ("--palette-soft-slate-blue", softSlateBlue);
+            yield return ("--palette-paper", paper);
+            yield return ("--palette-ink", ink);
+            yield return ("--palette-primary", primary);
+            yield return ("--palette-secondary", secondary);
+            yield return ("--palette-attention", attention);
+            yield return ("--palette-cool-accent", coolAccent);
+            yield return ("--palette-reward", reward);
+            yield return ("--palette-urgent", urgent);
         }
 
         /// <summary>The stylesheet text for the current colours.</summary>
