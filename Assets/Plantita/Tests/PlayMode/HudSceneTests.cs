@@ -930,7 +930,7 @@ namespace Plantita.Tests.PlayMode
             Assert.That(top.TimeLeft, Is.EqualTo(1).Within(0.05f));
             Assert.That(top.ClassListContains("alert-card--bad"), Is.True);
 
-            RunDays(boiler.TimeoutDays * 0.75);
+            Runner.Simulation.Clock.RunTicks(boiler.TimeoutDays * 12 * 3 / 4);
             yield return null;
             Assert.That(top.TimeLeft, Is.EqualTo(0.25f).Within(0.05f));
 

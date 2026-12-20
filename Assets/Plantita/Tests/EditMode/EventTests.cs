@@ -55,12 +55,6 @@ namespace Plantita.Tests.EditMode
             MissedEffects = new[] { Effect(EventEffectKind.HeatingBreakdown, days: 14) },
         };
 
-        private static void FillEveryEmptySlot(Nursery nursery, ISpeciesDefinition species)
-        {
-            foreach (var slot in nursery.Glasshouse.Slots.Where(s => s.IsFree).ToList())
-                nursery.Glasshouse.TryPlaceFreeTray(slot.Coord, species, PropagationSource.Plug, 1);
-        }
-
         // ---- Choices ----
 
         [Test]
@@ -85,20 +79,21 @@ namespace Plantita.Tests.EditMode
         }
 
         [Test]
-        public void FreePlants_NeedOneEmptySlot_AndWhatDoesntFitIsLeft()
+        public void FreePlants_FillWhatFits_AndNeedAtLeastOneEmptySlot()
         {
             var nursery = CreateNursery();
-            var offered = nursery.Events.Offer(OfficeClearance(trays: 3));
-            FillEveryEmptySlot(nursery, pothos);
+            var free = nursery.Glasshouse.Slots.Where(s => s.IsFree).ToList();
+            foreach (var slot in free.Skip(1))
+                nursery.Glasshouse.TryPlaceFreeTray(slot.Coord, pothos, PropagationSource.Plug, 1);
 
-            Assert.That(nursery.Events.HasRoomFor(offered, 0), Is.False);
-            Assert.That(nursery.Events.TryChoose(offered, 0), Is.EqualTo(EventChoiceResult.NoRoom));
-            Assert.That(offered.IsOpen, Is.True);
+            var first = nursery.Events.Offer(OfficeClearance(trays: 3));
+            Assert.That(nursery.Events.TryChoose(first, 0), Is.EqualTo(EventChoiceResult.Done));
+            Assert.That(nursery.Glasshouse.Slots.Count(s => s.Tray?.Species == snake), Is.EqualTo(1), "Only one fitted.");
 
-            var freed = nursery.Glasshouse.Slots.First(s => s.Tray != null && s.Tray.Species == pothos && s.Tray.Count == 1);
-            nursery.Glasshouse.RemovePlants(freed, 1);
-            Assert.That(nursery.Events.TryChoose(offered, 0), Is.EqualTo(EventChoiceResult.Done));
-            Assert.That(nursery.Glasshouse.Slots.Count(s => s.Tray?.Species == snake), Is.EqualTo(1));
+            var second = nursery.Events.Offer(OfficeClearance());
+            Assert.That(nursery.Events.HasRoomFor(second, 0), Is.False);
+            Assert.That(nursery.Events.TryChoose(second, 0), Is.EqualTo(EventChoiceResult.NoRoom));
+            Assert.That(second.IsOpen, Is.True);
         }
 
         [Test]
