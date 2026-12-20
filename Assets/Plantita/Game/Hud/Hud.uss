@@ -567,10 +567,88 @@
     padding: 0;
 }
 
-/* A lone card on the Equipment page, sized like a card in a buy row rather than stretched across the drawer. */
-#hud-root .buy-card--equipment {
-    width: 32%;
-    margin: 0 0 8px 0;
+
+/* Equipment: groups of cards that wrap three to a row, with the tapped card's details pinned underneath. */
+#hud-root .buy-row__cards--wrap {
+    flex-wrap: wrap;
+}
+
+#hud-root .buy-card--upgrade {
+    margin-bottom: 6px;
+}
+
+#hud-root .buy-card--selected {
+    border-color: var(--palette-primary);
+    background-color: var(--card-light);
+}
+
+#hud-root .buy-card--owned .buy-card__icon {
+    --glyph-color: var(--palette-secondary);
+}
+
+#hud-root .buy-card--owned .buy-card__price {
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
+    font-size: 14px;
+    color: var(--card-ink-soft);
+}
+
+#hud-root .equipment {
+    flex-direction: column;
+}
+
+#hud-root .equipment__list {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+#hud-root .equipment-detail {
+    flex-shrink: 0;
+    margin-top: 6px;
+    padding: 8px 10px 10px 10px;
+    background-color: var(--card-light);
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: var(--card-edge);
+}
+
+#hud-root .equipment-detail__name {
+    font-size: 19px;
+    margin: 0;
+    padding: 0;
+}
+
+#hud-root .equipment-detail__text {
+    font-size: 14px;
+    color: var(--card-ink-soft);
+    margin: 2px 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
+/* Primary button: forest green with ivory text. */
+#hud-root .equipment-detail__action {
+    align-self: flex-end;
+    height: 38px;
+    min-width: 96px;
+    margin-top: 8px;
+    padding: 0 14px;
+    border-radius: 5px;
+    border-bottom-width: 2px;
+    border-color: var(--primary-edge);
+    background-color: var(--palette-primary);
+    color: var(--palette-paper);
+    font-size: 15px;
+}
+
+#hud-root .equipment-detail__action:hover {
+    background-color: var(--primary-hover);
+}
+
+#hud-root .equipment-detail__action:disabled {
+    background-color: var(--card-muted);
+    border-color: var(--card-edge);
+    color: var(--card-ink-soft);
 }
 
 #hud-root .buy-card--cant-afford .buy-card__price {

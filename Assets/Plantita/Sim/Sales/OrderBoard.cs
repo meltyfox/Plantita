@@ -28,6 +28,9 @@ namespace Plantita.Sim.Sales
             random = new Random(seed);
         }
 
+        /// <summary>Extra local shop orders the board tops up to, such as from owning a van.</summary>
+        public Func<int> ExtraLocalShopOrders { get; set; } = () => 0;
+
         /// <summary>Every order, oldest first.</summary>
         public IReadOnlyList<Order> Orders => orders;
 
@@ -53,7 +56,7 @@ namespace Plantita.Sim.Sales
                 return;
 
             TopUp(SalesChannel.Supermarket, settings.MaxSupermarketOrders, species);
-            TopUp(SalesChannel.IndependentBuyer, settings.MaxLocalShopOrders, species);
+            TopUp(SalesChannel.IndependentBuyer, settings.MaxLocalShopOrders + Math.Max(0, ExtraLocalShopOrders()), species);
         }
 
         /// <summary>Puts an order on the board, beside whatever the weekly top-up posts.</summary>

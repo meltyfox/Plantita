@@ -4,6 +4,8 @@ using NUnit.Framework;
 using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Plants;
+using Plantita.Game.Upgrades;
+using Plantita.Sim.Upgrades;
 using Plantita.Sim.Economy;
 using Plantita.Sim.Plants;
 using Plantita.Sim.Sales;
@@ -26,6 +28,43 @@ namespace Plantita.Tests.EditMode
 
         private static IEnumerable<string> ThirdPartyModelPaths() =>
             AssetDatabase.FindAssets("t:Model", new[] { ThirdPartyFolder }).Select(AssetDatabase.GUIDToAssetPath);
+
+        private static List<UpgradeDefinition> AllUpgrades() =>
+            AssetDatabase.FindAssets("t:UpgradeDefinition", new[] { "Assets/Plantita/Content" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+
+        [Test]
+        public void EveryUpgrade_HasAUniqueId_ANameAndADescription_AndDoesSomething()
+        {
+            var upgrades = AllUpgrades();
+            Assert.That(upgrades, Is.Not.Empty);
+            Assert.That(upgrades.Select(u => u.Id).Distinct().Count(), Is.EqualTo(upgrades.Count), "Upgrade ids must be unique.");
+
+            foreach (var upgrade in upgrades)
+            {
+                Assert.That(upgrade.Id, Is.Not.Empty, $"{upgrade.name} has no id.");
+                Assert.That(upgrade.DisplayName, Is.Not.Empty, $"{upgrade.name} has no name.");
+                Assert.That(upgrade.Description, Is.Not.Empty, $"{upgrade.name} has no description.");
+                Assert.That(upgrade.Modifiers, Is.Not.Empty, $"{upgrade.name} has no modifiers.");
+                Assert.That(upgrade.Price + upgrade.WeeklyCost, Is.GreaterThan(0), $"{upgrade.name} is free.");
+            }
+        }
+
+        [Test]
+        public void EveryUpgrade_IsOnSaleInTheGreenhouseScene()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Plantita/Scenes/Greenhouse.unity",
+                UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            try
+            {
+                var runner = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<NurseryRunner>(true)).Single();
+                Assert.That(runner.Upgrades, Is.EquivalentTo(AllUpgrades()));
+            }
+            finally
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+            }
+        }
 
         [Test]
         public void EverySpecies_HasAVisualForEveryStage()

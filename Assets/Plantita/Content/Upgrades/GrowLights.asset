@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9534d1ba53ef4fb3a425fa6072aecce6, type: 3}
+  m_Name: GrowLights
+  m_EditorClassIdentifier: Plantita.Game::Plantita.Game.Upgrades.UpgradeDefinition
+  id: grow-lights
+  displayName: Grow lights
+  description: "Tops one bench up to 70% light on dull days. Uses power."
+  category: Benches
+  icon: 38
+  price: 60000
+  weeklyCost: 0
+  energyPerSlotPerDay: 0.8
+  tier: 3
+  scope: 1
+  modifiers:
+  - effect: 3
+    value: 0.7

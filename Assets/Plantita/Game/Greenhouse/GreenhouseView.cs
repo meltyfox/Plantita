@@ -7,7 +7,8 @@ namespace Plantita.Game.Greenhouse
 {
     /// <summary>
     /// Lays out one slot prefab per bench slot of the Nursery's glasshouse. Rows run front to back, and each row's
-    /// prefab decides that row's light, so the layout is edited by swapping prefabs, not code.
+    /// prefab decides that row's light, so the layout is edited by swapping prefabs, not code. Each row is a bench:
+    /// bench upgrades fitted to it show on every slot in the row.
     /// </summary>
     public sealed class GreenhouseView : MonoBehaviour
     {
@@ -21,6 +22,8 @@ namespace Plantita.Game.Greenhouse
         [Tooltip("World distance between slot centres.")]
         [SerializeField] private Vector2 spacing = new Vector2(1.4f, 1.6f);
 
+        private BenchEquipmentView equipment;
+
         private readonly Dictionary<SlotCoord, BenchSlotView> viewsByCoord = new Dictionary<SlotCoord, BenchSlotView>();
         private Simulation simulation;
 
@@ -29,6 +32,8 @@ namespace Plantita.Game.Greenhouse
         public Nursery Nursery { get; private set; }
         public Glasshouse Glasshouse => Nursery?.Glasshouse;
         public IEnumerable<BenchSlotView> SlotViews => viewsByCoord.Values;
+
+        public BenchEquipmentView Equipment => equipment;
 
         public BenchSlotView GetSlotView(SlotCoord coord) => viewsByCoord.TryGetValue(coord, out var view) ? view : null;
 
@@ -43,6 +48,11 @@ namespace Plantita.Game.Greenhouse
             Glasshouse.Watered += OnWatered;
             Glasshouse.SlotOwnershipChanged += OnSlotOwnershipChanged;
             simulation.Clock.Ticked += OnTicked;
+
+            equipment = GetComponent<BenchEquipmentView>();
+            if (equipment == null)
+                equipment = gameObject.AddComponent<BenchEquipmentView>();
+            nursery.Upgrades.Bought += OnUpgradeBought;
         }
 
         private void OnDestroy()
@@ -52,6 +62,7 @@ namespace Plantita.Game.Greenhouse
                 Glasshouse.SlotContentsChanged -= OnSlotContentsChanged;
                 Glasshouse.Watered -= OnWatered;
                 Glasshouse.SlotOwnershipChanged -= OnSlotOwnershipChanged;
+                Nursery.Upgrades.Bought -= OnUpgradeBought;
             }
             if (simulation != null)
                 simulation.Clock.Ticked -= OnTicked;
@@ -78,6 +89,21 @@ namespace Plantita.Game.Greenhouse
         private void OnWatered(BenchSlot slot) => GetSlotView(slot.Coord).RefreshSoil();
 
         private void OnSlotOwnershipChanged(BenchSlot slot) => GetSlotView(slot.Coord).ShowOwnership();
+
+        private void OnUpgradeBought(Sim.Upgrades.IUpgradeDefinition upgrade, int bench)
+        {
+            if (bench < 0)
+                return;
+
+            var benchSlots = new List<BenchSlotView>();
+            for (var x = 0; x < width; x++)
+            {
+                var view = GetSlotView(new SlotCoord(x, bench));
+                if (view != null)
+                    benchSlots.Add(view);
+            }
+            equipment.Fit(upgrade, benchSlots);
+        }
 
         private void OnTicked(long tick)
         {

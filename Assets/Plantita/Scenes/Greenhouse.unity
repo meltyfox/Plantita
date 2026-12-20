@@ -2947,6 +2947,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ed7930856f0db6341b2456d81cc0da11, type: 2}
   - {fileID: 11400000, guid: 870315c14cbbe004fae4031dba1faf65, type: 2}
   seed: 2026
+  upgrades:
+  - {fileID: 11400000, guid: 12a2cdc0c35b49258221b654e2e7f75c, type: 2}
+  - {fileID: 11400000, guid: 31caf57e45de499ba79c9904f8a71d80, type: 2}
+  - {fileID: 11400000, guid: 5211e4fc5b954eb4b8534a25c5bc3912, type: 2}
+  - {fileID: 11400000, guid: 1103e725c2e645b5b4c6e3b66e503587, type: 2}
+  - {fileID: 11400000, guid: fbe3a3cb0b4244c1bf78bbf86d5a991c, type: 2}
+  - {fileID: 11400000, guid: 6b9b1ea8409743078c8f91754f084382, type: 2}
+  - {fileID: 11400000, guid: 1fd9e0da682a4f15b07ead75436278ae, type: 2}
+  - {fileID: 11400000, guid: 45d358cb05674c3a81ae56ecda6b2e71, type: 2}
+  - {fileID: 11400000, guid: 2985e34227d74bc4bc299cf9bd798500, type: 2}
+  - {fileID: 11400000, guid: ca4fcb126f194c8aaf1138c93b86a320, type: 2}
 --- !u!1 &2009616766
 GameObject:
   m_ObjectHideFlags: 0

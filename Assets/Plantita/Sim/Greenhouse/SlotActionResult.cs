@@ -12,6 +12,7 @@ namespace Plantita.Sim.Greenhouse
         PottedOn,
         CuttingsTaken,
         SlotBought,
+        UpgradeFitted,
 
         OutOfBounds,
         SlotOccupied,
@@ -38,6 +39,6 @@ namespace Plantita.Sim.Greenhouse
 
     public static class SlotActionResults
     {
-        public static bool Succeeded(this SlotActionResult result) => result <= SlotActionResult.SlotBought;
+        public static bool Succeeded(this SlotActionResult result) => result <= SlotActionResult.UpgradeFitted;
     }
 }

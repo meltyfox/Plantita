@@ -114,8 +114,13 @@
                             <ui:Label name="buy-title" class="record-card__title drawer__title" />
                             <ui:VisualElement class="record-card__rule drawer__rule" picking-mode="Ignore" />
                             <ui:ScrollView name="buy-plants" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page" />
-                            <ui:VisualElement name="buy-equipment" class="drawer__page">
-                                <ui:Label name="equipment-empty" text="Nothing to buy yet" class="drawer__empty" />
+                            <ui:VisualElement name="buy-equipment" class="drawer__page equipment">
+                                <ui:ScrollView name="equipment-list" mode="Vertical" horizontal-scroller-visibility="Hidden" class="equipment__list" />
+                                <ui:VisualElement name="equipment-detail" class="equipment-detail hidden">
+                                    <ui:Label name="equipment-detail-name" class="record-card__title equipment-detail__name" />
+                                    <ui:Label name="equipment-detail-text" class="equipment-detail__text" />
+                                    <ui:Button name="equipment-detail-action" focusable="false" class="equipment-detail__action" />
+                                </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
