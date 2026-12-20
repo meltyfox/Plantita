@@ -2,22 +2,40 @@ using System;
 
 namespace Plantita.Sim.Economy
 {
-    /// <summary>How much buyers trust the nursery. Grows with every filled order, never below zero.</summary>
+    /// <summary>Who trusts the nursery: each earned and lost separately.</summary>
+    public enum ReputationTrack
+    {
+        /// <summary>Filled supermarket orders. Raises supermarket order sizes.</summary>
+        Supermarket,
+
+        /// <summary>Filled local shop orders.</summary>
+        Independent,
+
+        /// <summary>Plants sold straight to the public, at the market and in the shop.</summary>
+        Customer,
+
+        /// <summary>The trade account: buying stock regularly and paying bills on time. Falls while overdrawn.</summary>
+        Supplier,
+    }
+
+    /// <summary>The nursery's four reputation scores, each never below zero.</summary>
     public sealed class Reputation
     {
-        public int Value { get; private set; }
+        private readonly int[] values = new int[Enum.GetValues(typeof(ReputationTrack)).Length];
 
-        /// <summary>Raised after Value changes, with the new value.</summary>
-        public event Action<int> Changed;
+        public int this[ReputationTrack track] => values[(int)track];
 
-        public void Change(int delta)
+        /// <summary>Raised after a score changes, with its track and new value.</summary>
+        public event Action<ReputationTrack, int> Changed;
+
+        public void Change(ReputationTrack track, int delta)
         {
-            var newValue = Math.Max(0, Value + delta);
-            if (newValue == Value)
+            var newValue = Math.Max(0, values[(int)track] + delta);
+            if (newValue == values[(int)track])
                 return;
 
-            Value = newValue;
-            Changed?.Invoke(Value);
+            values[(int)track] = newValue;
+            Changed?.Invoke(track, newValue);
         }
     }
 }

@@ -1065,6 +1065,226 @@
     padding: 0;
 }
 
+/* ---------- Nursery drawer: tier progress and reputation ---------- */
+
+#hud-root .glyph--rosette,
+#hud-root .drawer-button--nursery .glyph {
+    --glyph-color: var(--brass-ink);
+}
+
+#hud-root .tier__name {
+    font-size: 22px;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .tier__next {
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
+    font-size: 14px;
+    color: var(--card-ink-soft);
+    margin: 2px 0 10px 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .requirement {
+    background-color: var(--card-light);
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: var(--card-edge);
+    padding: 7px 10px 8px 10px;
+    margin-bottom: 6px;
+}
+
+#hud-root .requirement__row {
+    flex-direction: row;
+    align-items: center;
+}
+
+#hud-root .requirement__tick {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    --glyph-color: var(--palette-primary);
+}
+
+#hud-root .requirement__label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 15px;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .requirement__progress {
+    font-size: 14px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    margin: 0 0 0 8px;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+#hud-root .requirement__bar {
+    height: 4px;
+    margin-top: 6px;
+    border-radius: 2px;
+    background-color: var(--track);
+}
+
+#hud-root .requirement__fill {
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--palette-attention);
+}
+
+#hud-root .requirement--met .requirement__label {
+    color: var(--card-ink-soft);
+}
+
+#hud-root .requirement--met .requirement__fill {
+    background-color: var(--palette-primary);
+}
+
+#hud-root .reputation-row {
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--card-light);
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: var(--card-edge);
+    padding: 8px 10px;
+    margin-bottom: 6px;
+}
+
+#hud-root .reputation-row__icon {
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    --glyph-color: var(--palette-primary);
+}
+
+#hud-root .reputation-row__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+#hud-root .reputation-row__name {
+    font-size: 16px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    margin: 0;
+    padding: 0;
+}
+
+#hud-root .reputation-row__hint {
+    font-size: 13px;
+    color: var(--card-ink-soft);
+    margin: 1px 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .reputation-row__value {
+    font-size: 22px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    color: var(--brass-ink);
+    margin: 0 0 0 10px;
+    padding: 0;
+}
+
+/* ---------- Market ---------- */
+
+#hud-root .market__header {
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
+    font-size: 14px;
+    color: var(--card-ink-soft);
+    margin: 0 2px 8px 2px;
+    padding: 0;
+    white-space: normal;
+}
+
+/* ---------- Promotion popup ---------- */
+/* Pauses the game, so it dims everything behind it. */
+
+#hud-root .popup-scrim {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(35, 63, 52, 0.35);
+}
+
+#hud-root .promotion {
+    width: 340px;
+    max-width: 90%;
+    align-items: stretch;
+    padding: 16px 20px 16px 20px;
+}
+
+#hud-root .promotion__rosette {
+    align-self: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 4px;
+    --glyph-color: var(--palette-reward);
+}
+
+#hud-root .promotion__title {
+    font-size: 25px;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .promotion__heading {
+    font-size: 14px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    margin: 8px 0 0 0;
+    padding: 0;
+}
+
+#hud-root .promotion__body {
+    font-size: 15px;
+    color: var(--card-ink-soft);
+    margin: 2px 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .promotion__close {
+    align-self: center;
+    height: 40px;
+    min-width: 120px;
+    margin-top: 14px;
+    padding: 0 18px;
+    border-radius: 5px;
+    border-bottom-width: 2px;
+    border-color: var(--primary-edge);
+    background-color: var(--palette-primary);
+    color: var(--palette-paper);
+    font-size: 16px;
+}
+
+#hud-root .promotion__close:hover {
+    background-color: var(--primary-hover);
+}
+
+/* Locked by tier: a muted card with a padlock and the tier it needs. */
+#hud-root .buy-card--tier-locked .buy-card__icon {
+    --glyph-color: var(--locked-ink);
+}
+
+#hud-root .buy-card--tier-locked .buy-card__price {
+    color: var(--locked-ink);
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
+    font-size: 14px;
+}
+
 /* ---------- Toast ---------- */
 
 #hud-root .toast {

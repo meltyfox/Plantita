@@ -196,7 +196,7 @@ namespace Plantita.Tests.EditMode
             Assert.That(large.Tray.Count, Is.EqualTo(1));
             Assert.That(nursery.Orders.Orders, Has.No.Member(order));
             Assert.That(filled, Is.EqualTo(new[] { order }));
-            Assert.That(nursery.Reputation.Value, Is.EqualTo(settings.SupermarketGain));
+            Assert.That(nursery.Reputation[Plantita.Sim.Economy.ReputationTrack.Supermarket], Is.EqualTo(settings.SupermarketGain));
         }
 
         [Test]
@@ -212,7 +212,7 @@ namespace Plantita.Tests.EditMode
 
             Assert.That(worse.IsEmpty, Is.True);
             Assert.That(best.Tray.Count, Is.EqualTo(4), "The 3 star plants are kept for orders that need them.");
-            Assert.That(nursery.Reputation.Value, Is.EqualTo(settings.LocalShopGain));
+            Assert.That(nursery.Reputation[Plantita.Sim.Economy.ReputationTrack.Independent], Is.EqualTo(settings.LocalShopGain));
         }
 
         [Test]

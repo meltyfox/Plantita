@@ -2958,6 +2958,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 45d358cb05674c3a81ae56ecda6b2e71, type: 2}
   - {fileID: 11400000, guid: 2985e34227d74bc4bc299cf9bd798500, type: 2}
   - {fileID: 11400000, guid: ca4fcb126f194c8aaf1138c93b86a320, type: 2}
+  tiers:
+  - {fileID: 11400000, guid: 0e73667c558f4f6ca1fac8f882eae0d9, type: 2}
+  - {fileID: 11400000, guid: ec7147e08dc847b1af4443dd2d365c2c, type: 2}
+  - {fileID: 11400000, guid: dafd73a620554ffbb0a7c8c9be83b24e, type: 2}
+  - {fileID: 11400000, guid: e354619a382140fbb3536133de983a88, type: 2}
 --- !u!1 &2009616766
 GameObject:
   m_ObjectHideFlags: 0

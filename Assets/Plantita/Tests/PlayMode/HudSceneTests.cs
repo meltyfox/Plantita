@@ -15,7 +15,9 @@ using Plantita.Game.Sales;
 using Plantita.Game.Upgrades;
 using Plantita.Sim;
 using Plantita.Sim.Greenhouse;
+using Plantita.Sim.Progression;
 using Plantita.Sim.Sales;
+using Plantita.Sim.Timing;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -54,6 +56,9 @@ namespace Plantita.Tests.PlayMode
             interaction = Object.FindAnyObjectByType<SlotInteraction>();
             // Most tests want room to work in; the bench slot tests put the starting block back themselves.
             greenhouse.Glasshouse.KeepOwnedBlock(99, 99);
+            // Most tests want every species and both order boards; the progression tests drop back to tier 1 themselves.
+            nursery.Tiers.Reach(nursery.Tiers.All.Max(t => t.Number));
+            nursery.Orders.TopUp();
             yield return null;
         }
 
@@ -766,7 +771,7 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator SellDrawer_HasSupermarketLocalAndMyShopTabs_WithMyShopLocked()
+        public IEnumerator SellDrawer_HasSupermarketLocalMarketAndMyShopTabs_WithMyShopLocked()
         {
             var sell = hud.SellDrawer;
             sell.Open();
@@ -778,8 +783,12 @@ namespace Plantita.Tests.PlayMode
 
             Click(sell.TabButton(2));
             yield return null;
+            Assert.That(sell.Title, Is.EqualTo("Market"));
+
+            Click(sell.TabButton(3));
+            yield return null;
             Assert.That(sell.Title, Is.EqualTo("My shop"));
-            Assert.That(sell.Page(2).Q<GlyphIcon>().Glyph, Is.EqualTo(Glyph.Lock));
+            Assert.That(sell.Page(3).Q<GlyphIcon>().Glyph, Is.EqualTo(Glyph.Lock));
         }
 
         [UnityTest]
@@ -841,6 +850,93 @@ namespace Plantita.Tests.PlayMode
             Assert.That((slot.Tray?.Count ?? 0) + (second.Tray?.Count ?? 0), Is.EqualTo(ready + otherReady - wanted), "Exactly the order's plants are taken.");
             Assert.That(hud.ToastText, Does.StartWith($"Sold {wanted} {YoungPlantSpecies.DisplayName}"));
             Assert.That(hud.ShowsOrderReady, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator Market_SellsAReadyTrayUpToTheWeeksAllowance_AndRaisesCustomerReputation()
+        {
+            var slot = greenhouse.Glasshouse.Slots.First(s => s.IsFree && s.LightFactor >= 1);
+            Assert.That(greenhouse.Glasshouse.TryPlaceFreeTray(slot.Coord, YoungPlantSpecies, Sim.Plants.PropagationSource.Plug, 8), Is.True);
+            var tray = slot.Tray;
+            GrowTrayWatered(tray, () => tray.IsReadyToPotOn);
+            greenhouse.Glasshouse.TryPotOn(slot.Coord);
+            GrowTrayWatered(tray, () => tray.IsReadyToSell);
+
+            hud.SellDrawer.Open();
+            hud.SellDrawer.SelectTab(2);
+            yield return null;
+
+            var allowance = nursery.Market.PlantsLeft;
+            Assume.That(allowance, Is.GreaterThan(0));
+            Assert.That(hud.Market.HeaderText, Does.Contain(allowance.ToString()));
+            Assert.That(hud.Market.CardCount, Is.EqualTo(1));
+
+            var before = tray.Count;
+            var selling = System.Math.Min(before, allowance);
+            var price = nursery.Market.PriceFor(tray, selling);
+            var money = nursery.Wallet.Balance;
+            var customers = nursery.Reputation[Sim.Economy.ReputationTrack.Customer];
+            Click(hud.Market.SellButtonFor(slot.Coord));
+            yield return null;
+
+            Assert.That(nursery.Wallet.Balance, Is.EqualTo(money + price));
+            Assert.That(nursery.Market.PlantsLeft, Is.EqualTo(allowance - selling));
+            Assert.That(slot.Tray?.Count ?? 0, Is.EqualTo(before - selling));
+            Assert.That(nursery.Reputation[Sim.Economy.ReputationTrack.Customer], Is.GreaterThan(customers));
+            Assert.That(hud.ToastText, Does.StartWith($"Sold {selling} {YoungPlantSpecies.DisplayName}"));
+        }
+
+        [UnityTest]
+        public IEnumerator NurseryDrawer_AtTheFirstTier_ListsTheNextTiersRequirements_AndLocksLaterSpecies()
+        {
+            nursery.Tiers.Reach(1);
+            hud.NurseryDrawer.Open();
+            yield return null;
+
+            Assert.That(hud.Progress.TierText, Does.Contain(nursery.Tiers.Current.DisplayName));
+            Assert.That(hud.Progress.NextText, Does.Contain(nursery.Tiers.Next.DisplayName));
+            Assert.That(hud.Progress.ChecklistCount, Is.EqualTo(nursery.Tiers.Next.Requirements.Count));
+            Assert.That(hud.Progress.MetCount, Is.EqualTo(nursery.Tiers.Next.Requirements.Count(r => r.IsMet(nursery))));
+            foreach (Sim.Economy.ReputationTrack track in System.Enum.GetValues(typeof(Sim.Economy.ReputationTrack)))
+                Assert.That(hud.Progress.ReputationText(track), Is.Not.Empty);
+
+            Assert.That(nursery.Supplier.IsTierAllowed(YoungPlantSpecies), Is.EqualTo(YoungPlantSpecies.Tier <= 1));
+            Assert.That(nursery.Tiers.SupermarketsOpen, Is.False);
+            Assert.That(hud.SupermarketsEmptyText, Does.Contain(nursery.Tiers.Find(2).DisplayName));
+
+            hud.SellDrawer.Open();
+            yield return null;
+            Assert.That(hud.NurseryDrawer.IsOpen, Is.False, "Only one drawer is open at a time.");
+        }
+
+        [UnityTest]
+        public IEnumerator MeetingTheNextTier_PromotesTheNursery_WithAPopupThatPausesUntilClosed()
+        {
+            nursery.Tiers.Reach(1);
+            var clock = Runner.Simulation.Clock;
+            clock.Speed = SimSpeed.Normal;
+            nursery.Wallet.Earn(1_000_000);
+            nursery.Reputation.Change(Sim.Economy.ReputationTrack.Customer, 100);
+            nursery.Reputation.Change(Sim.Economy.ReputationTrack.Independent, 100);
+            nursery.Reputation.Change(Sim.Economy.ReputationTrack.Supplier, 100);
+            var insulation = nurseryRunner.Upgrades.First(u => u.Id == "insulation");
+            Assert.That(nursery.Upgrades.TryBuy(insulation), Is.EqualTo(Sim.Upgrades.UpgradePurchase.Bought));
+
+            nursery.Tiers.Check(nursery);
+            yield return null;
+
+            Assert.That(nursery.Tiers.CurrentNumber, Is.EqualTo(2));
+            Assert.That(nursery.Tiers.SupermarketsOpen, Is.True);
+            Assert.That(hud.Promotion.IsOpen, Is.True);
+            Assert.That(hud.Promotion.TitleText, Does.Contain(nursery.Tiers.Current.DisplayName));
+            Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Paused));
+            Assert.That(Q<Button>("speed-pause").ClassListContains("speed-button--selected"), Is.True, "The top bar shows the pause.");
+            Assert.That(hud.Promotion.Lines, Has.Member(HudText.NowSupermarketsHeading), "Supermarkets get a heading of their own.");
+
+            Click(hud.Promotion.Button);
+            yield return null;
+            Assert.That(hud.Promotion.IsOpen, Is.False);
+            Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Normal));
         }
 
         [UnityTest]

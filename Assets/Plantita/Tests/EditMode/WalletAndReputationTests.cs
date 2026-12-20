@@ -46,13 +46,13 @@ namespace Plantita.Tests.EditMode
         {
             var reputation = new Reputation();
             var seen = new List<int>();
-            reputation.Changed += seen.Add;
+            reputation.Changed += (_, value) => seen.Add(value);
 
-            reputation.Change(2);
-            reputation.Change(-5);
-            reputation.Change(-1);
+            reputation.Change(ReputationTrack.Customer, 2);
+            reputation.Change(ReputationTrack.Customer, -5);
+            reputation.Change(ReputationTrack.Customer, -1);
 
-            Assert.That(reputation.Value, Is.EqualTo(0));
+            Assert.That(reputation[ReputationTrack.Customer], Is.EqualTo(0));
             Assert.That(seen, Is.EqualTo(new[] { 2, 0 }));
         }
     }

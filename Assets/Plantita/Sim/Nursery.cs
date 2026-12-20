@@ -4,6 +4,7 @@ using Plantita.Sim.Climate;
 using Plantita.Sim.Economy;
 using Plantita.Sim.Greenhouse;
 using Plantita.Sim.Plants;
+using Plantita.Sim.Progression;
 using Plantita.Sim.Sales;
 using Plantita.Sim.Timing;
 using Plantita.Sim.Upgrades;
@@ -11,9 +12,10 @@ using Plantita.Sim.Upgrades;
 namespace Plantita.Sim
 {
     /// <summary>
-    /// The nursery business wired to the glasshouse: money, reputation, the calendar and weather, the energy market,
-    /// the supplier and the order board. Grows the benches and runs up the heating each tick, tops the order board up
-    /// each Monday, bills the week every Sunday night and fills orders from ready trays.
+    /// The nursery business wired to the glasshouse: money, reputation, tiers, the calendar and weather, the energy
+    /// market, upgrades, the supplier, the order board and the weekly market. Grows the benches and runs up the heating
+    /// each tick, checks for promotion each dawn, tops the order board up each Monday, bills the week every Sunday night
+    /// and fills orders from ready trays.
     /// </summary>
     public sealed class Nursery
     {
@@ -26,7 +28,7 @@ namespace Plantita.Sim
 
         public Nursery(Simulation simulation, int benchWidth, int benchDepth, IEconomySettings settings,
             IClimateSettings climateSettings, IEnumerable<ISpeciesDefinition> catalogue, int seed,
-            IEnumerable<IUpgradeDefinition> upgrades = null)
+            IEnumerable<IUpgradeDefinition> upgrades = null, IEnumerable<ITierDefinition> tiers = null)
         {
             if (simulation == null)
                 throw new ArgumentNullException(nameof(simulation));
@@ -40,7 +42,8 @@ namespace Plantita.Sim
             Wallet = new Wallet(settings.StartingMoney);
             Reputation = new Reputation();
             Unlocks = new StockUnlocks();
-            Supplier = new Supplier(Wallet, catalogue, Unlocks);
+            Tiers = new NurseryTiers(tiers);
+            Supplier = new Supplier(Wallet, catalogue, Unlocks) { TierAllows = Tiers.Allows };
             Day = new DayCycle(() => settings.DayLengthSeconds);
             Calendar = new Calendar(Day);
             Weather = new Weather(climateSettings, Calendar, seeds.Next());
@@ -49,11 +52,14 @@ namespace Plantita.Sim
             var zone = new Zone(MainZoneName, settings.StartingHeatTarget, climateSettings.SolarGainAtFullSun);
             Glasshouse = new Glasshouse(benchWidth, benchDepth, zone, settings, seeds.Next()) { Supplier = Supplier };
 
-            Orders = new OrderBoard(settings, seeds.Next(), () => Supplier.Catalogue, () => Reputation.Value);
+            Orders = new OrderBoard(settings, seeds.Next(), () => Supplier.AllowedSpecies,
+                () => Reputation[ReputationTrack.Supermarket]) { SupermarketsOpen = () => Tiers.SupermarketsOpen };
             Energy = new EnergyMarket(settings, Calendar, seeds.Next());
             Costs = new RunningCosts(settings, Wallet, Glasshouse, Energy);
 
-            Upgrades = new OwnedUpgrades(Wallet, upgrades);
+            Upgrades = new OwnedUpgrades(Wallet, upgrades) { TierAllows = Tiers.Allows };
+            Market = new WeeklyMarket(settings, Wallet, Glasshouse, Reputation, Calendar);
+            Wallet.Transacted += OnTransacted;
             Glasshouse.Modifiers = Upgrades;
             Costs.EnergyUse = Upgrades;
             Energy.HasFixedPrice = () => Upgrades.HasFixedEnergyPrice;
@@ -81,6 +87,11 @@ namespace Plantita.Sim
         public RunningCosts Costs { get; }
         public WeeklyLedger Ledger { get; }
         public OwnedUpgrades Upgrades { get; }
+        public NurseryTiers Tiers { get; }
+        public WeeklyMarket Market { get; }
+
+        /// <summary>Pence taken from sales of every kind since the game began.</summary>
+        public int LifetimeSales { get; private set; }
         public Glasshouse Glasshouse { get; }
         public OrderBoard Orders { get; }
 
@@ -171,9 +182,10 @@ namespace Plantita.Sim
             }
 
             Wallet.Earn(order.Price, MoneyReason.Sales);
-            Reputation.Change(order.Channel == SalesChannel.Supermarket
-                ? settings.ReputationGainPerSupermarketOrder
-                : settings.ReputationGainPerLocalShopOrder);
+            if (order.Channel == SalesChannel.Supermarket)
+                Reputation.Change(ReputationTrack.Supermarket, settings.ReputationGainPerSupermarketOrder);
+            else
+                Reputation.Change(ReputationTrack.Independent, settings.ReputationGainPerLocalShopOrder);
             Orders.Remove(order);
             OrderFilled?.Invoke(order);
             return true;
@@ -195,8 +207,17 @@ namespace Plantita.Sim
             Costs.Accrue(days, Weather.OutsideTemperature, Weather.Daylight);
         }
 
+        private void OnTransacted(MoneyReason reason, int signedAmount)
+        {
+            if (reason == MoneyReason.Sales && signedAmount > 0)
+                LifetimeSales += signedAmount;
+            else if (reason == MoneyReason.Stock && signedAmount < 0)
+                Reputation.Change(ReputationTrack.Supplier, settings.SupplierReputationPerPurchase);
+        }
+
         private void OnDayStarted()
         {
+            Tiers.Check(this);
             if (Calendar.Weekday == Weekday.Monday)
                 Orders.TopUp();
         }
@@ -204,6 +225,9 @@ namespace Plantita.Sim
         private void OnWeekEnded(int week)
         {
             Costs.BillWeek(Upgrades.WeeklyCost);
+            Reputation.Change(ReputationTrack.Supplier, Wallet.IsOverdrawn
+                ? -settings.SupplierReputationLostPerWeekOverdrawn
+                : settings.SupplierReputationPerWeekPaid);
             LastWeek = Ledger.Close(week);
             WeekReported?.Invoke(LastWeek);
         }

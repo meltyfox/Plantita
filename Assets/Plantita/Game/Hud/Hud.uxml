@@ -106,6 +106,7 @@
                 <ui:VisualElement name="drawer-buttons" class="drawer-buttons" picking-mode="Ignore">
                     <ui:Button name="buy-button" focusable="false" class="drawer-button drawer-button--buy" tooltip="Buy"><hud:GlyphIcon glyph="BuyStock" /></ui:Button>
                     <ui:Button name="sell-button" focusable="false" class="drawer-button drawer-button--sell" tooltip="Sell"><hud:GlyphIcon glyph="PlantForSale" /><ui:VisualElement name="sell-badge" class="badge hidden" picking-mode="Ignore" /></ui:Button>
+                    <ui:Button name="nursery-button" focusable="false" class="drawer-button drawer-button--nursery" tooltip="Nursery"><hud:GlyphIcon glyph="Rosette" /></ui:Button>
                 </ui:VisualElement>
                 <ui:VisualElement name="buy-drawer" class="drawer hidden">
                     <ui:VisualElement class="drawer__folder">
@@ -137,11 +138,16 @@
                             <ui:VisualElement class="record-card__rule drawer__rule" picking-mode="Ignore" />
                             <ui:ScrollView name="sell-supermarkets" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
                                 <ui:VisualElement class="order-list" />
-                                <ui:Label text="New orders arrive on Monday" class="drawer__empty" />
+                                <ui:Label name="supermarkets-empty" text="New orders arrive on Monday" class="drawer__empty" />
                             </ui:ScrollView>
                             <ui:ScrollView name="sell-local" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
                                 <ui:VisualElement class="order-list" />
                                 <ui:Label text="New orders arrive on Monday" class="drawer__empty" />
+                            </ui:ScrollView>
+                            <ui:ScrollView name="sell-market" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
+                                <ui:Label name="market-header" class="market__header" />
+                                <ui:VisualElement name="market-list" class="order-list" />
+                                <ui:Label name="market-empty" class="drawer__empty" />
                             </ui:ScrollView>
                             <ui:VisualElement name="sell-my-shop" class="drawer__page drawer__page--locked">
                                 <hud:GlyphIcon glyph="Lock" class="drawer__lock" />
@@ -152,7 +158,23 @@
                     <ui:VisualElement class="drawer__tabs">
                         <ui:Button name="sell-tab-supermarkets" focusable="false" class="drawer-tab" tooltip="Supermarkets"><hud:GlyphIcon glyph="Cart" /></ui:Button>
                         <ui:Button name="sell-tab-local" focusable="false" class="drawer-tab" tooltip="Local shops"><hud:GlyphIcon glyph="Storefront" /></ui:Button>
+                        <ui:Button name="sell-tab-market" focusable="false" class="drawer-tab" tooltip="Market"><hud:GlyphIcon glyph="Bag" /></ui:Button>
                         <ui:Button name="sell-tab-my-shop" focusable="false" class="drawer-tab" tooltip="My shop"><hud:GlyphIcon glyph="CashRegister" /></ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="nursery-drawer" class="drawer hidden">
+                    <ui:VisualElement class="drawer__folder">
+                        <ui:VisualElement class="drawer__sheet" picking-mode="Ignore" />
+                        <ui:VisualElement class="drawer__body record-card">
+                            <ui:Label name="nursery-title" class="record-card__title drawer__title" />
+                            <ui:VisualElement class="record-card__rule drawer__rule" picking-mode="Ignore" />
+                            <ui:ScrollView name="nursery-progress" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page" />
+                            <ui:ScrollView name="nursery-reputation" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="drawer__tabs">
+                        <ui:Button name="nursery-tab-progress" focusable="false" class="drawer-tab" tooltip="Progress"><hud:GlyphIcon glyph="Rosette" /></ui:Button>
+                        <ui:Button name="nursery-tab-reputation" focusable="false" class="drawer-tab" tooltip="Reputation"><hud:GlyphIcon glyph="Heart" /></ui:Button>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -187,6 +209,16 @@
                 <ui:VisualElement name="action-water" class="action-icon" tooltip="Hold and drag onto the tray to water"><hud:GlyphIcon glyph="WateringCan" class="glyph--water" /></ui:VisualElement>
                 <ui:VisualElement name="action-pot-on" class="action-icon" tooltip="Hold and drag onto the tray to pot on"><hud:GlyphIcon glyph="Pot" class="glyph--pot" /></ui:VisualElement>
                 <ui:VisualElement name="action-cuttings" class="action-icon" tooltip="Hold and drag onto an empty tray to take cuttings"><hud:GlyphIcon glyph="Scissors" class="glyph--leaf" /></ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="promotion" class="popup-scrim hidden">
+            <ui:VisualElement class="promotion record-card">
+                <hud:GlyphIcon glyph="Rosette" class="promotion__rosette" />
+                <ui:Label name="promotion-title" class="record-card__title promotion__title" />
+                <ui:VisualElement class="record-card__rule record-card__rule--double" picking-mode="Ignore" />
+                <ui:VisualElement name="promotion-lines" class="promotion__lines" />
+                <ui:Button name="promotion-close" text="Carry on" focusable="false" class="promotion__close" />
             </ui:VisualElement>
         </ui:VisualElement>
 

@@ -19,6 +19,7 @@ namespace Plantita.Game.Hud.Drawers
         public const string CardClass = "buy-card";
         private const string LockedClass = "buy-card--locked";
         private const string CantAffordClass = "buy-card--cant-afford";
+        private const string TierLockedClass = "buy-card--tier-locked";
 
         private static readonly StockKind[] Kinds = { StockKind.Seed, StockKind.Plug, StockKind.MotherPlant };
 
@@ -34,6 +35,7 @@ namespace Plantita.Game.Hud.Drawers
             public GlyphIcon Icon;
             public Label Price;
             public bool? ShownLocked;
+            public bool? ShownTierLocked;
             public bool? ShownCantAfford;
         }
 
@@ -98,14 +100,20 @@ namespace Plantita.Game.Hud.Drawers
             foreach (var card in cards)
             {
                 var locked = !IsUnlocked(card);
-                if (card.ShownLocked != locked)
+                var tierLocked = !nursery.Supplier.IsTierAllowed(card.Species);
+                if (card.ShownLocked != locked || card.ShownTierLocked != tierLocked)
                 {
                     card.ShownLocked = locked;
+                    card.ShownTierLocked = tierLocked;
                     card.Element.EnableInClassList(LockedClass, locked);
+                    card.Element.EnableInClassList(TierLockedClass, tierLocked);
                     card.Icon.Glyph = locked ? Glyph.Lock : StockDrop.GlyphFor(card.Kind);
-                    card.Price.text = locked ? HudText.LockedPrice : HudText.Price(card.Cost);
-                    card.Element.tooltip = locked
-                        ? HudText.UnlockTooltip(card.Species.DisplayName, card.Kind)
+                    card.Price.text = tierLocked ? HudText.TierLockedPrice(card.Species.Tier)
+                        : locked ? HudText.LockedPrice
+                        : HudText.Price(card.Cost);
+                    card.Element.tooltip = tierLocked
+                        ? HudText.TierLockedTooltip(card.Species.DisplayName, HudText.TierName(nursery.Tiers, card.Species.Tier))
+                        : locked ? HudText.UnlockTooltip(card.Species.DisplayName, card.Kind)
                         : $"Hold and drag onto an empty tray to buy {HudText.StockKind(card.Kind)}";
                 }
 

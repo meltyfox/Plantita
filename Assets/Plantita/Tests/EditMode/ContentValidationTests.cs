@@ -4,10 +4,12 @@ using NUnit.Framework;
 using Plantita.Game.Economy;
 using Plantita.Game.Greenhouse;
 using Plantita.Game.Plants;
+using Plantita.Game.Progression;
 using Plantita.Game.Upgrades;
 using Plantita.Sim.Upgrades;
 using Plantita.Sim.Economy;
 using Plantita.Sim.Plants;
+using Plantita.Sim.Progression;
 using Plantita.Sim.Sales;
 using UnityEditor;
 using UnityEngine;
@@ -47,6 +49,62 @@ namespace Plantita.Tests.EditMode
                 Assert.That(upgrade.Description, Is.Not.Empty, $"{upgrade.name} has no description.");
                 Assert.That(upgrade.Modifiers, Is.Not.Empty, $"{upgrade.name} has no modifiers.");
                 Assert.That(upgrade.Price + upgrade.WeeklyCost, Is.GreaterThan(0), $"{upgrade.name} is free.");
+            }
+        }
+
+        private static List<TierDefinition> AllTiers() =>
+            AssetDatabase.FindAssets("t:TierDefinition", new[] { "Assets/Plantita/Content" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<TierDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+
+        [Test]
+        public void Tiers_NumberFromOneWithoutGaps_AndOnlyTheFirstIsFree()
+        {
+            var tiers = AllTiers().OrderBy(t => t.Number).ToList();
+            Assert.That(tiers, Is.Not.Empty);
+            Assert.That(tiers.Select(t => t.Number), Is.EqualTo(Enumerable.Range(1, tiers.Count)), "Tiers count up from 1.");
+            Assert.That(tiers[0].Requirements, Is.Empty, "Every nursery starts at the first tier.");
+            Assert.That(tiers.Count(t => t.OpensSupermarkets), Is.EqualTo(1), "One tier opens supermarkets.");
+
+            var upgradeIds = AllUpgrades().Select(u => u.Id).ToList();
+            foreach (var tier in tiers.Skip(1))
+            {
+                Assert.That(tier.DisplayName, Is.Not.Empty, $"{tier.name} has no name.");
+                Assert.That(tier.Requirements, Is.Not.Empty, $"{tier.name} has no requirements.");
+                foreach (var requirement in tier.Requirements)
+                {
+                    Assert.That(requirement.Target, Is.GreaterThan(0), $"{tier.name} has a requirement that is always met.");
+                    if (requirement is OwnsUpgrade owns)
+                    {
+                        Assert.That(owns.AnyOfIds, Is.Not.Empty, $"{tier.name} has an upgrade requirement with no upgrades.");
+                        Assert.That(upgradeIds, Is.SupersetOf(owns.AnyOfIds), $"{tier.name} needs an upgrade that isn't on sale.");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void EverySpeciesAndUpgradeTier_IsATierThatExists()
+        {
+            var numbers = AllTiers().Select(t => t.Number).ToList();
+            foreach (var species in AllSpecies())
+                Assert.That(numbers, Has.Member(species.Tier), $"{species.name} needs tier {species.Tier}.");
+            foreach (var upgrade in AllUpgrades())
+                Assert.That(numbers, Has.Member(upgrade.Tier), $"{upgrade.name} needs tier {upgrade.Tier}.");
+        }
+
+        [Test]
+        public void EveryTier_IsInTheGreenhouseScene()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Plantita/Scenes/Greenhouse.unity",
+                UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            try
+            {
+                var runner = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<NurseryRunner>(true)).Single();
+                Assert.That(runner.Tiers, Is.EquivalentTo(AllTiers()));
+            }
+            finally
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
             }
         }
 

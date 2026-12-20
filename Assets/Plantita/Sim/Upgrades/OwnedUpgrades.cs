@@ -11,6 +11,9 @@ namespace Plantita.Sim.Upgrades
         NotEnoughMoney,
         AlreadyOwned,
 
+        /// <summary>The nursery's tier doesn't allow it yet.</summary>
+        Locked,
+
         /// <summary>Not in the catalogue, the wrong scope for how it was bought, or the bench doesn't exist.</summary>
         NotAvailable,
     }
@@ -33,6 +36,11 @@ namespace Plantita.Sim.Upgrades
             this.catalogue = new List<IUpgradeDefinition>(catalogue ?? Array.Empty<IUpgradeDefinition>());
             this.catalogue.RemoveAll(upgrade => upgrade == null);
         }
+
+        /// <summary>Whether the nursery's tier allows a tier number. Null allows everything.</summary>
+        public Func<int, bool> TierAllows { get; set; }
+
+        public bool IsTierAllowed(IUpgradeDefinition upgrade) => upgrade != null && (TierAllows == null || TierAllows(upgrade.Tier));
 
         /// <summary>Every upgrade on sale, in display order.</summary>
         public IReadOnlyList<IUpgradeDefinition> Catalogue => catalogue;
@@ -73,6 +81,8 @@ namespace Plantita.Sim.Upgrades
                 return UpgradePurchase.NotAvailable;
             if (owned.Contains(upgrade))
                 return UpgradePurchase.AlreadyOwned;
+            if (!IsTierAllowed(upgrade))
+                return UpgradePurchase.Locked;
             if (!wallet.TrySpend(upgrade.Price, MoneyReason.Upgrades))
                 return UpgradePurchase.NotEnoughMoney;
 
@@ -87,6 +97,8 @@ namespace Plantita.Sim.Upgrades
                 return UpgradePurchase.NotAvailable;
             if (fitted.Contains((upgrade, bench)))
                 return UpgradePurchase.AlreadyOwned;
+            if (!IsTierAllowed(upgrade))
+                return UpgradePurchase.Locked;
             if (!wallet.TrySpend(upgrade.Price, MoneyReason.Upgrades))
                 return UpgradePurchase.NotEnoughMoney;
 

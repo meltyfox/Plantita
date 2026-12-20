@@ -145,6 +145,93 @@ namespace Plantita.Game.Hud
 
         public static string UpgradeFitted(string name) => $"{name} fitted";
 
+        // ---- Tiers and reputation ----
+
+        public static string ReputationTrack(ReputationTrack track) => track switch
+        {
+            Sim.Economy.ReputationTrack.Supermarket => "Supermarkets",
+            Sim.Economy.ReputationTrack.Independent => "Local shops",
+            Sim.Economy.ReputationTrack.Customer => "Customers",
+            _ => "Supplier account",
+        };
+
+        public static string ReputationHint(ReputationTrack track) => track switch
+        {
+            Sim.Economy.ReputationTrack.Supermarket => "Fill supermarket orders. Bigger orders follow.",
+            Sim.Economy.ReputationTrack.Independent => "Fill local shop orders.",
+            Sim.Economy.ReputationTrack.Customer => "Sell plants at the weekly market.",
+            _ => "Buy plants and seed, and pay your bills without an overdraft.",
+        };
+
+        public static Glyph ReputationGlyph(ReputationTrack track) => track switch
+        {
+            Sim.Economy.ReputationTrack.Supermarket => Glyph.Cart,
+            Sim.Economy.ReputationTrack.Independent => Glyph.Storefront,
+            Sim.Economy.ReputationTrack.Customer => Glyph.Heart,
+            _ => Glyph.BuyStock,
+        };
+
+        public static string TierLine(int number, string name) => $"Tier {number} · {name}";
+
+        public static string NextTier(string name) => $"To become a {name}";
+
+        public const string TopTier = "The top tier: every species and upgrade is open.";
+
+        /// <summary>A requirement's line in the tier checklist, or null for a type the HUD doesn't know.</summary>
+        public static string Requirement(Sim.Progression.IRequirement requirement, System.Func<string, string> upgradeName) => requirement switch
+        {
+            Sim.Progression.ReputationAtLeast r => $"{ReputationTrack(r.Track)} reputation {r.Target}",
+            Sim.Progression.OwnsUpgrade u => $"Own {string.Join(" or ", System.Linq.Enumerable.Select(u.AnyOfIds, upgradeName))}",
+            Sim.Progression.BenchSlotsAtLeast b => $"{b.Target} bench slots",
+            Sim.Progression.LifetimeSalesAtLeast l => $"{Price(l.Target)} of sales in all",
+            _ => null,
+        };
+
+        /// <summary>Progress beside a requirement: "12 / 20", "£3,000 / £10,000", or nothing for a yes/no one.</summary>
+        public static string RequirementProgress(Sim.Progression.IRequirement requirement, int current) => requirement switch
+        {
+            Sim.Progression.OwnsUpgrade _ => "",
+            Sim.Progression.LifetimeSalesAtLeast l => $"{Price(System.Math.Min(current, l.Target))} / {Price(l.Target)}",
+            _ => $"{System.Math.Min(current, requirement.Target)} / {requirement.Target}",
+        };
+
+        /// <summary>A tier's name for "become a ..." lines, falling back to its number.</summary>
+        public static string TierName(Sim.Progression.NurseryTiers tiers, int number) =>
+            tiers.Find(number)?.DisplayName ?? $"tier {number} nursery";
+
+        /// <summary>The price on a card the nursery's tier doesn't allow yet.</summary>
+        public static string TierLockedPrice(int tier) => $"Tier {tier}";
+
+        public static string TierLockedTooltip(string thing, string tierName) => $"Become a {tierName} to buy {thing}";
+
+        public static string SupermarketsLocked(string tierName) =>
+            $"Supermarkets only buy from a {tierName}. Reach that tier and their orders start the Monday after.";
+
+        public const string NewOrdersOnMonday = "New orders arrive on Monday";
+
+        public static string Promoted(string tierName) => $"You're now a {tierName}";
+
+        public const string NowSelling = "New plants to grow";
+        public const string NowEquipment = "New equipment";
+        public const string NowSupermarketsHeading = "New buyers";
+        public const string NowSupermarkets = "Supermarkets now send orders, from next Monday.";
+
+        // ---- Market ----
+
+        public static string MarketLeft(int plantsLeft) => plantsLeft == 0
+            ? "The market's full this week. More room on Saturday."
+            : plantsLeft == 1 ? "Room for 1 more plant this week. More room every Saturday."
+            : $"Room for {plantsLeft} more plants this week. More room every Saturday.";
+
+        public const string MarketEmpty = "Nothing ready to sell. Trays that are ready show up here.";
+
+        public static string MarketSell(int count) => $"Sell {count}";
+
+        public static string MarketSold(int count, string speciesName, int price) =>
+            $"Sold {count} {speciesName} at the market for {Price(price)}";
+
+        public static string MarketDay(int plants) => $"Market day: room for {plants} plants this week";
+
         /// <summary>Why an action didn't happen, or null for results that need no message.</summary>
         public static string Failure(SlotActionResult result, StockChoice choice) => result switch
         {
