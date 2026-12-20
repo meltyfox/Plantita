@@ -43,6 +43,10 @@ namespace Plantita.Tests.PlayMode
             startingOwnedSlots = greenhouse.Glasshouse.Slots.Where(s => s.IsOwned).Select(s => s.Coord).ToList();
             // Most tests want room to work in; ownership is checked against the slots owned at the start.
             greenhouse.Glasshouse.KeepOwnedBlock(99, 99);
+            // Every species is wanted here, so the nursery starts at the top tier.
+            var tiers = nurseryRunner.Nursery.Tiers;
+            if (tiers.IsGating)
+                tiers.Reach(tiers.All.Max(t => t.Number));
         }
 
         private System.Collections.Generic.List<SlotCoord> startingOwnedSlots;
