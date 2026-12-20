@@ -583,8 +583,8 @@ namespace Plantita.Tests.PlayMode
             Click(hud.BuyDrawer.TabButton(1));
             yield return null;
 
-            foreach (var upgrade in nurseryRunner.Upgrades)
-                Assert.That(hud.Equipment.CardFor(upgrade), Is.Not.Null, $"{upgrade.DisplayName} has no card.");
+            foreach (var each in nurseryRunner.Upgrades)
+                Assert.That(hud.Equipment.CardFor(each), Is.Not.Null, $"{each.DisplayName} has no card.");
             Assert.That(hud.Equipment.ShowsDetail, Is.False);
 
             var upgrade = UpgradeWith(Sim.Upgrades.UpgradeScope.Nursery, nursery.Wallet.Money);
