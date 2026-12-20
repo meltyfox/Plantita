@@ -818,6 +818,12 @@ namespace Plantita.Tests.PlayMode
 
             Click(Q<Button>("money-button"));
             yield return null;
+            Click(Q<Button>("money-button"));
+            yield return null;
+            Assert.That(Q<Label>("toast").ClassListContains("toast--visible"), Is.False, "Opening the accounts clears the toast that points at them.");
+
+            Click(Q<Button>("money-button"));
+            yield return null;
             Assert.That(hud.Accounts.IsOpen, Is.False);
         }
 

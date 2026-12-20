@@ -259,6 +259,9 @@ namespace Plantita.Game.Hud
         {
             heating.Close();
             accounts.Toggle();
+            // The week's toast points at the accounts, so it has done its job once they're open.
+            if (accounts.IsOpen)
+                HideToast();
         }
 
         private void ToggleHeating()
@@ -504,6 +507,12 @@ namespace Plantita.Game.Hud
             var message = HudText.Failure(result, stock);
             if (message != null)
                 ShowToast(message);
+        }
+
+        private void HideToast()
+        {
+            toastHide?.Pause();
+            toast.RemoveFromClassList(ToastVisibleClass);
         }
 
         private void ShowToast(string message)
