@@ -1052,6 +1052,7 @@ namespace Plantita.Tests.PlayMode
                 Assert.That(rect.xMax, Is.LessThanOrEqualTo(panelRect.xMax + 0.5f));
                 Assert.That(rect.yMax, Is.LessThanOrEqualTo(panelRect.yMax + 0.5f));
                 Assert.That(rect.xMin, Is.GreaterThan(panelRect.width * 0.8f), "The stack runs down the right edge.");
+                Assert.That(rect.Overlaps(Q<VisualElement>("nursery-status").worldBound), Is.False, "Cards stay clear of the top bar.");
             }
         }
 

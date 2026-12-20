@@ -1275,9 +1275,10 @@
 }
 
 /* Alert stack: icon-only event cards down the right edge, newest on top, each with a timer ring. */
+/* In landscape the top bar floats over the middle, so the stack starts below it. */
 #hud-root .alert-stack {
     position: absolute;
-    top: 0;
+    top: 64px;
     right: 0;
     flex-direction: column;
     align-items: center;
@@ -1345,6 +1346,10 @@
     color: var(--palette-ink);
 }
 
+#hud-root.portrait .alert-stack {
+    top: 0;
+}
+
 #hud-root.portrait .alert-card {
     width: 44px;
     height: 44px;
@@ -1406,8 +1411,19 @@
     background-color: var(--primary-hover);
 }
 
+/* A choice that can't be taken: muted, but its reason stays readable. */
 #hud-root .event-choice:disabled {
-    opacity: 0.5;
+    background-color: var(--card-muted);
+    border-color: var(--card-edge);
+}
+
+#hud-root .event-choice:disabled .event-choice__label {
+    color: var(--card-ink-faint);
+}
+
+#hud-root .event-choice:disabled .event-choice__detail {
+    color: var(--palette-urgent);
+    opacity: 1;
 }
 
 #hud-root .event-choice__label {
