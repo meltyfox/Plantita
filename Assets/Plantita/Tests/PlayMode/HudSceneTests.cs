@@ -1201,6 +1201,65 @@ namespace Plantita.Tests.PlayMode
             Assert.That(nursery.Shop.IsTrading, Is.True);
         }
 
+        private static Game.Rooms.RoomView Room(Game.Rooms.RoomKind kind) =>
+            Object.FindObjectsByType<Game.Rooms.RoomView>(FindObjectsSortMode.None).First(r => r.Kind == kind);
+
+        [UnityTest]
+        public IEnumerator TappingARoom_OpensItsPageInTheSellDrawer()
+        {
+            // The rooms can sit outside the starting view, so the camera is turned to face each one before the tap.
+            var cameraTransform = interaction.ViewCamera.transform;
+            var startRotation = cameraTransform.rotation;
+            try
+            {
+                foreach (Game.Rooms.RoomKind kind in System.Enum.GetValues(typeof(Game.Rooms.RoomKind)))
+                {
+                    var centre = Room(kind).GetComponent<Collider>().bounds.center;
+                    cameraTransform.LookAt(centre);
+                    var screen = interaction.ViewCamera.WorldToScreenPoint(centre);
+
+                    Assert.That(interaction.TryTapAt(screen), Is.True, $"Tap did not hit the {kind}.");
+                    yield return null;
+                    Assert.That(hud.SellDrawer.IsOpen, Is.True);
+                    Assert.That(hud.SellDrawer.Title, Is.EqualTo(kind == Game.Rooms.RoomKind.StockRoom ? "Stock room" : "My shop"));
+                    hud.SellDrawer.Close();
+                    yield return null;
+                }
+            }
+            finally
+            {
+                cameraTransform.rotation = startRotation;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TraysMovedIntoTheRooms_StandOnTheirShelves_AndTheShopUncoversWhenBought()
+        {
+            nursery.Wallet.Earn(1_000_000);
+            var stock = Room(Game.Rooms.RoomKind.StockRoom);
+            var shop = Room(Game.Rooms.RoomKind.PlantShop);
+            Assert.That(stock.ShownTrays, Is.Empty);
+
+            var view = ReadyTrayView();
+            Assert.That(nursery.TryMoveToStockRoom(view.Slot.Coord), Is.EqualTo(Sim.Rooms.RoomMove.Moved));
+            yield return null;
+            Assert.That(stock.ShownTrays.Count, Is.EqualTo(1));
+
+            var closed = shop.transform.Find("Closed").gameObject;
+            var open = shop.transform.Find("Open").gameObject;
+            Assert.That(closed.activeSelf, Is.True, "Dust sheets until the shop is bought.");
+            Assert.That(open.activeSelf, Is.False);
+            Assert.That(nursery.Upgrades.TryBuy(nurseryRunner.Upgrades.First(u => u.Id == "plant-shop")),
+                Is.EqualTo(Sim.Upgrades.UpgradePurchase.Bought));
+            Assert.That(nursery.TryMoveStockToShop(nursery.StockRoom.Trays[0]), Is.EqualTo(Sim.Rooms.RoomMove.Moved));
+            yield return null;
+
+            Assert.That(closed.activeSelf, Is.False);
+            Assert.That(open.activeSelf, Is.True);
+            Assert.That(stock.ShownTrays, Is.Empty);
+            Assert.That(shop.ShownTrays.Count, Is.EqualTo(1));
+        }
+
         // ---- Fresh Start ----
 
         [UnityTest]

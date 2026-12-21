@@ -42,6 +42,9 @@ namespace Plantita.Game.Greenhouse
         /// <summary>Raised when a tap lands on the order board outside the glasshouse.</summary>
         public event Action OrderBoardTapped;
 
+        /// <summary>Raised when the stock room or the plant shop is tapped.</summary>
+        public event Action<Rooms.RoomKind> RoomTapped;
+
         private void OnEnable()
         {
             tendAction.action.performed += OnTendPerformed;
@@ -77,6 +80,14 @@ namespace Plantita.Game.Greenhouse
             {
                 SlotTapped?.Invoke(null);
                 OrderBoardTapped?.Invoke();
+                return true;
+            }
+
+            var room = hit != null ? hit.GetComponentInParent<Rooms.RoomView>() : null;
+            if (room != null)
+            {
+                SlotTapped?.Invoke(null);
+                RoomTapped?.Invoke(room.Kind);
                 return true;
             }
 
