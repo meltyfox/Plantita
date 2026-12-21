@@ -10,7 +10,8 @@ namespace Plantita.Game.Hud.Progression
 {
     /// <summary>
     /// The Nursery drawer's two pages. Progress shows the current tier and the checklist for the next one, each line
-    /// ticked once met or with how far along it is. Reputation shows the four tracks and how to raise each.
+    /// ticked once met or with how far along it is, and ends with the Fresh Start button. Reputation shows the four
+    /// tracks and how to raise each.
     /// </summary>
     public sealed class NurseryProgressView
     {
@@ -45,6 +46,14 @@ namespace Plantita.Game.Hud.Progression
             checklist.AddToClassList("tier__checklist");
             progress.Add(checklist);
 
+            var rule = new VisualElement { pickingMode = PickingMode.Ignore };
+            rule.AddToClassList("record-card__rule");
+            rule.AddToClassList("fresh-start__rule");
+            progress.Add(rule);
+            FreshStartButton = new Button { name = "fresh-start-button", text = HudText.FreshStartButton, focusable = false };
+            FreshStartButton.AddToClassList("fresh-start__button");
+            progress.Add(FreshStartButton);
+
             var reputation = reputationPage is ScrollView repScroll ? repScroll.contentContainer : reputationPage;
             reputation.Clear();
             foreach (ReputationTrack track in Enum.GetValues(typeof(ReputationTrack)))
@@ -52,6 +61,9 @@ namespace Plantita.Game.Hud.Progression
 
             Refresh();
         }
+
+        /// <summary>Opens the Fresh Start card, which asks before anything is cleared.</summary>
+        public Button FreshStartButton { get; }
 
         public string TierText => tierLine.text;
         public string NextText => nextLine.text;

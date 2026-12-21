@@ -12,7 +12,7 @@ namespace Plantita.Sim.Plants
         /// <summary>Potted on into its sale pot. Sellable once grown.</summary>
         Finished = 2,
 
-        /// <summary>A finished tray kept too long. Still sellable; no rule moves a tray here in the current game.</summary>
+        /// <summary>A finished tray kept past its prime. Still sellable, but loses stars as it ages.</summary>
         Overgrown = 3,
     }
 

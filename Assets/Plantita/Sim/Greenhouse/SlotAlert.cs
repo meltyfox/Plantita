@@ -11,6 +11,9 @@ namespace Plantita.Sim.Greenhouse
         TooCold,
         TooHot,
         Thirsty,
+
+        /// <summary>A mother plant recovering from neglect: it grows no cuttings until it does.</summary>
+        Stressed,
     }
 
     public static class SlotAlerts
@@ -43,6 +46,8 @@ namespace Plantita.Sim.Greenhouse
                 return SlotAlert.TooCold;
             if (needs.IsTooHot)
                 return SlotAlert.TooHot;
+            if (slot.Mother != null && slot.Mother.IsStressed)
+                return SlotAlert.Stressed;
             if (needs.WaterReserve < ThirstyBelowReserve)
                 return SlotAlert.Thirsty;
 

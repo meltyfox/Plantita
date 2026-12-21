@@ -187,7 +187,6 @@
             <ui:VisualElement class="plant-status__header">
                 <ui:VisualElement class="plant-status__titles">
                     <ui:Label name="plant-status-title" class="record-card__title plant-status__title" />
-                    <ui:Label name="plant-status-line" class="plant-status__line" />
                 </ui:VisualElement>
                 <ui:VisualElement name="plant-status-stars" class="stars plant-status__stars">
                     <hud:GlyphIcon glyph="Star" class="star" />
@@ -195,6 +194,7 @@
                     <hud:GlyphIcon glyph="Star" class="star" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:Label name="plant-status-line" class="plant-status__line" />
             <ui:VisualElement class="record-card__rule record-card__rule--double" picking-mode="Ignore" />
             <ui:VisualElement class="plant-status__readings">
                 <status:AgeLeafIcon name="age-icon" class="plant-status__reading" />
@@ -220,6 +220,18 @@
                 <ui:VisualElement class="record-card__rule record-card__rule--double" picking-mode="Ignore" />
                 <ui:VisualElement name="promotion-lines" class="promotion__lines" />
                 <ui:Button name="promotion-close" text="Carry on" focusable="false" class="promotion__close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="fresh-start" class="popup-scrim hidden">
+            <ui:VisualElement class="fresh-start record-card">
+                <hud:GlyphIcon glyph="Leaf" class="fresh-start__icon" />
+                <ui:Label name="fresh-start-title" class="record-card__title fresh-start__title" />
+                <ui:VisualElement class="record-card__rule" picking-mode="Ignore" />
+                <ui:Label name="fresh-start-body" class="fresh-start__body" />
+                <ui:Label name="fresh-start-keeps" class="fresh-start__keeps" />
+                <ui:Button name="fresh-start-confirm" focusable="false" class="fresh-start__confirm" />
+                <ui:Button name="fresh-start-not-now" text="Not now" focusable="false" class="event-popup__not-now" />
             </ui:VisualElement>
         </ui:VisualElement>
 

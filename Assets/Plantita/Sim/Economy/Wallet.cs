@@ -78,6 +78,15 @@ namespace Plantita.Sim.Economy
             Changed(reason, -amount);
         }
 
+        /// <summary>Clears the overdraft without paying it, for a Fresh Start.</summary>
+        public void WriteOffOverdraft()
+        {
+            if (Overdraft == 0)
+                return;
+            Overdraft = 0;
+            MoneyChanged?.Invoke(Balance);
+        }
+
         private void Changed(MoneyReason reason, int signedAmount)
         {
             Transacted?.Invoke(reason, signedAmount);

@@ -485,6 +485,48 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator StressedMotherPlant_ShowsTheStressedBubble_AndHowFarItHasRecovered()
+        {
+            var species = nurseryRunner.Catalogue.First(s => s.CanPropagateFrom(Sim.Plants.PropagationSource.Cutting));
+            var slot = greenhouse.Glasshouse.Slots.First(s => s.IsEmpty && s.LightFactor >= 1);
+            Assert.That(greenhouse.Glasshouse.TryPlaceFreeMotherPlant(slot.Coord, species), Is.True);
+            var mother = slot.Mother;
+            for (var day = 0; day < 5 && !mother.IsStressed; day++)
+            {
+                mother.Needs.Dry(1000);
+                mother.Grow(1);
+            }
+            Assert.That(mother.IsStressed, Is.True, "A mother left dry for days gets stressed.");
+            greenhouse.Glasshouse.TryWater(slot.Coord);
+            yield return null;
+
+            var view = greenhouse.GetSlotView(slot.Coord);
+            Assert.That(hud.Bubbles.ShownAlertFor(view), Is.EqualTo(SlotAlert.Stressed), "Watered again, but still stressed.");
+            Assert.That(interaction.TryTapAt(ScreenPointOf(view)), Is.True);
+            yield return null;
+            Assert.That(hud.PlantStatus.StatusLine, Does.StartWith("Stressed: recovering"));
+        }
+
+        [UnityTest]
+        public IEnumerator ReadyTray_CountsDownItsPrime_ThenShowsOvergrown()
+        {
+            var species = nurseryRunner.Catalogue.First();
+            var slot = greenhouse.Glasshouse.Slots.First(s => s.IsEmpty && s.LightFactor >= 1);
+            Assert.That(greenhouse.Glasshouse.TryPlaceFreeGrownTray(slot.Coord, species, Sim.Plants.GrowthStage.Finished, 4, 1), Is.True);
+            var tray = slot.Tray;
+            GrowTrayWatered(tray, () => tray.IsReadyToSell);
+            var view = greenhouse.GetSlotView(slot.Coord);
+            Assert.That(interaction.TryTapAt(ScreenPointOf(view)), Is.True);
+            yield return null;
+            Assert.That(hud.PlantStatus.StatusLine, Does.StartWith("Ready to sell, prime for"));
+
+            tray.Grow(tray.PrimeDaysLeft + 1);
+            yield return null;
+            Assert.That(tray.Stage, Is.EqualTo(Sim.Plants.GrowthStage.Overgrown));
+            Assert.That(hud.PlantStatus.StatusLine, Is.EqualTo("Overgrown: losing stars"));
+        }
+
+        [UnityTest]
         public IEnumerator TopBar_ShowsTodaysOutsideTemperature()
         {
             yield return null;
@@ -1084,6 +1126,61 @@ namespace Plantita.Tests.PlayMode
             yield return null;
             Assert.That(hud.Promotion.IsOpen, Is.False);
             Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Normal));
+        }
+
+        // ---- Fresh Start ----
+
+        [UnityTest]
+        public IEnumerator FreshStartButton_AsksFirst_NotNowChangesNothing_ConfirmStartsAgain()
+        {
+            var clock = Runner.Simulation.Clock;
+            clock.Speed = SimSpeed.Normal;
+            var occupied = greenhouse.Glasshouse.Slots.Count(s => !s.IsEmpty);
+            hud.NurseryDrawer.Open();
+            yield return null;
+
+            Click(hud.Progress.FreshStartButton);
+            yield return null;
+            Assert.That(hud.FreshStart.IsOpen, Is.True);
+            Assert.That(hud.NurseryDrawer.IsOpen, Is.False, "The card replaces the drawer.");
+            Assert.That(hud.FreshStart.BodyText, Is.EqualTo(HudText.FreshStartAnyTime));
+            Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Paused));
+
+            Click(hud.FreshStart.NotNowButton);
+            yield return null;
+            Assert.That(hud.FreshStart.IsOpen, Is.False);
+            Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Normal));
+            Assert.That(nursery.FreshStarts, Is.Zero);
+            Assert.That(greenhouse.Glasshouse.Slots.Count(s => !s.IsEmpty), Is.EqualTo(occupied));
+
+            nursery.Wallet.Charge(nursery.Wallet.Balance + 50_000, Sim.Economy.MoneyReason.Other);
+            hud.NurseryDrawer.Open();
+            Click(hud.Progress.FreshStartButton);
+            Assert.That(hud.FreshStart.BodyText, Is.EqualTo(HudText.FreshStartInDebt), "In debt, the card says the debt goes.");
+            Click(hud.FreshStart.ConfirmButton);
+            yield return null;
+            Assert.That(nursery.FreshStarts, Is.EqualTo(1));
+            Assert.That(nursery.Wallet.IsOverdrawn, Is.False, "The debt is written off.");
+            Assert.That(hud.FreshStart.IsOpen, Is.False);
+            Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Normal));
+            Assert.That(hud.ToastText, Is.EqualTo(HudText.FreshStartedDebtFree));
+        }
+
+        [UnityTest]
+        public IEnumerator GoingBust_OffersAFreshStart_AtTheStartOfTheNextDay()
+        {
+            greenhouse.Glasshouse.ClearAll();
+            nursery.Wallet.Charge(nursery.Wallet.Balance + 50_000, Sim.Economy.MoneyReason.Other);
+            Assert.That(nursery.IsBust, Is.True);
+            RunDays(1);
+            yield return null;
+
+            Assert.That(hud.FreshStart.IsOpen, Is.True);
+            Assert.That(hud.FreshStart.BodyText, Is.EqualTo(HudText.FreshStartBust));
+            Click(hud.FreshStart.ConfirmButton);
+            yield return null;
+            Assert.That(nursery.IsBust, Is.False);
+            Assert.That(greenhouse.Glasshouse.Slots.Any(s => s.Mother != null), Is.True, "The starter kit is back on the benches.");
         }
 
         [UnityTest]

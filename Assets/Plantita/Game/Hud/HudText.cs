@@ -19,9 +19,22 @@ namespace Plantita.Game.Hud
         };
 
         public static string TrayStatus(Tray tray) =>
-            tray.IsReadyToSell ? "Ready to sell"
+            tray.Stage == GrowthStage.Overgrown ? "Overgrown: losing stars"
+            : tray.IsReadyToSell ? $"Ready to sell, prime for {Days(tray.PrimeDaysLeft)}"
             : tray.IsReadyToPotOn ? "Ready for potting"
             : Stage(tray.Stage);
+
+        public static string MotherStatus(MotherPlant mother) =>
+            mother.IsStressed ? $"Stressed: recovering, {mother.RecoveryProgress * 100:0}%"
+            : mother.HasCuttingsReady ? $"{mother.CuttingsReady} cuttings ready"
+            : "Growing cuttings";
+
+        /// <summary>Whole days, rounded up, e.g. "1 day", "12 days".</summary>
+        public static string Days(double days)
+        {
+            var whole = (int)System.Math.Ceiling(System.Math.Max(0, days));
+            return whole == 1 ? "1 day" : $"{whole} days";
+        }
 
         public static string StockKind(StockKind kind) => kind switch
         {
@@ -247,6 +260,24 @@ namespace Plantita.Game.Hud
             SlotActionResult.NotUnlocked => choice.IsNone ? "Not unlocked yet" : UnlockTooltip(choice.Species.DisplayName, choice.Kind),
             _ => null,
         };
+
+        // ---- Fresh Start ----
+
+        public const string FreshStartTitle = "Fresh Start";
+        public const string FreshStartBust =
+            "You're overdrawn with nothing left on the benches. A Fresh Start writes off the debt and gives you a Pothos mature plant and a tray of cuttings.";
+        public const string FreshStartAnyTime =
+            "Clear the benches and start again with a Pothos mature plant and a tray of cuttings. Your bank balance stays as it is.";
+        public const string FreshStartInDebt =
+            "Clear the benches and start again: the debt is written off and you get a Pothos mature plant and a tray of cuttings.";
+
+        public static string FreshStartKeeps(int reputationLossPercent) =>
+            $"You keep your bench space, equipment, unlocked plants and tier. Reputation drops by {reputationLossPercent}%.";
+
+        public const string FreshStartConfirm = "Start fresh";
+        public const string FreshStartButton = "Fresh Start";
+        public const string FreshStarted = "Fresh Start: the benches are set up again. Good luck!";
+        public const string FreshStartedDebtFree = "Fresh Start: the debt is written off. Good luck!";
 
         // ---- Events ----
 
