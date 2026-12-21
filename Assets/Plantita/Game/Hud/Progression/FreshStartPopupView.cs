@@ -40,11 +40,11 @@ namespace Plantita.Game.Hud.Progression
         /// <summary>Raised after the card closes, whether confirmed or not.</summary>
         public event System.Action Closed;
 
-        /// <summary>Opens the card; <paramref name="bust"/> picks the wording for a nursery that has run out.</summary>
-        public void Open(bool bust, double reputationLoss)
+        /// <summary>Opens the card, worded for a nursery that has run out, one in debt, or one that is neither.</summary>
+        public void Open(bool bust, bool inDebt, double reputationLoss)
         {
             title.text = HudText.FreshStartTitle;
-            body.text = bust ? HudText.FreshStartBust : HudText.FreshStartAnyTime;
+            body.text = bust ? HudText.FreshStartBust : inDebt ? HudText.FreshStartInDebt : HudText.FreshStartAnyTime;
             keeps.text = HudText.FreshStartKeeps((int)System.Math.Round(reputationLoss * 100));
             element.RemoveFromClassList("hidden");
             Opened?.Invoke();

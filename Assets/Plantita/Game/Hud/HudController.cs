@@ -84,6 +84,7 @@ namespace Plantita.Game.Hud
         private MarketView market;
         private PromotionPopupView promotion;
         private FreshStartPopupView freshStart;
+        private bool debtBeforeFreshStart;
         private AlertStackView alertStack;
         private EventPopupView eventPopup;
         private Label supermarketsEmpty;
@@ -193,7 +194,7 @@ namespace Plantita.Game.Hud
             freshStart = new FreshStartPopupView(root.Q("fresh-start"));
             freshStart.Opened += PauseForPopup;
             freshStart.Closed += ResumeAfterPopup;
-            freshStart.Confirmed += nursery.FreshStart;
+            freshStart.Confirmed += StartFresh;
             progress.FreshStartButton.clicked += OfferFreshStart;
             eventPopup = new EventPopupView(root.Q("event-popup"), nursery.Events);
             eventPopup.Opened += PauseForPopup;
@@ -479,7 +480,7 @@ namespace Plantita.Game.Hud
         {
             if (nurseryDrawer.IsOpen)
                 nurseryDrawer.Close();
-            freshStart.Open(nursery.IsBust, nursery.FreshStartReputationLoss);
+            freshStart.Open(nursery.IsBust, nursery.Wallet.IsOverdrawn, nursery.FreshStartReputationLoss);
         }
 
         private void OnBecameBust()
@@ -488,10 +489,17 @@ namespace Plantita.Game.Hud
                 OfferFreshStart();
         }
 
+        private void StartFresh()
+        {
+            debtBeforeFreshStart = nursery.Wallet.IsOverdrawn;
+            nursery.FreshStart();
+        }
+
         private void OnFreshStarted()
         {
             plantStatus.Close();
-            ShowToast(HudText.FreshStarted);
+            ShowToast(debtBeforeFreshStart ? HudText.FreshStartedDebtFree : HudText.FreshStarted);
+            debtBeforeFreshStart = false;
         }
 
         // ---- Popups ----

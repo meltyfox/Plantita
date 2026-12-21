@@ -267,6 +267,8 @@ namespace Plantita.Game.Hud
         public const string FreshStartBust =
             "You're overdrawn with nothing left on the benches. A Fresh Start writes off the debt and gives you a Pothos mature plant and a tray of cuttings.";
         public const string FreshStartAnyTime =
+            "Clear the benches and start again with a Pothos mature plant and a tray of cuttings. Your bank balance stays as it is.";
+        public const string FreshStartInDebt =
             "Clear the benches and start again: the debt is written off and you get a Pothos mature plant and a tray of cuttings.";
 
         public static string FreshStartKeeps(int reputationLossPercent) =>
@@ -274,7 +276,8 @@ namespace Plantita.Game.Hud
 
         public const string FreshStartConfirm = "Start fresh";
         public const string FreshStartButton = "Fresh Start";
-        public const string FreshStarted = "Fresh Start: the debt is written off. Good luck!";
+        public const string FreshStarted = "Fresh Start: the benches are set up again. Good luck!";
+        public const string FreshStartedDebtFree = "Fresh Start: the debt is written off. Good luck!";
 
         // ---- Events ----
 

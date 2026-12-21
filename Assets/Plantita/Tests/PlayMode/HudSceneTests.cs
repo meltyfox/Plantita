@@ -1156,13 +1156,14 @@ namespace Plantita.Tests.PlayMode
             nursery.Wallet.Charge(nursery.Wallet.Balance + 50_000, Sim.Economy.MoneyReason.Other);
             hud.NurseryDrawer.Open();
             Click(hud.Progress.FreshStartButton);
+            Assert.That(hud.FreshStart.BodyText, Is.EqualTo(HudText.FreshStartInDebt), "In debt, the card says the debt goes.");
             Click(hud.FreshStart.ConfirmButton);
             yield return null;
             Assert.That(nursery.FreshStarts, Is.EqualTo(1));
             Assert.That(nursery.Wallet.IsOverdrawn, Is.False, "The debt is written off.");
             Assert.That(hud.FreshStart.IsOpen, Is.False);
             Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Normal));
-            Assert.That(hud.ToastText, Is.EqualTo(HudText.FreshStarted));
+            Assert.That(hud.ToastText, Is.EqualTo(HudText.FreshStartedDebtFree));
         }
 
         [UnityTest]

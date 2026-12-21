@@ -187,7 +187,6 @@
             <ui:VisualElement class="plant-status__header">
                 <ui:VisualElement class="plant-status__titles">
                     <ui:Label name="plant-status-title" class="record-card__title plant-status__title" />
-                    <ui:Label name="plant-status-line" class="plant-status__line" />
                 </ui:VisualElement>
                 <ui:VisualElement name="plant-status-stars" class="stars plant-status__stars">
                     <hud:GlyphIcon glyph="Star" class="star" />
@@ -195,6 +194,7 @@
                     <hud:GlyphIcon glyph="Star" class="star" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:Label name="plant-status-line" class="plant-status__line" />
             <ui:VisualElement class="record-card__rule record-card__rule--double" picking-mode="Ignore" />
             <ui:VisualElement class="plant-status__readings">
                 <status:AgeLeafIcon name="age-icon" class="plant-status__reading" />
