@@ -196,6 +196,12 @@
                 <ui:VisualElement name="alert-stack" class="alert-stack" picking-mode="Ignore" />
             </ui:VisualElement>
 
+            <ui:VisualElement name="room-bar" class="room-bar hidden">
+                <ui:Button name="room-glasshouse" focusable="false" class="room-button" tooltip="Glasshouse"><hud:GlyphIcon glyph="PottedPlant" /><ui:Label text="Glasshouse" class="room-button__label" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="room-stock-room" focusable="false" class="room-button" tooltip="Stock room"><hud:GlyphIcon glyph="Box" /><ui:Label text="Stock room" class="room-button__label" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="room-shop" focusable="false" class="room-button hidden" tooltip="Shop"><hud:GlyphIcon glyph="Storefront" /><ui:Label text="Shop" class="room-button__label" picking-mode="Ignore" /></ui:Button>
+            </ui:VisualElement>
+
             <ui:Label name="toast" class="toast" picking-mode="Ignore" />
         </ui:VisualElement>
 

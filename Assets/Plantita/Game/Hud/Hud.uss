@@ -1600,11 +1600,96 @@
     font-size: 14px;
 }
 
+/* ---------- Room bar ---------- */
+
+/* Bottom centre in landscape: paper tabs with the room's icon and name; the room in view is the raised green one. */
+#hud-root .room-bar {
+    position: absolute;
+    bottom: 12px;
+    align-self: center;
+    flex-direction: row;
+}
+
+#hud-root .room-button {
+    flex-direction: row;
+    align-items: center;
+    height: 52px;
+    margin: 0 4px;
+    padding: 0 14px 0 10px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-bottom-width: 4px;
+    border-color: var(--card-edge);
+    background-color: var(--palette-paper);
+}
+
+#hud-root .room-button:hover {
+    background-color: var(--card-light);
+}
+
+#hud-root .room-button .glyph {
+    width: 30px;
+    height: 30px;
+    margin-right: 8px;
+    --glyph-color: var(--card-ink-soft);
+}
+
+#hud-root .room-button__label {
+    font-size: 16px;
+    color: var(--card-ink-soft);
+    padding: 0;
+    margin: 0;
+}
+
+#hud-root .room-button--selected,
+#hud-root .room-button--selected:hover {
+    background-color: var(--palette-primary);
+    border-color: var(--palette-primary);
+}
+
+#hud-root .room-button--selected .glyph {
+    --glyph-color: var(--palette-paper);
+}
+
+#hud-root .room-button--selected .room-button__label {
+    color: var(--palette-paper);
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+}
+
+/* Bottom right in portrait, clear of the drawer buttons: icon over a small name. */
+#hud-root.portrait .room-bar {
+    bottom: 8px;
+    right: 8px;
+    align-self: auto;
+}
+
+#hud-root.portrait .room-button {
+    flex-direction: column;
+    justify-content: center;
+    width: 66px;
+    height: 60px;
+    margin: 0 0 0 6px;
+    padding: 4px 2px 2px 2px;
+}
+
+#hud-root.portrait .room-button .glyph {
+    width: 26px;
+    height: 26px;
+    margin-right: 0;
+    margin-bottom: 2px;
+}
+
+#hud-root.portrait .room-button__label {
+    font-size: 11px;
+    -unity-text-align: middle-center;
+}
+
 /* ---------- Toast ---------- */
 
+/* Above the room bar. */
 #hud-root .toast {
     position: absolute;
-    bottom: 40px;
+    bottom: 84px;
     align-self: center;
     background-color: rgba(35, 63, 52, 0.94);
     color: var(--palette-paper);
