@@ -19,5 +19,8 @@ namespace Plantita.Sim.Economy
 
         /// <summary>Paid to answer an event, such as a boiler repair.</summary>
         Events,
+
+        /// <summary>The plant shop's weekly rates and utilities.</summary>
+        ShopRent,
     }
 }

@@ -82,6 +82,31 @@ namespace Plantita.Game.Economy
         [SerializeField, Min(0)] private int reputationGainPerSupermarketOrder = 2;
         [SerializeField, Min(0)] private int reputationGainPerLocalShopOrder = 1;
 
+        [Header("Stock room and plant shop")]
+        [Tooltip("Trays the stock room holds before any shelving is bought.")]
+        [SerializeField, Min(0)] private int stockRoomSlots = 2;
+
+        [Tooltip("Trays the plant shop's shelves hold.")]
+        [SerializeField, Min(0)] private int shopShelfSlots = 4;
+
+        [Tooltip("Walk-in customers a day on a weekday outside the busy seasons, once footfall has built up.")]
+        [SerializeField, Min(0)] private float shopCustomersPerDay = 3f;
+
+        [Tooltip("Multiplies shop footfall on Saturdays and Sundays.")]
+        [SerializeField, Min(0)] private float shopWeekendFootfall = 1.6f;
+
+        [Tooltip("Multiplies shop footfall in spring and the last five weeks of the year.")]
+        [SerializeField, Min(0)] private float shopPeakSeasonFootfall = 1.3f;
+
+        [Tooltip("Weeks of trading for footfall to build up from a quarter to full.")]
+        [SerializeField, Min(0)] private int shopFootfallBuildUpWeeks = 4;
+
+        [Tooltip("Pence charged each week the shop is open.")]
+        [SerializeField, Min(0)] private int shopWeeklyRent = 6000;
+
+        [Tooltip("Customer reputation for each plant sold in the shop.")]
+        [SerializeField, Min(0)] private int reputationGainPerShopPlant = 1;
+
         [Header("Market and reputation")]
         [Tooltip("Plants the local market takes each week. The allowance comes back every Saturday.")]
         [SerializeField, Min(0)] private int marketPlantsPerWeek = 6;
@@ -162,6 +187,14 @@ namespace Plantita.Game.Economy
         public double PrimeDays => primeDays;
         public double OvergrownDaysPerStarLost => overgrownDaysPerStarLost;
         public double FreshStartReputationLoss => freshStartReputationLoss;
+        public int StockRoomSlots => stockRoomSlots;
+        public int ShopShelfSlots => shopShelfSlots;
+        public double ShopCustomersPerDay => shopCustomersPerDay;
+        public double ShopWeekendFootfall => shopWeekendFootfall;
+        public double ShopPeakSeasonFootfall => shopPeakSeasonFootfall;
+        public int ShopFootfallBuildUpWeeks => shopFootfallBuildUpWeeks;
+        public int ShopWeeklyRent => shopWeeklyRent;
+        public int ReputationGainPerShopPlant => reputationGainPerShopPlant;
 
         public double GetQualityPriceMultiplier(int stars) =>
             qualityPriceMultipliers[Mathf.Clamp(stars - 1, 0, qualityPriceMultipliers.Length - 1)];

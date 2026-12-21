@@ -7,7 +7,7 @@ namespace Plantita.Sim.Economy
     /// Balance numbers for money, days, sales, bills and growth. Implemented by a ScriptableObject on the Unity side and
     /// read live like ISpeciesDefinition, so balance can be tuned during Play. Money is in pence; times in days.
     /// </summary>
-    public interface IEconomySettings : IGrowthSettings, IRunningCostSettings, Events.IEventSettings
+    public interface IEconomySettings : IGrowthSettings, IRunningCostSettings, Events.IEventSettings, Rooms.IRoomSettings
     {
         int StartingMoney { get; }
 

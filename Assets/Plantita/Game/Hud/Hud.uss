@@ -1527,6 +1527,43 @@
     font-size: 15px;
 }
 
+/* Stock room and plant shop pages. */
+#hud-root .room-card__detail {
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Italic.ttf");
+    color: var(--card-ink-soft);
+}
+
+#hud-root .shop__status {
+    font-size: 16px;
+    -unity-font-definition: url("project://database/Assets/ThirdParty/Fonts/Lato/Lato-Bold.ttf");
+    margin: 0 2px 4px 2px;
+    padding: 0;
+    white-space: normal;
+}
+
+#hud-root .shop__mothball {
+    align-self: center;
+    height: 36px;
+    min-width: 120px;
+    margin: 10px 0 6px 0;
+    padding: 0 16px;
+    border-radius: 5px;
+    border-width: 1px;
+    border-color: var(--card-edge);
+    background-color: var(--palette-paper);
+    color: var(--palette-ink);
+    font-size: 15px;
+}
+
+/* Tap actions sit beside the drag actions; Button's own padding and margins are reset to match. */
+#hud-root .action-icon--tap {
+    padding: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    border-width: 0 0 2px 0;
+}
+
 /* Locked by tier: a muted card with a padlock and the tier it needs. */
 #hud-root .buy-card--tier-locked .buy-card__icon {
     --glyph-color: var(--locked-ink);

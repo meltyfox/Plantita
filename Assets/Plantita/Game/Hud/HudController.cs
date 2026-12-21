@@ -9,6 +9,7 @@ using Plantita.Game.Hud.Market;
 using Plantita.Game.Hud.Progression;
 using Plantita.Game.Hud.Orders;
 using Plantita.Game.Hud.PlantStatus;
+using Plantita.Game.Hud.Rooms;
 using Plantita.Game.Plants;
 using Plantita.Game.Sales;
 using Plantita.Game.Timing;
@@ -83,6 +84,8 @@ namespace Plantita.Game.Hud
         private NurseryProgressView progress;
         private MarketView market;
         private PromotionPopupView promotion;
+        private StockRoomView stockRoom;
+        private PlantShopView plantShop;
         private FreshStartPopupView freshStart;
         private bool debtBeforeFreshStart;
         private AlertStackView alertStack;
@@ -119,6 +122,8 @@ namespace Plantita.Game.Hud
         public NurseryProgressView Progress => progress;
         public MarketView Market => market;
         public PromotionPopupView Promotion => promotion;
+        public StockRoomView StockRoom => stockRoom;
+        public PlantShopView PlantShop => plantShop;
         public FreshStartPopupView FreshStart => freshStart;
         public AlertStackView AlertStack => alertStack;
         public EventPopupView EventPopup => eventPopup;
@@ -163,6 +168,8 @@ namespace Plantita.Game.Hud
             trayDrag.Ended += OnDragEnded;
 
             slotActions = new SlotActionsView(root.Q("slot-actions"));
+            slotActions.ToStock.clicked += () => MoveShownTray(nursery.TryMoveToStockRoom);
+            slotActions.ToShop.clicked += () => MoveShownTray(nursery.TryMoveToShop);
             bubbles = new SlotBubblesView(root.Q("bubble-layer"), interaction.ViewCamera, interaction.Greenhouse.SlotViews);
             plantStatus = new PlantStatusView(root.Q("plant-status"), interaction.ViewCamera, palette);
             actionDrag = new ActionDragController(plantStatus, slotActions, trayDrag, nursery.Glasshouse,
@@ -178,11 +185,14 @@ namespace Plantita.Game.Hud
             sellDrawer.AddTab(root.Q<Button>("sell-tab-supermarkets"), root.Q("sell-supermarkets"), "Supermarkets");
             sellDrawer.AddTab(root.Q<Button>("sell-tab-local"), root.Q("sell-local"), "Local shops");
             sellDrawer.AddTab(root.Q<Button>("sell-tab-market"), root.Q("sell-market"), "Market");
+            sellDrawer.AddTab(root.Q<Button>("sell-tab-stock-room"), root.Q("sell-stock-room"), "Stock room");
             sellDrawer.AddTab(root.Q<Button>("sell-tab-my-shop"), root.Q("sell-my-shop"), "My shop");
             supermarketOrders = new OrderBoardView(root.Q("sell-supermarkets"), SalesChannel.Supermarket, nursery, SellOrder);
             localShopOrders = new OrderBoardView(root.Q("sell-local"), SalesChannel.IndependentBuyer, nursery, SellOrder);
             supermarketsEmpty = root.Q<Label>("supermarkets-empty");
             market = new MarketView(root.Q("sell-market"), nursery, SellAtMarket);
+            stockRoom = new StockRoomView(root.Q("sell-stock-room"), nursery, tray => ShowMoveResult(nursery.TryMoveStockToShop(tray)));
+            plantShop = new PlantShopView(root.Q("sell-my-shop"), nursery, tray => ShowMoveResult(nursery.TryMoveShopToStock(tray)), ShopLockedReason);
             sellBadge = root.Q("sell-badge");
 
             nurseryDrawer = new DrawerView(root.Q("nursery-drawer"), root.Q<Button>("nursery-button"), root.Q<Label>("nursery-title"));
@@ -263,7 +273,7 @@ namespace Plantita.Game.Hud
             RefreshDay();
             RefreshSpeedButtons();
             RefreshOrdersReady();
-            slotActions.Show(plantStatus.Slot != null ? plantStatus.Slot.Slot : null);
+            slotActions.Show(plantStatus.Slot != null ? plantStatus.Slot.Slot : null, nursery);
             plantStatus.Refresh();
             if (buyDrawer.IsOpen)
             {
@@ -275,7 +285,11 @@ namespace Plantita.Game.Hud
             if (heating.IsOpen)
                 heating.Refresh();
             if (sellDrawer.IsOpen)
+            {
                 market.Refresh();
+                stockRoom.Refresh();
+                plantShop.Refresh();
+            }
             if (nurseryDrawer.IsOpen)
                 progress.Refresh();
             supermarketsEmpty.text = nursery.Tiers.SupermarketsOpen
@@ -415,6 +429,44 @@ namespace Plantita.Game.Hud
         {
             var to = order.Channel == SalesChannel.Supermarket ? "the supermarket" : "a local shop";
             ShowToast($"Sold {order.Quantity} {order.Species.DisplayName} to {to} for {HudText.Price(order.Price)}");
+        }
+
+        // ---- Stock room and plant shop ----
+
+        private void MoveShownTray(System.Func<SlotCoord, Sim.Rooms.RoomMove> move)
+        {
+            var slot = plantStatus.Slot?.Slot;
+            if (slot?.Tray == null)
+                return;
+            var result = move(slot.Coord);
+            ShowMoveResult(result);
+            if (result == Sim.Rooms.RoomMove.Moved)
+                plantStatus.Close();
+        }
+
+        private void ShowMoveResult(Sim.Rooms.RoomMove result)
+        {
+            var message = HudText.RoomMoveFailure(result);
+            if (message != null)
+                ShowToast(message);
+            if (sellDrawer.IsOpen)
+            {
+                stockRoom.Refresh();
+                plantShop.Refresh();
+            }
+        }
+
+        private string ShopLockedReason()
+        {
+            foreach (var upgrade in nurseryRunner.Upgrades)
+            {
+                if (upgrade == null || nursery.Upgrades.IsTierAllowed(upgrade))
+                    continue;
+                foreach (var modifier in upgrade.Modifiers)
+                    if (modifier.Effect == Sim.Upgrades.UpgradeEffect.PlantShop)
+                        return HudText.ShopLocked(HudText.TierName(nursery.Tiers, upgrade.Tier));
+            }
+            return HudText.ShopBuyIt;
         }
 
         // ---- Market ----
