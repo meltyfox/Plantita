@@ -11,6 +11,7 @@ using Plantita.Game.Hud.Orders;
 using Plantita.Game.Hud.PlantStatus;
 using Plantita.Game.Hud.Rooms;
 using Plantita.Game.Plants;
+using Plantita.Game.Rooms;
 using Plantita.Game.Sales;
 using Plantita.Game.Timing;
 using Plantita.Sim;
@@ -33,6 +34,8 @@ namespace Plantita.Game.Hud
     /// Tapping the money in the ledger strip opens the weekly accounts, and tapping the temperature opens the heating.
     /// Events sit in the alert stack on the right; tapping one opens its popup, which pauses the game like a promotion.
     /// Going bust offers a Fresh Start, which can also be taken any time from the Nursery drawer.
+    /// The room buttons along the bottom pan the camera between the glasshouse and the rooms beside it. Tapping a room
+    /// pans to it, and tapping it again once it's centred opens its page in the Sell drawer; tapping a bench pans home.
     /// The sim never sees any of this: the HUD listens to sim events and reads sim state.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -86,6 +89,8 @@ namespace Plantita.Game.Hud
         private PromotionPopupView promotion;
         private StockRoomView stockRoom;
         private PlantShopView plantShop;
+        private RoomNavigator navigator;
+        private RoomBarView roomBar;
         private FreshStartPopupView freshStart;
         private bool debtBeforeFreshStart;
         private AlertStackView alertStack;
@@ -124,6 +129,8 @@ namespace Plantita.Game.Hud
         public PromotionPopupView Promotion => promotion;
         public StockRoomView StockRoom => stockRoom;
         public PlantShopView PlantShop => plantShop;
+        public RoomNavigator Navigator => navigator;
+        public RoomBarView RoomBar => roomBar;
         public FreshStartPopupView FreshStart => freshStart;
         public AlertStackView AlertStack => alertStack;
         public EventPopupView EventPopup => eventPopup;
@@ -212,6 +219,9 @@ namespace Plantita.Game.Hud
             eventPopup.Chose += OnEventChosen;
             alertStack = new AlertStackView(root.Q("alert-stack"), nursery.Events, IconFor, OpenEvent);
             boardBubble = BuildOrderBoardBubble(root.Q("bubble-layer"));
+            navigator = new RoomNavigator(interaction.ViewCamera.GetComponent<GreenhouseCameraFit>(),
+                FindObjectsByType<RoomView>(FindObjectsSortMode.None));
+            roomBar = new RoomBarView(root.Q("room-bar"), navigator, nursery);
 
             buyDrawer.Opened += OnDrawerOpened;
             sellDrawer.Opened += OnDrawerOpened;
@@ -239,7 +249,7 @@ namespace Plantita.Game.Hud
             nursery.Calendar.DayStarted += OnDayStarted;
             interaction.SlotTapped += OnSlotTapped;
             interaction.OrderBoardTapped += OpenSellDrawer;
-            interaction.RoomTapped += OpenRoomPage;
+            interaction.RoomTapped += OnRoomTapped;
         }
 
         private void Unsubscribe()
@@ -263,7 +273,7 @@ namespace Plantita.Game.Hud
             {
                 interaction.SlotTapped -= OnSlotTapped;
                 interaction.OrderBoardTapped -= OpenSellDrawer;
-                interaction.RoomTapped -= OpenRoomPage;
+                interaction.RoomTapped -= OnRoomTapped;
             }
         }
 
@@ -294,6 +304,7 @@ namespace Plantita.Game.Hud
             }
             if (nurseryDrawer.IsOpen)
                 progress.Refresh();
+            roomBar.Refresh(OpenDrawer != null);
             supermarketsEmpty.text = nursery.Tiers.SupermarketsOpen
                 ? HudText.NewOrdersOnMonday
                 : HudText.SupermarketsLocked(HudText.TierName(nursery.Tiers, FirstSupermarketTier()));
@@ -461,11 +472,25 @@ namespace Plantita.Game.Hud
         private const int StockRoomTab = 3;
         private const int MyShopTab = 4;
 
-        private void OpenRoomPage(Game.Rooms.RoomKind kind)
+        // The first tap on a room brings it to the middle of the screen; a tap on the room in view opens its page.
+        private void OnRoomTapped(RoomKind kind)
+        {
+            var view = RoomNavigator.ViewOf(kind);
+            if (navigator.Has(view) && navigator.Current != view)
+            {
+                CloseDrawersAndCards();
+                plantStatus.Close();
+                navigator.GoTo(view);
+            }
+            else
+                OpenRoomPage(kind);
+        }
+
+        private void OpenRoomPage(RoomKind kind)
         {
             if (!sellDrawer.IsOpen)
                 sellDrawer.Open();
-            sellDrawer.SelectTab(kind == Game.Rooms.RoomKind.StockRoom ? StockRoomTab : MyShopTab);
+            sellDrawer.SelectTab(kind == RoomKind.StockRoom ? StockRoomTab : MyShopTab);
         }
 
         private string ShopLockedReason()
@@ -758,14 +783,22 @@ namespace Plantita.Game.Hud
 
         private void OnSlotTapped(BenchSlotView slotView)
         {
+            CloseDrawersAndCards();
+            if (slotView == null)
+            {
+                plantStatus.Close();
+                return;
+            }
+            navigator.GoTo(NurseryView.Glasshouse);
+            plantStatus.Open(slotView);
+        }
+
+        private void CloseDrawersAndCards()
+        {
             buyDrawer.Close();
             sellDrawer.Close();
             nurseryDrawer.Close();
             CloseLedgerCards();
-            if (slotView != null)
-                plantStatus.Open(slotView);
-            else
-                plantStatus.Close();
         }
 
         private void ShowFailure(SlotActionResult result, StockChoice stock)

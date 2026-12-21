@@ -1204,32 +1204,103 @@ namespace Plantita.Tests.PlayMode
         private static Game.Rooms.RoomView Room(Game.Rooms.RoomKind kind) =>
             Object.FindObjectsByType<Game.Rooms.RoomView>(FindObjectsSortMode.None).First(r => r.Kind == kind);
 
-        [UnityTest]
-        public IEnumerator TappingARoom_OpensItsPageInTheSellDrawer()
-        {
-            // The rooms can sit outside the starting view, so the camera is turned to face each one before the tap.
-            var cameraTransform = interaction.ViewCamera.transform;
-            var startRotation = cameraTransform.rotation;
-            try
-            {
-                foreach (Game.Rooms.RoomKind kind in System.Enum.GetValues(typeof(Game.Rooms.RoomKind)))
-                {
-                    var centre = Room(kind).GetComponent<Collider>().bounds.center;
-                    cameraTransform.LookAt(centre);
-                    var screen = interaction.ViewCamera.WorldToScreenPoint(centre);
+        private GreenhouseCameraFit CameraFit => interaction.ViewCamera.GetComponent<GreenhouseCameraFit>();
 
-                    Assert.That(interaction.TryTapAt(screen), Is.True, $"Tap did not hit the {kind}.");
-                    yield return null;
-                    Assert.That(hud.SellDrawer.IsOpen, Is.True);
-                    Assert.That(hud.SellDrawer.Title, Is.EqualTo(kind == Game.Rooms.RoomKind.StockRoom ? "Stock room" : "My shop"));
-                    hud.SellDrawer.Close();
-                    yield return null;
-                }
-            }
-            finally
+        private IEnumerator WaitForPan()
+        {
+            // By real time: frames in a batch-mode test run can be far shorter than the glide.
+            var giveUpAt = Time.unscaledTime + 3f;
+            while (CameraFit.IsPanning && Time.unscaledTime < giveUpAt)
+                yield return null;
+            Assert.That(CameraFit.IsPanning, Is.False, "The camera never finished its pan.");
+        }
+
+        private Vector3 RoomCentreOnScreen(Game.Rooms.RoomKind kind) =>
+            interaction.ViewCamera.WorldToScreenPoint(Room(kind).GetComponent<Collider>().bounds.center);
+
+        [UnityTest]
+        public IEnumerator TappingARoom_PansToIt_AndTappingItAgainOpensItsPage()
+        {
+            foreach (Game.Rooms.RoomKind kind in System.Enum.GetValues(typeof(Game.Rooms.RoomKind)))
             {
-                cameraTransform.rotation = startRotation;
+                var view = Game.Rooms.RoomNavigator.ViewOf(kind);
+                // Most of the way from the glasshouse, so the room is on screen but not yet centred.
+                CameraFit.SnapTo(Vector3.Lerp(hud.Navigator.PointOf(Game.Rooms.NurseryView.Glasshouse), hud.Navigator.PointOf(view), 0.6f));
+                var screen = RoomCentreOnScreen(kind);
+                Assert.That(screen.z > 0 && screen.x > 0 && screen.x < Screen.width && screen.y > 0 && screen.y < Screen.height,
+                    Is.True, $"The {kind} isn't on screen on the way there.");
+
+                Assert.That(interaction.TryTapAt(screen), Is.True, $"Tap did not hit the {kind}.");
+                yield return null;
+                Assert.That(hud.Navigator.Current, Is.EqualTo(view));
+                Assert.That(CameraFit.TargetFocus, Is.EqualTo(hud.Navigator.PointOf(view)));
+                Assert.That(hud.SellDrawer.IsOpen, Is.False, "The first tap only pans.");
+                yield return WaitForPan();
+
+                Assert.That(interaction.TryTapAt(RoomCentreOnScreen(kind)), Is.True, $"Tap did not hit the centred {kind}.");
+                yield return null;
+                Assert.That(hud.SellDrawer.IsOpen, Is.True);
+                Assert.That(hud.SellDrawer.Title, Is.EqualTo(kind == Game.Rooms.RoomKind.StockRoom ? "Stock room" : "My shop"));
+                hud.SellDrawer.Close();
+                yield return null;
             }
+        }
+
+        [UnityTest]
+        public IEnumerator RoomButtons_PanTheCamera_AndTheShopButtonAppearsOnceBought()
+        {
+            yield return null;
+            var bar = hud.RoomBar;
+            Assert.That(bar.IsShown, Is.True, "The stock room has shelves from the start.");
+            Assert.That(bar.StockRoomButton.ClassListContains("hidden"), Is.False);
+            Assert.That(bar.ShopButton.ClassListContains("hidden"), Is.True, "No shop button before the shop is bought.");
+            Assert.That(bar.GlasshouseButton.ClassListContains("room-button--selected"), Is.True);
+
+            Click(bar.StockRoomButton);
+            yield return WaitForPan();
+            Assert.That(hud.Navigator.Current, Is.EqualTo(Game.Rooms.NurseryView.StockRoom));
+            Assert.That(bar.StockRoomButton.ClassListContains("room-button--selected"), Is.True);
+            var centre = RoomCentreOnScreen(Game.Rooms.RoomKind.StockRoom);
+            Assert.That(Mathf.Abs(centre.x - Screen.width * 0.5f), Is.LessThan(Screen.width * 0.1f), "The stock room should be centred across the screen.");
+
+            nursery.Wallet.Earn(1_000_000);
+            Assert.That(nursery.Upgrades.TryBuy(nurseryRunner.Upgrades.First(u => u.Id == "plant-shop")),
+                Is.EqualTo(Sim.Upgrades.UpgradePurchase.Bought));
+            yield return null;
+            Assert.That(bar.ShopButton.ClassListContains("hidden"), Is.False);
+
+            Click(bar.ShopButton);
+            yield return WaitForPan();
+            Assert.That(hud.Navigator.Current, Is.EqualTo(Game.Rooms.NurseryView.PlantShop));
+
+            hud.SellDrawer.Open();
+            yield return null;
+            Assert.That(bar.IsShown, Is.False, "An open drawer covers the bar.");
+            hud.SellDrawer.Close();
+            yield return null;
+
+            Click(bar.GlasshouseButton);
+            yield return WaitForPan();
+            Assert.That(CameraFit.FocusPoint, Is.EqualTo(CameraFit.HomeFocus));
+        }
+
+        [UnityTest]
+        public IEnumerator TappingABench_FromARoom_PansBackToTheGlasshouse()
+        {
+            hud.Navigator.GoTo(Game.Rooms.NurseryView.StockRoom);
+            yield return WaitForPan();
+            // Halfway back, so plenty of benches are in view to tap.
+            CameraFit.SnapTo(Vector3.Lerp(CameraFit.HomeFocus, hud.Navigator.PointOf(Game.Rooms.NurseryView.StockRoom), 0.5f));
+            var slot = greenhouse.SlotViews.First(v =>
+            {
+                var point = ScreenPointOf(v);
+                return point.x > 0 && point.x < Screen.width && point.y > 0 && point.y < Screen.height && !interaction.IsOverBlockingUi(point);
+            });
+
+            Assert.That(interaction.TryTapAt(ScreenPointOf(slot)), Is.True);
+            yield return null;
+            Assert.That(hud.Navigator.Current, Is.EqualTo(Game.Rooms.NurseryView.Glasshouse));
+            Assert.That(CameraFit.TargetFocus, Is.EqualTo(CameraFit.HomeFocus));
         }
 
         [UnityTest]
