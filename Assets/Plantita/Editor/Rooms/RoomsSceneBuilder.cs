@@ -23,12 +23,18 @@ namespace Plantita.Editor.Rooms
         private const string MaterialFolder = "Assets/Plantita/Content/Greenhouse/Materials";
         private const string RootName = "Rooms";
 
-        private const float RoomWidth = 3.2f;
+        private const float MaxRoomWidth = 3.2f;
+        private const float GapBetweenRooms = 0.1f;
         private const float RoomDepth = 2.4f;
         private const float WallHeight = 0.9f;
+        // Lower than the back wall so the camera, looking in past one room's side, still sees into the next room.
+        private const float SideWallHeight = 0.3f;
         private const float WallThickness = 0.08f;
         private const float GapFromGlasshouse = 0.15f;
         private const float TrayScale = 0.55f;
+
+        // Set by Build from the glasshouse floor, so the two rooms side by side are never wider than the glasshouse.
+        private static float roomWidth = MaxRoomWidth;
 
         [MenuItem("Plantita/Build stock room and shop")]
         public static void BuildInOpenScene()
@@ -68,10 +74,12 @@ namespace Plantita.Editor.Rooms
             if (parent != null)
                 root.transform.SetParent(parent.transform, false);
 
+            roomWidth = Mathf.Min(MaxRoomWidth, (bounds.size.x - GapBetweenRooms) / 2);
+            var offset = (roomWidth + GapBetweenRooms) / 2;
             var z = bounds.max.z + GapFromGlasshouse + RoomDepth / 2;
             var y = bounds.max.y;
-            BuildStockRoom(root.transform, new Vector3(bounds.center.x + bounds.extents.x / 2, y, z), layer);
-            BuildShop(root.transform, new Vector3(bounds.center.x - bounds.extents.x / 2, y, z), layer);
+            BuildStockRoom(root.transform, new Vector3(bounds.center.x + offset, y, z), layer);
+            BuildShop(root.transform, new Vector3(bounds.center.x - offset, y, z), layer);
         }
 
         // ---- Rooms ----
@@ -84,17 +92,19 @@ namespace Plantita.Editor.Rooms
             // Two open shelving units against the back wall, three trays each: room for the shelving upgrade.
             for (var unit = 0; unit < 2; unit++)
             {
-                var x = (unit - 0.5f) * RoomWidth * 0.5f;
-                Furniture(room, $"Shelf_{unit + 1}", new Vector3(x, 0, RoomDepth / 2 - 0.35f), 180,
-                    new Vector3(1.3f, 1.0f, 0.4f), "Wood", "bookcaseOpenLow", "bookcaseOpen");
+                var x = (unit - 0.5f) * roomWidth * 0.5f;
+                var width = roomWidth * 0.44f;
+                var shelf = Furniture(room, $"Shelf_{unit + 1}", new Vector3(x, 0, RoomDepth / 2 - 0.35f), 180,
+                    new Vector3(width, 1.0f, 0.4f), "Wood", "bookcaseOpenLow", "bookcaseOpen");
+                var top = TopOf(shelf, room);
                 for (var i = 0; i < 3; i++)
                     anchors.Add(Anchor(room, $"Tray_{anchors.Count + 1}",
-                        new Vector3(x + (i - 1) * 0.42f, 0.55f, RoomDepth / 2 - 0.35f)));
+                        new Vector3(x + (i - 1) * width / 3, top, RoomDepth / 2 - 0.35f)));
             }
 
-            Furniture(room, "Boxes", new Vector3(-RoomWidth / 2 + 0.35f, 0, -RoomDepth / 2 + 0.4f), 20,
+            Furniture(room, "Boxes", new Vector3(-roomWidth / 2 + 0.35f, 0, -RoomDepth / 2 + 0.4f), 20,
                 new Vector3(0.4f, 0.35f, 0.4f), "Paper", "cardboardBoxClosed");
-            Furniture(room, "Boxes_2", new Vector3(-RoomWidth / 2 + 0.75f, 0, -RoomDepth / 2 + 0.35f), -10,
+            Furniture(room, "Boxes_2", new Vector3(-roomWidth / 2 + 0.75f, 0, -RoomDepth / 2 + 0.35f), -10,
                 new Vector3(0.35f, 0.3f, 0.35f), "Paper", "cardboardBoxOpen");
 
             Bind(room.gameObject, RoomKind.StockRoom, anchors, null, null);
@@ -105,31 +115,29 @@ namespace Plantita.Editor.Rooms
             var room = Shell("PlantShop", parent, centre, layer);
             var anchors = new List<Transform>();
 
+            // Dust sheets over the display tables while the shop is shut.
+            var closed = new GameObject("Closed").transform;
+            closed.SetParent(room, false);
+
             // Two display tables of two trays each, the shop's four shelf places.
             for (var table = 0; table < 2; table++)
             {
-                var x = (table - 0.5f) * RoomWidth * 0.45f;
-                Furniture(room, $"Display_{table + 1}", new Vector3(x, 0, 0.25f), 0,
-                    new Vector3(1.0f, 0.45f, 0.6f), "Wood", "tableCoffee", "table");
+                var x = (table - 0.5f) * roomWidth * 0.45f;
+                var width = roomWidth * 0.36f;
+                var display = Furniture(room, $"Display_{table + 1}", new Vector3(x, 0, 0.25f), 0,
+                    new Vector3(width, 0.45f, 0.6f), "Wood", "tableCoffee", "table");
+                var top = TopOf(display, room);
                 for (var i = 0; i < 2; i++)
-                    anchors.Add(Anchor(room, $"Tray_{anchors.Count + 1}", new Vector3(x + (i - 0.5f) * 0.45f, 0.47f, 0.25f)));
+                    anchors.Add(Anchor(room, $"Tray_{anchors.Count + 1}", new Vector3(x + (i - 0.5f) * width / 2, top, 0.25f)));
+                Block(closed, $"DustSheet_{table + 1}", new Vector3(x, top + 0.04f, 0.25f), new Vector3(width * 1.05f, 0.08f, 0.65f), "Paper");
             }
 
             var open = new GameObject("Open").transform;
             open.SetParent(room, false);
-            Furniture(open, "Counter", new Vector3(RoomWidth / 2 - 0.6f, 0, RoomDepth / 2 - 0.45f), 180,
+            Furniture(open, "Counter", new Vector3(roomWidth / 2 - 0.6f, 0, RoomDepth / 2 - 0.45f), 180,
                 new Vector3(0.9f, 0.9f, 0.45f), "Wood", "kitchenBar", "desk");
             Furniture(open, "Rug", new Vector3(0, 0, -RoomDepth / 2 + 0.45f), 0,
                 new Vector3(1.4f, 0.02f, 0.6f), "Cork", "rugRectangle");
-
-            // Dust sheets over the display tables while the shop is shut.
-            var closed = new GameObject("Closed").transform;
-            closed.SetParent(room, false);
-            for (var table = 0; table < 2; table++)
-            {
-                var x = (table - 0.5f) * RoomWidth * 0.45f;
-                Block(closed, $"DustSheet_{table + 1}", new Vector3(x, 0.5f, 0.25f), new Vector3(1.05f, 0.08f, 0.65f), "Paper");
-            }
 
             Bind(room.gameObject, RoomKind.PlantShop, anchors, open.gameObject, closed.gameObject);
         }
@@ -142,14 +150,14 @@ namespace Plantita.Editor.Rooms
             room.position = centre;
             room.gameObject.layer = layer;
 
-            Block(room, "Floor", new Vector3(0, -0.025f, 0), new Vector3(RoomWidth, 0.05f, RoomDepth), "Floor");
-            Block(room, "Wall_Back", new Vector3(0, WallHeight / 2, RoomDepth / 2), new Vector3(RoomWidth, WallHeight, WallThickness), "Frame");
-            Block(room, "Wall_L", new Vector3(-RoomWidth / 2, WallHeight / 2, 0), new Vector3(WallThickness, WallHeight, RoomDepth), "Frame");
-            Block(room, "Wall_R", new Vector3(RoomWidth / 2, WallHeight / 2, 0), new Vector3(WallThickness, WallHeight, RoomDepth), "Frame");
+            Block(room, "Floor", new Vector3(0, -0.025f, 0), new Vector3(roomWidth, 0.05f, RoomDepth), "Floor");
+            Block(room, "Wall_Back", new Vector3(0, WallHeight / 2, RoomDepth / 2), new Vector3(roomWidth, WallHeight, WallThickness), "Frame");
+            Block(room, "Wall_L", new Vector3(-roomWidth / 2, SideWallHeight / 2, 0), new Vector3(WallThickness, SideWallHeight, RoomDepth), "Frame");
+            Block(room, "Wall_R", new Vector3(roomWidth / 2, SideWallHeight / 2, 0), new Vector3(WallThickness, SideWallHeight, RoomDepth), "Frame");
 
             var collider = room.gameObject.AddComponent<BoxCollider>();
             collider.center = new Vector3(0, WallHeight / 2, 0);
-            collider.size = new Vector3(RoomWidth, WallHeight, RoomDepth);
+            collider.size = new Vector3(roomWidth, WallHeight, RoomDepth);
             return room;
         }
 
@@ -197,6 +205,15 @@ namespace Plantita.Editor.Rooms
             foreach (var collider in instance.GetComponentsInChildren<Collider>())
                 Object.DestroyImmediate(collider);
             return instance.transform;
+        }
+
+        /// <summary>The height of a piece of furniture's top above the room's floor, where trays stand on it.</summary>
+        private static float TopOf(Transform furniture, Transform room)
+        {
+            var top = float.MinValue;
+            foreach (var renderer in furniture.GetComponentsInChildren<Renderer>())
+                top = Mathf.Max(top, renderer.bounds.max.y);
+            return top == float.MinValue ? 0 : top - room.position.y;
         }
 
         private static GameObject FindModel(IEnumerable<string> names)

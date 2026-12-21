@@ -13,3 +13,6 @@ PresetManager:
     - m_Preset: {fileID: 2655988077585873504, guid: e5285c0549c3406fb2b3226bcbb07018, type: 2}
       m_Filter: glob:"Assets/ThirdParty/IsaLousberg/HousePlants/**"
       m_Disabled: 0
+    - m_Preset: {fileID: 2655988077585873504, guid: 46f63b816679b9e46945b9b0cc02b786, type: 2}
+      m_Filter: glob:"Assets/ThirdParty/Kenney/FurnitureKit/**"
+      m_Disabled: 0
