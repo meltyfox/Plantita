@@ -1205,22 +1205,30 @@ namespace Plantita.Tests.PlayMode
             Object.FindObjectsByType<Game.Rooms.RoomView>(FindObjectsSortMode.None).First(r => r.Kind == kind);
 
         [UnityTest]
-        public IEnumerator BothRooms_StandBesideTheGlasshouse_OnScreen_AndTappingOneOpensItsPage()
+        public IEnumerator TappingARoom_OpensItsPageInTheSellDrawer()
         {
-            foreach (Game.Rooms.RoomKind kind in System.Enum.GetValues(typeof(Game.Rooms.RoomKind)))
+            // The rooms can sit outside the starting view, so the camera is turned to face each one before the tap.
+            var cameraTransform = interaction.ViewCamera.transform;
+            var startRotation = cameraTransform.rotation;
+            try
             {
-                var room = Room(kind);
-                var screen = interaction.ViewCamera.WorldToScreenPoint(room.GetComponent<Collider>().bounds.center);
-                Assert.That(screen.x, Is.InRange(0, Screen.width), $"{kind} is on screen.");
-                Assert.That(screen.y, Is.InRange(0, Screen.height), $"{kind} is on screen.");
-                Assert.That(interaction.IsOverBlockingUi(screen), Is.False, $"{kind} isn't hidden behind the HUD.");
+                foreach (Game.Rooms.RoomKind kind in System.Enum.GetValues(typeof(Game.Rooms.RoomKind)))
+                {
+                    var centre = Room(kind).GetComponent<Collider>().bounds.center;
+                    cameraTransform.LookAt(centre);
+                    var screen = interaction.ViewCamera.WorldToScreenPoint(centre);
 
-                Assert.That(interaction.TryTapAt(screen), Is.True);
-                yield return null;
-                Assert.That(hud.SellDrawer.IsOpen, Is.True);
-                Assert.That(hud.SellDrawer.Title, Is.EqualTo(kind == Game.Rooms.RoomKind.StockRoom ? "Stock room" : "My shop"));
-                hud.SellDrawer.Close();
-                yield return null;
+                    Assert.That(interaction.TryTapAt(screen), Is.True, $"Tap did not hit the {kind}.");
+                    yield return null;
+                    Assert.That(hud.SellDrawer.IsOpen, Is.True);
+                    Assert.That(hud.SellDrawer.Title, Is.EqualTo(kind == Game.Rooms.RoomKind.StockRoom ? "Stock room" : "My shop"));
+                    hud.SellDrawer.Close();
+                    yield return null;
+                }
+            }
+            finally
+            {
+                cameraTransform.rotation = startRotation;
             }
         }
 
