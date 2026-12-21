@@ -1208,7 +1208,9 @@ namespace Plantita.Tests.PlayMode
 
         private IEnumerator WaitForPan()
         {
-            for (var frame = 0; frame < 300 && CameraFit.IsPanning; frame++)
+            // By real time: frames in a batch-mode test run can be far shorter than the glide.
+            var giveUpAt = Time.unscaledTime + 3f;
+            while (CameraFit.IsPanning && Time.unscaledTime < giveUpAt)
                 yield return null;
             Assert.That(CameraFit.IsPanning, Is.False, "The camera never finished its pan.");
         }
