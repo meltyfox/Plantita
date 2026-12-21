@@ -279,8 +279,11 @@ namespace Plantita.Game.Hud
 
         public static string ShopShelves(int trays, int capacity) => $"Shelves: {trays} of {capacity} trays";
 
-        public static string ShopFootfall(double customersToday) =>
-            $"Open: about {System.Math.Round(customersToday, 1):0.#} customers today";
+        public static string ShopFootfall(double customersToday)
+        {
+            var rounded = System.Math.Round(customersToday, 1);
+            return rounded == 1 ? "Open: about 1 customer today" : $"Open: about {rounded:0.#} customers today";
+        }
 
         public static string ShopWeek(int sold, int missed) => missed > 0
             ? $"This week: {sold} sold, {missed} found nothing to buy"

@@ -226,8 +226,8 @@
                 <ui:VisualElement name="action-water" class="action-icon" tooltip="Hold and drag onto the tray to water"><hud:GlyphIcon glyph="WateringCan" class="glyph--water" /></ui:VisualElement>
                 <ui:VisualElement name="action-pot-on" class="action-icon" tooltip="Hold and drag onto the tray to pot on"><hud:GlyphIcon glyph="Pot" class="glyph--pot" /></ui:VisualElement>
                 <ui:VisualElement name="action-cuttings" class="action-icon" tooltip="Hold and drag onto an empty tray to take cuttings"><hud:GlyphIcon glyph="Scissors" class="glyph--leaf" /></ui:VisualElement>
-                <ui:Button name="action-to-stock" focusable="false" class="action-icon action-icon--tap"><hud:GlyphIcon glyph="Box" /></ui:Button>
-                <ui:Button name="action-to-shop" focusable="false" class="action-icon action-icon--tap"><hud:GlyphIcon glyph="CashRegister" /></ui:Button>
+                <ui:Button name="action-to-stock" focusable="false" class="action-icon action-icon--tap"><hud:GlyphIcon glyph="Box" /><ui:Label text="To stock" class="action-icon__label" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="action-to-shop" focusable="false" class="action-icon action-icon--tap"><hud:GlyphIcon glyph="CashRegister" /><ui:Label text="To shop" class="action-icon__label" picking-mode="Ignore" /></ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
 
