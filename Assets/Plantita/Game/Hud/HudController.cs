@@ -239,6 +239,7 @@ namespace Plantita.Game.Hud
             nursery.Calendar.DayStarted += OnDayStarted;
             interaction.SlotTapped += OnSlotTapped;
             interaction.OrderBoardTapped += OpenSellDrawer;
+            interaction.RoomTapped += OpenRoomPage;
         }
 
         private void Unsubscribe()
@@ -262,6 +263,7 @@ namespace Plantita.Game.Hud
             {
                 interaction.SlotTapped -= OnSlotTapped;
                 interaction.OrderBoardTapped -= OpenSellDrawer;
+                interaction.RoomTapped -= OpenRoomPage;
             }
         }
 
@@ -454,6 +456,16 @@ namespace Plantita.Game.Hud
                 stockRoom.Refresh();
                 plantShop.Refresh();
             }
+        }
+
+        private const int StockRoomTab = 3;
+        private const int MyShopTab = 4;
+
+        private void OpenRoomPage(Game.Rooms.RoomKind kind)
+        {
+            if (!sellDrawer.IsOpen)
+                sellDrawer.Open();
+            sellDrawer.SelectTab(kind == Game.Rooms.RoomKind.StockRoom ? StockRoomTab : MyShopTab);
         }
 
         private string ShopLockedReason()
