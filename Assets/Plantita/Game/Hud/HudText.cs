@@ -104,6 +104,7 @@ namespace Plantita.Game.Hud
             Sim.Economy.MoneyReason.Interest => "Overdraft interest",
             Sim.Economy.MoneyReason.Upgrades => "Upgrades",
             Sim.Economy.MoneyReason.UpgradeRunning => "Wages and tariff",
+            Sim.Economy.MoneyReason.ShopRent => "Shop rent",
             _ => "Other",
         };
 
@@ -258,6 +259,52 @@ namespace Plantita.Game.Hud
             SlotActionResult.NotReady => "Not ready yet",
             SlotActionResult.SlotNotOwned => "Buy this bench space first, from Buy > Equipment",
             SlotActionResult.NotUnlocked => choice.IsNone ? "Not unlocked yet" : UnlockTooltip(choice.Species.DisplayName, choice.Kind),
+            _ => null,
+        };
+
+        // ---- Stock room and plant shop ----
+
+        public const string ToStockButton = "To stock";
+        public const string ToShopButton = "To shop";
+        public const string ToStockTooltip = "Tap to move this tray to the stock room";
+        public const string ToShopTooltip = "Tap to put this tray on the shop's shelves";
+        public const string StockRoomEmpty =
+            "Move ready trays here from their card to free bench space. Orders take plants from here too.";
+        public const string ShopEmpty = "Put ready trays on the shelves from their card or from the stock room.";
+        public const string ShopMothballed = "Mothballed: no customers and no rent";
+        public const string ShopMothball = "Mothball";
+        public const string ShopReopen = "Reopen";
+
+        public static string StockRoomHeader(int trays, int capacity) => $"{trays} of {capacity} trays. Plants here don't grow, but they keep ageing.";
+
+        public static string ShopShelves(int trays, int capacity) => $"Shelves: {trays} of {capacity} trays";
+
+        public static string ShopFootfall(double customersToday)
+        {
+            var rounded = System.Math.Round(customersToday, 1);
+            return rounded == 1 ? "Open: about 1 customer today" : $"Open: about {rounded:0.#} customers today";
+        }
+
+        public static string ShopWeek(int sold, int missed) => missed > 0
+            ? $"This week: {sold} sold, {missed} found nothing to buy"
+            : $"This week: {sold} sold";
+
+        public static string ShopLocked(string tierName) =>
+            $"Open your own plant shop from Buy > Equipment once you're a {tierName}.";
+
+        public const string ShopBuyIt = "Open your own plant shop from Buy > Equipment.";
+
+        public static string Each(int pence) => $"{Price(pence)} each";
+
+        public static string PrimeLine(Tray tray) => tray.Stage == GrowthStage.Overgrown
+            ? "Overgrown"
+            : $"Prime for {Days(tray.PrimeDaysLeft)}";
+
+        public static string RoomMoveFailure(Sim.Rooms.RoomMove result) => result switch
+        {
+            Sim.Rooms.RoomMove.NotReady => "Only trays ready to sell can move",
+            Sim.Rooms.RoomMove.NoRoom => "No room there",
+            Sim.Rooms.RoomMove.ShopClosed => "The shop isn't open",
             _ => null,
         };
 

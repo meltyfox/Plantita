@@ -142,13 +142,13 @@ Values from Adam's reference table are used as flavour and as the basis for tuni
 
 | Channel | Price vs. base | Speed | How it works | Unlock |
 |---|---|---|---|---|
-| **Supermarket contract** | ×1.0 (margins from the table: 6 to 22%) | Fastest: paid on delivery | Order board: "40 Pothos, 2★+, £90". One-off orders, filled in one go. Deliveries are collected from the **stock room**. | Tier 2 (supermarkets want volume and consistency) |
-| **Independent shop buyers** | ×1.6 **(guess)** | 1 to 2 weeks | Smaller one-off orders on the same board, filled from the **stock room**. Paid on filling. A van adds more local buyers. | Start (one local buyer) |
+| **Supermarket contract** | ×1.0 (margins from the table: 6 to 22%) | Fastest: paid on delivery | Order board: "40 Pothos, 2★+, £90". One-off orders, filled in one go. Filled from ready trays on the benches and in the **stock room**. | Tier 2 (supermarkets want volume and consistency) |
+| **Independent shop buyers** | ×1.6 **(guess)** | 1 to 2 weeks | Smaller one-off orders on the same board, filled from the benches and the **stock room**. Paid on filling. A van adds more local buyers. | Start (one local buyer) |
 | **Direct to customer** | ×2.5 **(guess)**, more for orchids in flower and 3★ | Slowest: a few plants a day | Your own **plant shop**: move mature plants onto its shelves and they sell gradually by daily footfall (higher at weekends, in spring and at Christmas). Unsold stock keeps costing heat and water and slowly loses quality. Web advertising raises footfall. | Unlock the shop room by saving up for it |
 
 **Rooms (where finished plants go):**
 - **Glasshouse:** benches where everything grows. Plugs, seed and cuttings are planted straight into bench slots (no inventory).
-- **Stock room:** finished plants waiting for a supermarket collection or a shop buyer's visit. It has a fixed number of tray slots (expandable). Plants there don't grow, but still need water, so the slots are a short-term buffer, not free storage. Move a finished tray here with a drag or the tray's "Move to stock" action.
+- **Stock room:** ready trays moved off the benches to free bench space while they wait for an order. Orders take plants from the benches and the stock room alike. It holds 2 trays to start, and shelving adds 4. Plants there don't grow and need no care, but they keep ageing, so the room is a short-term buffer, not free storage. Move a ready tray here with the To stock button on its card.
 - **Plant shop:** an empty room next to the glasshouse that the player unlocks for a one-off cost **(guess: £3,000)**. Mature plants are moved onto its shelves and sell to walk-in customers at direct prices. It starts small; shelves, a till upgrade and advertising raise capacity and footfall. The shop adds a **weekly rent** (shop rates and utilities, **guess: £60/week**). At direct prices a Pothos clears about £5 profit, so the shop breaks even at ~12 sales a week against ~20 to 30 a week of starting footfall. A well-stocked shop is clearly worth it, and an empty one costs money. The player can **mothball** the shop (e.g. over a quiet winter) to pause rent at the cost of losing its footfall build-up. Tune rent and the direct multiplier together.
 - All three rooms are visible in one scene so the player can see stock flow from bench to stock room or shop.
 

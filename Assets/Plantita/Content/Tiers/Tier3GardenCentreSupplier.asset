@@ -39,6 +39,11 @@ MonoBehaviour:
     target: 0
     anyOfUpgrades: 
     - {fileID: 11400000, guid: 2985e34227d74bc4bc299cf9bd798500, type: 2}
+  - kind: 1
+    track: 0
+    target: 0
+    anyOfUpgrades: 
+    - {fileID: 11400000, guid: b951540fa1cb4a07a0356d72ccb57582, type: 2}
   - kind: 2
     track: 0
     target: 12

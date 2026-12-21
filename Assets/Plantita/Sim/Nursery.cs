@@ -7,6 +7,7 @@ using Plantita.Sim.Events;
 using Plantita.Sim.Greenhouse;
 using Plantita.Sim.Plants;
 using Plantita.Sim.Progression;
+using Plantita.Sim.Rooms;
 using Plantita.Sim.Sales;
 using Plantita.Sim.Timing;
 using Plantita.Sim.Upgrades;
@@ -15,9 +16,10 @@ namespace Plantita.Sim
 {
     /// <summary>
     /// The nursery business wired to the glasshouse: money, reputation, tiers, the calendar and weather, the energy
-    /// market, upgrades, the supplier, the order board, the weekly market and events. Grows the benches and runs up the
-    /// heating each tick, checks for promotion and events each dawn, tops the order board up each Monday, bills the week
-    /// every Sunday night and fills orders from ready trays.
+    /// market, upgrades, the supplier, the order board, the weekly market, events, the stock room and the plant shop.
+    /// Grows the benches and runs up the heating each tick, checks for promotion and events and serves the shop's
+    /// customers each dawn, tops the order board up each Monday, bills the week every Sunday night and fills orders
+    /// from ready trays on the benches and in the stock room.
     /// </summary>
     public sealed class Nursery
     {
@@ -65,6 +67,12 @@ namespace Plantita.Sim
             Market = new WeeklyMarket(settings, Wallet, Glasshouse, Reputation, Calendar);
             Effects = new TimedEffects();
             Events = new EventDirector(this, settings, events, seeds.Next());
+            StockRoom = new Shelves(() => settings.StockRoomSlots + (int)Math.Round(Upgrades.NurseryTotal(UpgradeEffect.StockRoomSlots)));
+            Shop = new PlantShop(settings, settings, Calendar, seeds.Next())
+            {
+                IsOwned = () => Upgrades.HasNurseryEffect(UpgradeEffect.PlantShop),
+                FootfallMultiplier = () => Upgrades.NurseryMultiplier(UpgradeEffect.ShopFootfall),
+            };
             Supplier.PlugPriceMultiplier = () => Effects.PlugPriceMultiplier;
             Effects.Changed += () => zone.HeatingWorks = !Effects.IsHeatingBroken;
             Wallet.Transacted += OnTransacted;
@@ -101,6 +109,12 @@ namespace Plantita.Sim
         /// <summary>Events in the alert stack and the director that offers them.</summary>
         public EventDirector Events { get; }
 
+        /// <summary>Ready trays waiting off the benches for an order.</summary>
+        public Shelves StockRoom { get; }
+
+        /// <summary>The nursery's own shop, once bought.</summary>
+        public PlantShop Shop { get; }
+
         /// <summary>Effects of events that last some days, such as a frost or a broken boiler.</summary>
         public TimedEffects Effects { get; }
 
@@ -116,7 +130,8 @@ namespace Plantita.Sim
         public OrderBoard Orders { get; }
 
         /// <summary>Overdrawn with nothing growing or for sale and no mother plant: offered a Fresh Start.</summary>
-        public bool IsBust => Wallet.IsOverdrawn && Glasshouse.Slots.All(s => s.IsEmpty);
+        public bool IsBust => Wallet.IsOverdrawn && Glasshouse.Slots.All(s => s.IsEmpty) &&
+                              StockRoom.Trays.Count == 0 && Shop.Shelves.Trays.Count == 0;
 
         /// <summary>Share of each reputation track lost on a Fresh Start, from 0 to 1.</summary>
         public double FreshStartReputationLoss => Math.Max(0, Math.Min(1, settings.FreshStartReputationLoss));
@@ -131,12 +146,15 @@ namespace Plantita.Sim
         public event Action FreshStarted;
 
         /// <summary>
-        /// Starts again in the same nursery: the benches are cleared, the debt is written off, reputation takes a cut and
-        /// the starter kit goes back on the benches. Bench slots, upgrades, unlocks and the tier are kept.
+        /// Starts again in the same nursery: the benches, stock room and shop shelves are cleared, the debt is written
+        /// off, reputation takes a cut and the starter kit goes back on the benches. Bench slots, upgrades, unlocks and
+        /// the tier are kept.
         /// </summary>
         public void FreshStart()
         {
             Glasshouse.ClearAll();
+            StockRoom.Clear();
+            Shop.Shelves.Clear();
             Wallet.WriteOffOverdraft();
             var keep = 1 - FreshStartReputationLoss;
             foreach (ReputationTrack track in Enum.GetValues(typeof(ReputationTrack)))
@@ -193,20 +211,62 @@ namespace Plantita.Sim
             };
         }
 
-        /// <summary>Plants on ready trays that an order would take.</summary>
+        /// <summary>Moves a ready tray from its bench slot into the stock room.</summary>
+        public RoomMove TryMoveToStockRoom(SlotCoord coord) => MoveFromBench(coord, StockRoom, false);
+
+        /// <summary>Moves a ready tray from its bench slot onto the shop's shelves.</summary>
+        public RoomMove TryMoveToShop(SlotCoord coord) => MoveFromBench(coord, Shop.Shelves, true);
+
+        /// <summary>Moves a tray from the stock room onto the shop's shelves.</summary>
+        public RoomMove TryMoveStockToShop(Tray tray) => MoveBetween(tray, StockRoom, Shop.Shelves, true);
+
+        /// <summary>Moves a tray from the shop's shelves back to the stock room.</summary>
+        public RoomMove TryMoveShopToStock(Tray tray) => MoveBetween(tray, Shop.Shelves, StockRoom, false);
+
+        private RoomMove MoveFromBench(SlotCoord coord, Shelves to, bool toShop)
+        {
+            var slot = Glasshouse.GetSlot(coord);
+            if (slot?.Tray == null)
+                return RoomMove.NothingToMove;
+            if (!slot.Tray.IsReadyToSell)
+                return RoomMove.NotReady;
+            if (toShop && !Shop.IsTrading)
+                return RoomMove.ShopClosed;
+            if (!to.HasRoom)
+                return RoomMove.NoRoom;
+
+            to.TryAdd(Glasshouse.TakeTray(slot));
+            return RoomMove.Moved;
+        }
+
+        private RoomMove MoveBetween(Tray tray, Shelves from, Shelves to, bool toShop)
+        {
+            if (tray == null || !from.Contains(tray))
+                return RoomMove.NothingToMove;
+            if (toShop && !Shop.IsTrading)
+                return RoomMove.ShopClosed;
+            if (!to.HasRoom)
+                return RoomMove.NoRoom;
+
+            from.Remove(tray);
+            to.TryAdd(tray);
+            return RoomMove.Moved;
+        }
+
+        /// <summary>Plants on ready trays, on the benches or in the stock room, that an order would take.</summary>
         public int CountPlantsFor(Order order)
         {
             var count = 0;
-            foreach (var slot in Glasshouse.Slots)
-                if (IsSellableFor(slot, order))
-                    count += slot.Tray.Count;
+            foreach (var source in SourcesFor(order))
+                count += source.Tray.Count;
             return count;
         }
 
         public bool CanFill(Order order) => order != null && CountPlantsFor(order) >= order.Quantity;
 
         /// <summary>
-        /// Fills a whole order from ready trays and pays for it. The order pays the same whatever the plants' stars,
+        /// Fills a whole order from ready trays on the benches and in the stock room, and pays for it. The order pays the
+        /// same whatever the plants' stars,
         /// so the lowest qualifying stars go first and the best plants are kept for orders that need them; within that,
         /// the smallest trays go first to free their slots.
         /// </summary>
@@ -215,19 +275,19 @@ namespace Plantita.Sim
             if (order == null || !CanFill(order) || !Orders.Contains(order))
                 return false;
 
-            var sources = new List<BenchSlot>();
-            foreach (var slot in Glasshouse.Slots)
-                if (IsSellableFor(slot, order))
-                    sources.Add(slot);
+            var sources = new List<SaleSource>(SourcesFor(order));
             sources.Sort((a, b) => a.Tray.QualityStars != b.Tray.QualityStars
                 ? a.Tray.QualityStars.CompareTo(b.Tray.QualityStars)
                 : a.Tray.Count.CompareTo(b.Tray.Count));
 
             var stillWanted = order.Quantity;
-            foreach (var slot in sources)
+            foreach (var source in sources)
             {
-                var taken = Math.Min(stillWanted, slot.Tray.Count);
-                Glasshouse.RemovePlants(slot, taken);
+                var taken = Math.Min(stillWanted, source.Tray.Count);
+                if (source.Slot != null)
+                    Glasshouse.RemovePlants(source.Slot, taken);
+                else
+                    StockRoom.RemovePlants(source.Tray, taken);
                 stillWanted -= taken;
                 if (stillWanted == 0)
                     break;
@@ -243,8 +303,33 @@ namespace Plantita.Sim
             return true;
         }
 
-        private static bool IsSellableFor(BenchSlot slot, Order order) =>
-            slot.Tray != null && slot.Tray.IsReadyToSell && order.Takes(slot.Tray.Species, slot.Tray.QualityStars);
+        /// <summary>A tray an order can take plants from: on a bench slot, or in the stock room when Slot is null.</summary>
+        private readonly struct SaleSource
+        {
+            public SaleSource(Tray tray, BenchSlot slot)
+            {
+                Tray = tray;
+                Slot = slot;
+            }
+
+            public Tray Tray { get; }
+            public BenchSlot Slot { get; }
+        }
+
+        private IEnumerable<SaleSource> SourcesFor(Order order)
+        {
+            if (order == null)
+                yield break;
+            foreach (var slot in Glasshouse.Slots)
+                if (IsSellableFor(slot.Tray, order))
+                    yield return new SaleSource(slot.Tray, slot);
+            foreach (var tray in StockRoom.Trays)
+                if (IsSellableFor(tray, order))
+                    yield return new SaleSource(tray, null);
+        }
+
+        private static bool IsSellableFor(Tray tray, Order order) =>
+            tray != null && tray.IsReadyToSell && order.Takes(tray.Species, tray.QualityStars);
 
         private void OnTicked(long tick)
         {
@@ -257,6 +342,8 @@ namespace Plantita.Sim
             var days = SimClock.SecondsPerTick / dayLength;
             Glasshouse.Grow(days, OutsideTemperature, Weather.Daylight, DryingRate);
             Costs.Accrue(days, OutsideTemperature, Weather.Daylight);
+            StockRoom.Age(days);
+            Shop.Shelves.Age(days);
         }
 
         private void OnTransacted(MoneyReason reason, int signedAmount)
@@ -274,6 +361,7 @@ namespace Plantita.Sim
             if (Calendar.Weekday == Weekday.Monday)
                 Orders.TopUp();
             Events.OnDayStarted();
+            Shop.ServeDay(Wallet, Reputation);
 
             var bust = IsBust;
             if (bust && !wasBust)
@@ -284,6 +372,7 @@ namespace Plantita.Sim
         private void OnWeekEnded(int week)
         {
             Costs.BillWeek(Upgrades.WeeklyCost);
+            Shop.CloseWeek(Wallet);
             Reputation.Change(ReputationTrack.Supplier, Wallet.IsOverdrawn
                 ? -settings.SupplierReputationLostPerWeekOverdrawn
                 : settings.SupplierReputationPerWeekPaid);

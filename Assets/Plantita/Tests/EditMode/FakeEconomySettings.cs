@@ -55,6 +55,14 @@ namespace Plantita.Tests.EditMode
         public double Prime = 10_000;
         public double DaysPerStar;
         public double FreshStartLoss = 0.25;
+        public int StockSlots = 2;
+        public int ShelfSlots = 4;
+        public double CustomersPerDay = 3;
+        public double WeekendFootfall = 1;
+        public double PeakSeasonFootfall = 1;
+        public int BuildUpWeeks;
+        public int ShopRent = 6000;
+        public int ShopReputation = 1;
 
         public double EventChancePerWeek => EventChance;
         public int StrugglingBalance => Struggling;
@@ -107,5 +115,13 @@ namespace Plantita.Tests.EditMode
         public double PrimeDays => Prime;
         public double OvergrownDaysPerStarLost => DaysPerStar;
         public double FreshStartReputationLoss => FreshStartLoss;
+        public int StockRoomSlots => StockSlots;
+        public int ShopShelfSlots => ShelfSlots;
+        public double ShopCustomersPerDay => CustomersPerDay;
+        public double ShopWeekendFootfall => WeekendFootfall;
+        public double ShopPeakSeasonFootfall => PeakSeasonFootfall;
+        public int ShopFootfallBuildUpWeeks => BuildUpWeeks;
+        public int ShopWeeklyRent => ShopRent;
+        public int ReputationGainPerShopPlant => ShopReputation;
     }
 }

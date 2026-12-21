@@ -252,6 +252,17 @@ namespace Plantita.Sim.Greenhouse
             return SlotActionResult.PottedOn;
         }
 
+        /// <summary>Lifts a whole tray off its slot, for moving it to the stock room or the shop.</summary>
+        internal Tray TakeTray(BenchSlot slot)
+        {
+            var tray = slot?.Tray;
+            if (tray == null)
+                return null;
+            slot.Tray = null;
+            SlotContentsChanged?.Invoke(slot);
+            return tray;
+        }
+
         /// <summary>Takes plants out of a tray, clearing the slot when none are left. Used by sales.</summary>
         internal void RemovePlants(BenchSlot slot, int count)
         {

@@ -38,6 +38,15 @@ namespace Plantita.Sim.Upgrades
 
         /// <summary>Energy at the season's base price, with no market swings or price rises. Value unused.</summary>
         FixedEnergyPrice,
+
+        /// <summary>Extra trays the stock room holds.</summary>
+        StockRoomSlots,
+
+        /// <summary>Opens the plant shop for direct sales. Value unused.</summary>
+        PlantShop,
+
+        /// <summary>Multiplies the plant shop's footfall. 1.5 is half as many customers again.</summary>
+        ShopFootfall,
     }
 
     public readonly struct UpgradeModifier

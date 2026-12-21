@@ -815,7 +815,7 @@ namespace Plantita.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator SellDrawer_HasSupermarketLocalMarketAndMyShopTabs_WithMyShopLocked()
+        public IEnumerator SellDrawer_HasSupermarketLocalMarketStockRoomAndMyShopTabs_WithMyShopLocked()
         {
             var sell = hud.SellDrawer;
             sell.Open();
@@ -831,8 +831,13 @@ namespace Plantita.Tests.PlayMode
 
             Click(sell.TabButton(3));
             yield return null;
+            Assert.That(sell.Title, Is.EqualTo("Stock room"));
+
+            Click(sell.TabButton(4));
+            yield return null;
             Assert.That(sell.Title, Is.EqualTo("My shop"));
-            Assert.That(sell.Page(3).Q<GlyphIcon>().Glyph, Is.EqualTo(Glyph.Lock));
+            Assert.That(hud.PlantShop.IsLocked, Is.True);
+            Assert.That(sell.Page(4).Q<GlyphIcon>().Glyph, Is.EqualTo(Glyph.Lock));
         }
 
         [UnityTest]
@@ -1126,6 +1131,74 @@ namespace Plantita.Tests.PlayMode
             yield return null;
             Assert.That(hud.Promotion.IsOpen, Is.False);
             Assert.That(clock.Speed, Is.EqualTo(SimSpeed.Normal));
+        }
+
+        // ---- Stock room and plant shop ----
+
+        private BenchSlotView ReadyTrayView()
+        {
+            var species = nurseryRunner.Catalogue.First();
+            var slot = greenhouse.Glasshouse.Slots.First(s => s.IsEmpty && s.LightFactor >= 1);
+            Assert.That(greenhouse.Glasshouse.TryPlaceFreeGrownTray(slot.Coord, species, Sim.Plants.GrowthStage.Finished, 4, 1), Is.True);
+            var tray = slot.Tray;
+            GrowTrayWatered(tray, () => tray.IsReadyToSell);
+            return greenhouse.GetSlotView(slot.Coord);
+        }
+
+        [UnityTest]
+        public IEnumerator ReadyTrayCard_ToStock_MovesTheTrayIntoTheStockRoomPage()
+        {
+            var view = ReadyTrayView();
+            var tray = view.Slot.Tray;
+            Assert.That(interaction.TryTapAt(ScreenPointOf(view)), Is.True);
+            yield return null;
+
+            Assert.That(IsShown(hud.SlotActions.ToStock), Is.True);
+            Assert.That(IsShown(hud.SlotActions.ToShop), Is.False, "No shop yet.");
+            Click(hud.SlotActions.ToStock);
+            yield return null;
+
+            Assert.That(view.Slot.IsEmpty, Is.True);
+            Assert.That(nursery.StockRoom.Trays, Has.Member(tray));
+            Assert.That(hud.PlantStatus.IsOpen, Is.False);
+
+            hud.SellDrawer.Open();
+            hud.SellDrawer.SelectTab(3);
+            yield return null;
+            Assert.That(hud.StockRoom.Trays.Count, Is.EqualTo(1));
+            Assert.That(hud.StockRoom.Trays.DetailFor(tray), Does.StartWith("Prime for"));
+        }
+
+        [UnityTest]
+        public IEnumerator BuyingTheShop_UnlocksMyShop_TraysMoveOntoItsShelves_AndItCanBeMothballed()
+        {
+            nursery.Wallet.Earn(1_000_000);
+            var shopUpgrade = nurseryRunner.Upgrades.First(u => u.Id == "plant-shop");
+            Assert.That(nursery.Upgrades.TryBuy(shopUpgrade), Is.EqualTo(Sim.Upgrades.UpgradePurchase.Bought));
+            var view = ReadyTrayView();
+            var tray = view.Slot.Tray;
+            Assert.That(nursery.TryMoveToStockRoom(view.Slot.Coord), Is.EqualTo(Sim.Rooms.RoomMove.Moved));
+
+            hud.SellDrawer.Open();
+            hud.SellDrawer.SelectTab(3);
+            yield return null;
+            Click(hud.StockRoom.Trays.ButtonFor(tray));
+            yield return null;
+            Assert.That(nursery.Shop.Shelves.Trays, Has.Member(tray));
+
+            hud.SellDrawer.SelectTab(4);
+            yield return null;
+            Assert.That(hud.PlantShop.IsLocked, Is.False);
+            Assert.That(hud.PlantShop.Shelves.Count, Is.EqualTo(1));
+            Assert.That(hud.PlantShop.Shelves.DetailFor(tray), Does.EndWith("each"));
+
+            Click(hud.PlantShop.MothballButton);
+            yield return null;
+            Assert.That(nursery.Shop.IsMothballed, Is.True);
+            Assert.That(hud.PlantShop.StatusText, Is.EqualTo(HudText.ShopMothballed));
+            Click(hud.PlantShop.MothballButton);
+            yield return null;
+            Assert.That(nursery.Shop.IsTrading, Is.True);
         }
 
         // ---- Fresh Start ----

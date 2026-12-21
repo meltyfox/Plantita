@@ -170,6 +170,13 @@ namespace Plantita.Sim.Plants
             return tray;
         }
 
+        /// <summary>Ages a ready tray kept off the benches, where it doesn't grow or dry out.</summary>
+        internal void AgeOffBench(double days)
+        {
+            if (days > 0 && IsReadyToSell)
+                Age(days);
+        }
+
         /// <summary>A ready tray stays prime for a while, then becomes overgrown and slowly loses stars.</summary>
         private void Age(double days)
         {

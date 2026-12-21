@@ -149,16 +149,32 @@
                                 <ui:VisualElement name="market-list" class="order-list" />
                                 <ui:Label name="market-empty" class="drawer__empty" />
                             </ui:ScrollView>
-                            <ui:VisualElement name="sell-my-shop" class="drawer__page drawer__page--locked">
-                                <hud:GlyphIcon glyph="Lock" class="drawer__lock" />
-                                <ui:Label text="Your own shop opens later" class="drawer__empty" />
-                            </ui:VisualElement>
+                            <ui:ScrollView name="sell-stock-room" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
+                                <ui:Label name="stock-room-header" class="market__header" />
+                                <ui:VisualElement name="stock-room-list" class="order-list" />
+                                <ui:Label name="stock-room-empty" class="drawer__empty" />
+                            </ui:ScrollView>
+                            <ui:ScrollView name="sell-my-shop" mode="Vertical" horizontal-scroller-visibility="Hidden" class="drawer__page">
+                                <ui:VisualElement name="shop-locked" class="drawer__page--locked">
+                                    <hud:GlyphIcon glyph="Lock" class="drawer__lock" />
+                                    <ui:Label name="shop-locked-text" class="drawer__empty" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="shop-open" class="hidden">
+                                    <ui:Label name="shop-status" class="shop__status" />
+                                    <ui:Label name="shop-week" class="market__header" />
+                                    <ui:Label name="shop-shelves-header" class="market__header" />
+                                    <ui:VisualElement name="shop-list" class="order-list" />
+                                    <ui:Label name="shop-empty" class="drawer__empty" />
+                                    <ui:Button name="shop-mothball" focusable="false" class="shop__mothball" />
+                                </ui:VisualElement>
+                            </ui:ScrollView>
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="drawer__tabs">
                         <ui:Button name="sell-tab-supermarkets" focusable="false" class="drawer-tab" tooltip="Supermarkets"><hud:GlyphIcon glyph="Cart" /></ui:Button>
                         <ui:Button name="sell-tab-local" focusable="false" class="drawer-tab" tooltip="Local shops"><hud:GlyphIcon glyph="Storefront" /></ui:Button>
                         <ui:Button name="sell-tab-market" focusable="false" class="drawer-tab" tooltip="Market"><hud:GlyphIcon glyph="Bag" /></ui:Button>
+                        <ui:Button name="sell-tab-stock-room" focusable="false" class="drawer-tab" tooltip="Stock room"><hud:GlyphIcon glyph="Box" /></ui:Button>
                         <ui:Button name="sell-tab-my-shop" focusable="false" class="drawer-tab" tooltip="My shop"><hud:GlyphIcon glyph="CashRegister" /></ui:Button>
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -210,6 +226,8 @@
                 <ui:VisualElement name="action-water" class="action-icon" tooltip="Hold and drag onto the tray to water"><hud:GlyphIcon glyph="WateringCan" class="glyph--water" /></ui:VisualElement>
                 <ui:VisualElement name="action-pot-on" class="action-icon" tooltip="Hold and drag onto the tray to pot on"><hud:GlyphIcon glyph="Pot" class="glyph--pot" /></ui:VisualElement>
                 <ui:VisualElement name="action-cuttings" class="action-icon" tooltip="Hold and drag onto an empty tray to take cuttings"><hud:GlyphIcon glyph="Scissors" class="glyph--leaf" /></ui:VisualElement>
+                <ui:Button name="action-to-stock" focusable="false" class="action-icon action-icon--tap"><hud:GlyphIcon glyph="Box" /><ui:Label text="To stock" class="action-icon__label" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="action-to-shop" focusable="false" class="action-icon action-icon--tap"><hud:GlyphIcon glyph="CashRegister" /><ui:Label text="To shop" class="action-icon__label" picking-mode="Ignore" /></ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
 
